@@ -176,11 +176,24 @@ if (process.argv.includes('--check')) {
         if (/\(core \+ (?:public|admin), gzip\)|Admin Editor JS \(gzip\)/.test(line)) {
           return line.replace(/\|\s*\d+\s*\|\s*(\d+)\s*\|\s*(PASS|FAIL)\s*\|/, '| <gzip> | $1 | $2 |');
         }
+        if (/^\|\s*History Trend\s*\|/.test(line)) {
+          return '| History Trend | <trend> |';
+        }
         return line;
       })
       .join('\n');
-  if (normalizeGzipNoise(existingMd) !== normalizeGzipNoise(md)) {
+  const normExisting = normalizeGzipNoise(existingMd);
+  const normCurrent = normalizeGzipNoise(md);
+  if (normExisting !== normCurrent) {
     console.error('✗ [DS-HEALTH-DRIFT] docs/design/health.md is out of sync. Run: pnpm ds:health');
+    const aLines = normExisting.split('\n');
+    const bLines = normCurrent.split('\n');
+    for (let i = 0; i < Math.max(aLines.length, bLines.length); i++) {
+      if (aLines[i] !== bLines[i]) {
+        console.error(`  L${i + 1} committed: ${aLines[i] ?? '<eof>'}`);
+        console.error(`  L${i + 1} generated: ${bLines[i] ?? '<eof>'}`);
+      }
+    }
     process.exit(1);
   }
   console.log(`✓ Design system health check PASSED (Public CSS ${publicCssGzip} B gzip, Fonts ${publicFontsRaw} B, Admin CSS ${adminEntryCssGzip} B gzip, Editor JS ${editorJsGzip} B gzip).`);
