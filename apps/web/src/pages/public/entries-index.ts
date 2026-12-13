@@ -3,7 +3,8 @@ import { adaptDataSource, type WebDataClient } from "../../lib/data-source.js";
 import { escapeHtml, parseAsOfDate } from "../../lib/html.js";
 import { renderLayout } from "../../layouts/public-shell.js";
 import { renderEntryRow } from "../../components/index.js";
-import { formatPlural } from "../../strings.js";
+import { renderPublicEmptyState, renderPublicNoResultsState } from "./public-empty.js";
+import { STRINGS_EN } from "../../strings.js";
 
 export async function renderWorkOrWritingPage(
   repo: WebDataClient,
@@ -15,11 +16,14 @@ export async function renderWorkOrWritingPage(
   const asOfInfo = parseAsOfDate(asOfParam);
   const entries = await repo.listEntries({ visibility: ['public'] });
   const rows: string[] = [];
+  let totalSectionEntries = 0;
+  const outcomeCounts = new Map<string, number>();
 
   for (const entry of entries) {
     if (mode === 'work' && entry.profile === 'freeform') continue;
     const full = await repo.getEntry(entry.id);
     if (!full || !full.currentRevision) continue;
+    totalSectionEntries++;
     let rev = full.currentRevision;
 
     if (asOfInfo && asOfInfo.valid) {
@@ -41,7 +45,22 @@ export async function renderWorkOrWritingPage(
       repo.getClaimsForRevision(rev.id),
     ]);
 
-    if (filterOutcome && !claims.some((c) => c.outcome_status === filterOutcome)) {
+    if (mode === 'work') {
+      const seenForEntry = new Set<string>();
+      for (const c of claims) {
+        if (c.outcome_status && !seenForEntry.has(c.outcome_status)) {
+          seenForEntry.add(c.outcome_status);
+          outcomeCounts.set(c.outcome_status, (outcomeCounts.get(c.outcome_status) ?? 0) + 1);
+        }
+      }
+      const entryOutcome = (entry as any).outcome as string | undefined;
+      if (entryOutcome && !seenForEntry.has(entryOutcome)) {
+        seenForEntry.add(entryOutcome);
+        outcomeCounts.set(entryOutcome, (outcomeCounts.get(entryOutcome) ?? 0) + 1);
+      }
+    }
+
+    if (filterOutcome && !claims.some((c) => c.outcome_status === filterOutcome) && (entry as any).outcome !== filterOutcome) {
       continue;
     }
 
@@ -64,23 +83,33 @@ export async function renderWorkOrWritingPage(
     );
   }
 
-  const title = mode === 'work' ? 'Work' : 'Writing';
+  const title = STRINGS_EN.publicSections[mode].label;
   const asOfParamQuery = asOfInfo && asOfInfo.valid ? `&as_of=${encodeURIComponent(asOfInfo.raw)}` : '';
   const asOfPrefixQuery = asOfInfo && asOfInfo.valid ? `?as_of=${encodeURIComponent(asOfInfo.raw)}` : '';
 
+  // V132: Outcome tabs render ONLY when >= 1 published Work entry exists, derived from vocabulary.json outcomes present in data (with counts).
+  const activeOutcomes = STRINGS_EN.outcomes.filter((o) => (outcomeCounts.get(o.value) ?? 0) > 0);
   const filterBar =
-    mode === 'work'
-      ? `<div class="pub-row pub-mb-md">
+    mode === 'work' && totalSectionEntries > 0 && activeOutcomes.length > 0
+      ? `<div class="pub-row pub-mb-md" role="navigation" aria-label="Filter by outcome">
           <span class="pub-muted">Outcome:</span>
-          <a href="/work${asOfPrefixQuery}" class="chip${!filterOutcome ? ' active' : ''}">All</a>
-          <a href="/work?outcome=worked${asOfParamQuery}" class="chip${filterOutcome === 'worked' ? ' active' : ''}">Worked</a>
-          <a href="/work?outcome=partly${asOfParamQuery}" class="chip${filterOutcome === 'partly' ? ' active' : ''}">Partly worked</a>
-          <a href="/work?outcome=failed${asOfParamQuery}" class="chip${filterOutcome === 'failed' ? ' active' : ''}">Didn't work</a>
-          <a href="/work?outcome=unresolved${asOfParamQuery}" class="chip${filterOutcome === 'unresolved' ? ' active' : ''}">Unresolved</a>
+          <a href="/work${asOfPrefixQuery}" class="chip${!filterOutcome ? ' active' : ''}">All (${totalSectionEntries})</a>
+          ${activeOutcomes
+            .map(
+              (o) =>
+                `<a href="/work?outcome=${encodeURIComponent(o.value)}${asOfParamQuery}" class="chip${filterOutcome === o.value ? ' active' : ''}">${escapeHtml(o.label)} (${outcomeCounts.get(o.value) ?? 0})</a>`
+            )
+            .join('\n          ')}
         </div>`
       : '';
 
-  const asOfBanner = asOfInfo && asOfInfo.valid
+  const hasFiltersActive = Boolean(filterOutcome || (asOfInfo && asOfInfo.valid));
+  const emptyBlock =
+    totalSectionEntries === 0
+      ? renderPublicEmptyState(mode)
+      : renderPublicNoResultsState(mode, `/${mode}`);
+
+  const asOfBanner = asOfInfo && asOfInfo.valid && totalSectionEntries > 0
     ? `<div class="as-of-banner pub-mb-md" role="status">
          <span><strong>Viewing as of ${escapeHtml(asOfInfo.raw.slice(0, 10))}</strong> — Entries written after this date are excluded.</span>
          <a href="${mode === 'work' ? '/work' : '/writing'}">Reset to present</a>
@@ -88,29 +117,17 @@ export async function renderWorkOrWritingPage(
     : '';
 
   const content = `
-    <h1 class="pub-m-0">${title}</h1>
-    <p class="pub-muted pub-m-0">
+    <h1 class="pub-m-0">${escapeHtml(title)}</h1>
+    ${totalSectionEntries > 0 ? `<p class="pub-muted pub-m-0">
       ${mode === 'work' ? 'Case studies, decisions and design projects, with the evidence behind them.' : "Everything I've published, newest first."}
-    </p>
+    </p>` : ''}
     ${filterBar}
     ${asOfBanner}
     ${rows.length > 0 ? `
       <ul class="entry-list">
         ${rows.join('\n')}
       </ul>
-    ` : `
-      <div class="empty-state pub-empty">
-        <p class="pub-m-0">${filterOutcome ? 'No entries match the selected filters' : (mode === 'work' ? 'No matching case studies found' : 'No writing entries found')}</p>
-        <p class="pub-muted pub-m-0">
-          ${filterOutcome ? `No public case studies match the outcome filter "${escapeHtml(filterOutcome)}".` : (asOfInfo && asOfInfo.valid ? 'No public entries were recorded on or before this as-of date.' : 'No public entries have been published yet.')}
-        </p>
-        <div class="pub-row">
-          ${filterOutcome ? `<a href="/work${asOfPrefixQuery}" class="btn btn-secondary">Reset all filters</a>` : ''}
-          ${asOfInfo && asOfInfo.valid ? `<a href="/${mode}" class="btn btn-secondary">Reset to present</a>` : ''}
-          <a href="/?ask=1" class="btn">Ask</a>
-        </div>
-      </div>
-    `}
+    ` : (hasFiltersActive && totalSectionEntries > 0 ? renderPublicNoResultsState(mode, `/${mode}`) : emptyBlock)}
   `;
 
   return renderLayout(title, `/${mode}`, content);

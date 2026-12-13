@@ -403,7 +403,9 @@ export const CONTRACT_COMPONENTS = {
     },
     "EmptyState": {
       "variants": [
-        "default"
+        "default",
+        "empty",
+        "no-results"
       ],
       "requiredAttrs": [
         "data-c"
@@ -444,6 +446,35 @@ export const CONTRACT_COMPONENTS = {
     "MenuSheet": {
       "variants": [
         "default"
+      ],
+      "requiredAttrs": [
+        "data-c"
+      ]
+    },
+    "ChatThread": {
+      "variants": [
+        "default",
+        "empty"
+      ],
+      "requiredAttrs": [
+        "data-c",
+        "role"
+      ]
+    },
+    "ChatMessage": {
+      "variants": [
+        "visitor",
+        "system"
+      ],
+      "requiredAttrs": [
+        "data-c",
+        "data-role"
+      ]
+    },
+    "Composer": {
+      "variants": [
+        "active",
+        "disabled"
       ],
       "requiredAttrs": [
         "data-c"

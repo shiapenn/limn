@@ -77,9 +77,10 @@ export function registerPublicRoutes(app: Hono, { client, siteName, getSettings 
         // Ignore timeline load failure so public pages always render
       }
     }
+    const hasPublishedEntries = Boolean(strataTimelineData && strataTimelineData.entries.length > 0);
     return runWithPublicSettings(settings, () =>
       runWithPublicFrameContext(
-        { asOfParam, currentPath: path, strataTimelineData },
+        { asOfParam, currentPath: path, strataTimelineData, hasPublishedEntries },
         () => next()
       )
     );

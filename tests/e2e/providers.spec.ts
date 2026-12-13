@@ -31,7 +31,7 @@ test.describe('Ask Flow, Provider Disclosure & Extractive Degradation E2E (Spec 
     await page.fill('#pub-ask-panel-q', 'What did you use to replace Redis distributed locks?');
     await page.click('#pub-ask-panel-submit');
 
-    const results = page.locator('#pub-ask-panel-live');
+    const results = page.locator('#pub-ask-thread');
     await expect(results).toContainText(
       "Showing excerpts from the owner's records. Automated answers are paused for now.",
       { timeout: 10000 }
@@ -69,7 +69,7 @@ test.describe('Ask Flow, Provider Disclosure & Extractive Degradation E2E (Spec 
     await page.fill('#pub-ask-panel-q', 'What database did you migrate to?');
     await page.click('#pub-ask-panel-submit');
 
-    const results = page.locator('#pub-ask-panel-live');
+    const results = page.locator('#pub-ask-thread');
     await expect(results).toContainText('Automated answer synthesized with Groq Cloud', { timeout: 10000 });
     await expect(results).toContainText('We migrated our primary transactional database to PostgreSQL 16 with pgvector.');
     await expect(results.locator('ul li').first()).toContainText('Migrating to Postgres');

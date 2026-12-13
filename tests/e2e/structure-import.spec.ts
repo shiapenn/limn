@@ -93,7 +93,7 @@ test.describe.serial('WP-4.1: Structure Review Loop, Import Triage, and Visitor 
     await page.fill('#pub-ask-panel-q', 'What did you use to replace Redis?');
     await page.click('#pub-ask-panel-submit');
 
-    const liveRegion = page.locator('#pub-ask-panel-live');
+    const liveRegion = page.locator('#pub-ask-thread');
     await expect(liveRegion).toBeVisible();
     await expect(liveRegion).not.toContainText('Origin unreachable');
   });

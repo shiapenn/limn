@@ -56,7 +56,7 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
   });
 
   it('renders Home page with Time rail, owner statement, and entries readable without JS (§1, §12.6, V99, V102)', async () => {
-    const html = await renderHomePage(repo);
+    const html = await renderHomePage(repo, { home: { statement: 'Distributed systems engineer.' } });
     expect(html).toContain('Time rail');
     expect(html).toContain('data-home-section="statement"');
     expect(html).toContain('Advisory Locks, Revisited: Dropping Redis for Postgres 15');
@@ -347,7 +347,7 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
       expect(workHtml).toContain(`Viewing as of 2022-06-01`);
       expect(workHtml).toContain(`/work/redis-distributed-locks-2021?as_of=${encodedAsOf}`);
       expect(workHtml).toContain(`/work?as_of=${encodedAsOf}`);
-      expect(workHtml).toContain(`/work?outcome=worked&as_of=${encodedAsOf}`);
+      expect(workHtml).toMatch(new RegExp(`/work\\?outcome=(?:worked|partly|failed|unresolved)&as_of=${encodedAsOf.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
 
       // 3. Entry detail carries as_of in sticky banner, switch view, and scoped ask form
       const entryRes = await renderEntryDetailPage(repo, 'redis-distributed-locks-2021', undefined, asOf);

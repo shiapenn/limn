@@ -329,4 +329,6 @@
 | `L070` | CSS Architecture Contract (V83) | `active` | [css-architecture.md](design/css-architecture.md) | — |
 | `L071` | Screen Brief — Public Panels, Home, and Footer (WP-19.1c) | `active` | [public-panels-home-footer.md](design/briefs/public-panels-home-footer.md) | — |
 | `L072` | Abuse Protection, Performance and Runtime Storage Contract | `active` | [abuse-protection.md](ops/abuse-protection.md) | — |
+| `L073` | Screen Brief — Public Ask Chat, Narrowing & Empty States (WP-19.1e) | `active` | [public-ask-chat.md](design/briefs/public-ask-chat.md) | — |
+| `L074` | Spacetime Reference Audit (WP-19.1e, V131) | `active` | [spacetime-audit.md](design/briefs/spacetime-audit.md) | — |
 

@@ -2,7 +2,10 @@ import { escapeHtml, parseAsOfDate } from '../lib/html.js';
 import type { AskEntryContext, PublicFrameContext } from '../lib/public-frame-context.js';
 import { renderVerticalStrataRailHtml } from '../components/strata-timeline-rail.js';
 import { renderPublicTimeBanner } from '../components/feedback.js';
-import { formatMonthYear } from '../strings.js';
+import { formatMonthYear, STRINGS_EN } from '../strings.js';
+
+const ICON_SEND =
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
 
 const ICON_CLOCK =
   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
@@ -54,6 +57,25 @@ export function renderTimeRailPanelHtml(
   </aside>`;
 }
 
+export function splitFacetValues(facets: Array<{ key: string; value: string }>): Array<{ key: string; values: string[] }> {
+  const byKey = new Map<string, string[]>();
+  for (const f of facets) {
+    const key = String(f.key || '').trim();
+    if (!key) continue;
+    const parts = String(f.value || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length === 0) continue;
+    const list = byKey.get(key) ?? [];
+    for (const part of parts) {
+      if (!list.includes(part)) list.push(part);
+    }
+    byKey.set(key, list);
+  }
+  return Array.from(byKey.entries()).map(([key, values]) => ({ key, values }));
+}
+
 export function renderAskPanelHtml(
   activePath: string,
   frameCtx?: PublicFrameContext,
@@ -66,6 +88,8 @@ export function renderAskPanelHtml(
   const asOfInfo = frameCtx?.strataTimelineData?.asOfInfo ?? parseAsOfDate(frameCtx?.asOfParam);
   const isHistorical = Boolean(asOfInfo && asOfInfo.valid);
   const asOfDisplay = isHistorical && asOfInfo ? formatMonthYear(asOfInfo.raw) : 'Today';
+  const hasPublishedEntries = frameCtx?.hasPublishedEntries !== false;
+  const chatCopy = STRINGS_EN.askChat;
 
   const scopeControlHtml = isEntryPage
     ? `<div class="pub-ask-scope" role="group" aria-label="Question scope" data-ask-scope="entry">
@@ -74,49 +98,81 @@ export function renderAskPanelHtml(
       </div>`
     : '';
 
-  const facets = effectiveEntry?.facets ?? [];
-  const facetsHtml =
-    facets.length > 0
-      ? `<div id="pub-ask-facets" class="pub-ask-facets-section">
-        <span class="pub-panel-label">Narrow to (optional)</span>
-        <div class="pub-ask-facets-list" role="group" aria-label="Narrow to facets">
-          ${facets
+  const groupedFacets = splitFacetValues(effectiveEntry?.facets ?? []);
+  const hasFacets = groupedFacets.length > 0 && hasPublishedEntries;
+  const narrowingPopoverHtml = hasFacets
+    ? `<div id="pub-narrow-popover" class="pub-narrow-popover" role="dialog" aria-label="${escapeHtml(chatCopy.narrowPopoverTitle)}" hidden>
+        ${groupedFacets
+          .map(
+            (group) => `<fieldset class="pub-narrow-group">
+          <legend class="pub-narrow-key">${escapeHtml(group.key)}</legend>
+          ${group.values
             .map(
-              (f) =>
-                `<button type="button" class="pub-facet-chip" aria-pressed="false" data-facet-key="${escapeHtml(f.key)}" data-facet-value="${escapeHtml(f.value)}">${escapeHtml(f.key)}: ${escapeHtml(f.value)}</button>`
+              (val, idx) => `<label class="pub-narrow-choice"><input type="checkbox" class="pub-narrow-checkbox" data-facet-key="${escapeHtml(group.key)}" data-facet-value="${escapeHtml(val)}" id="pub-narrow-${escapeHtml(group.key.replace(/[^a-z0-9]/gi, '_'))}-${idx}" /><span>${escapeHtml(val)}</span></label>`
             )
             .join('\n          ')}
-        </div>
+        </fieldset>`
+          )
+          .join('\n        ')}
       </div>`
-      : '';
+    : '';
 
-  const defaultPlaceholder = isEntryPage ? 'Ask about this entry...' : 'Ask about my work...';
+  const defaultPlaceholder = !hasPublishedEntries
+    ? chatCopy.composerDisabledEmpty
+    : isEntryPage
+      ? chatCopy.placeholderEntry
+      : chatCopy.placeholderAll;
 
-  return `<aside id="pub-ask-panel" data-c="Panel" data-panel="ask" data-open="false" class="pub-side-panel pub-ask-panel" aria-label="Conversation panel"${scopeAttr} data-active-scope="${isEntryPage ? 'entry' : 'everything'}">
+  const initialThreadHtml = hasPublishedEntries
+    ? `<article data-c="ChatMessage" data-role="system" data-state="welcome" class="pub-chat-msg pub-chat-msg-system">
+          <p class="pub-chat-msg-prose">${escapeHtml(chatCopy.welcome)}</p>
+        </article>`
+    : `<div data-c="EmptyState" data-empty-kind="empty" class="empty-state pub-empty">
+          <p class="pub-empty-title pub-m-0">${escapeHtml(chatCopy.emptyPortfolioTitle)}</p>
+          <p class="pub-muted pub-m-0">${escapeHtml(chatCopy.emptyPortfolioBody)}</p>
+        </div>`;
+
+  const initialSendReason = hasPublishedEntries ? chatCopy.composerDisabledBlank : chatCopy.composerDisabledEmpty;
+
+  return `<aside id="pub-ask-panel" data-c="Panel" data-panel="ask" data-open="false" data-has-entries="${hasPublishedEntries ? 'true' : 'false'}" data-asof-display="${escapeHtml(asOfDisplay)}" class="pub-side-panel pub-ask-panel" aria-label="Conversation panel"${scopeAttr} data-active-scope="${isEntryPage ? 'entry' : 'everything'}">
     <div class="pub-side-panel-top pub-ask-panel-top">
       <h2 class="pub-side-panel-title">Ask</h2>
-      <button type="button" id="pub-ask-trigger" class="pub-icon-btn pub-panel-toggle" aria-label="Toggle conversation panel" aria-expanded="false" aria-controls="pub-ask-panel-content" title="Ask">${ICON_ASK}</button>
-    </div>
-    <div id="pub-ask-panel-content" class="pub-side-panel-body pub-stack-md" hidden>
-      ${scopeControlHtml}
-      <div class="pub-ask-asof-row">
-        <div class="pub-ask-asof-meta">
-          <span class="pub-panel-label">As of</span>
-          <span id="pub-ask-date-badge" class="pub-ask-asof-value">${escapeHtml(asOfDisplay)}</span>
-        </div>
-        <button type="button" id="pub-ask-change-date" class="pub-text-btn">Change</button>
+      <div class="pub-ask-head-actions">
+        <button type="button" id="pub-ask-new-conv" class="pub-text-btn" hidden>${escapeHtml(chatCopy.newConversation)}</button>
+        <button type="button" id="pub-ask-trigger" class="pub-icon-btn pub-panel-toggle" aria-label="Toggle conversation panel" aria-expanded="false" aria-controls="pub-ask-panel-content" title="Ask">${ICON_ASK}</button>
       </div>
-      ${facetsHtml}
-      <form id="pub-ask-panel-form" action="/" method="get" class="pub-stack-sm">
-        <input type="hidden" name="ask" value="1" />
-        <label for="pub-ask-panel-q" class="pub-panel-label">Your question</label>
-        <textarea id="pub-ask-panel-q" name="q" rows="3" class="pub-textarea pub-ask-textarea" placeholder="${escapeHtml(defaultPlaceholder)}" required></textarea>
-        <button type="submit" class="btn btn-primary pub-btn-full" id="pub-ask-panel-submit"><span class="pub-btn-label">Ask</span></button>
-      </form>
-      <div id="pub-ask-panel-live" class="pub-ask-answer pub-stack-sm" role="region" aria-label="Answer" aria-live="polite" data-answer-state="idle">
-        <div id="pub-ask-answer-body" class="pub-ask-answer-body">
-          <p class="pub-ask-answer-placeholder pub-m-0">Answers come from published entries and cite their sources.</p>
+    </div>
+    <div id="pub-ask-panel-content" class="pub-ask-panel-body" hidden>
+      <div class="pub-ask-context-bar">
+        ${scopeControlHtml}
+        <div class="pub-ask-asof-row">
+          <div class="pub-ask-asof-meta">
+            <span class="pub-panel-label">As of</span>
+            <span id="pub-ask-date-badge" class="pub-ask-asof-value">${escapeHtml(asOfDisplay)}</span>
+          </div>
+          <button type="button" id="pub-ask-change-date" class="pub-text-btn">Change</button>
         </div>
+      </div>
+      <div id="pub-ask-thread" data-c="ChatThread" role="log" aria-live="polite" aria-label="Conversation" class="pub-chat-thread">
+        ${initialThreadHtml}
+      </div>
+      <div id="pub-ask-composer-wrap" data-c="Composer" class="pub-composer-wrap">
+        <div id="pub-narrow-echo" class="pub-narrow-echo" hidden>
+          <span id="pub-narrow-echo-text" class="pub-narrow-echo-text"></span>
+          <button type="button" id="pub-narrow-clear" class="pub-text-btn">${escapeHtml(chatCopy.narrowClear)}</button>
+        </div>
+        <div id="pub-composer-toolbar" class="pub-composer-toolbar"${hasFacets ? '' : ' hidden'}>
+          ${hasFacets ? `<button type="button" id="pub-narrow-toggle" class="pub-text-btn" aria-expanded="false" aria-controls="pub-narrow-popover">${escapeHtml(chatCopy.narrowLabel)}</button>` : ''}
+          <span id="pub-ask-char-count" class="pub-composer-counter" hidden></span>
+        </div>
+        ${narrowingPopoverHtml}
+        <form id="pub-ask-panel-form" action="/" method="get" class="pub-composer">
+          <input type="hidden" name="ask" value="1" />
+          <label for="pub-ask-panel-q" class="visually-hidden">Your question</label>
+          <textarea id="pub-ask-panel-q" name="q" rows="1" maxlength="500" class="pub-composer-input" placeholder="${escapeHtml(defaultPlaceholder)}"${hasPublishedEntries ? '' : ' disabled'}></textarea>
+          <button type="submit" id="pub-ask-panel-submit" class="pub-send-btn" aria-label="${escapeHtml(chatCopy.sendAriaLabel)}" aria-disabled="true" aria-describedby="pub-ask-send-reason">${ICON_SEND}</button>
+          <span id="pub-ask-send-reason" class="visually-hidden">${escapeHtml(initialSendReason)}</span>
+        </form>
       </div>
     </div>
   </aside>`;
@@ -425,7 +481,12 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     });
   }
 
-  // Ask panel interactions (V100): scope toggle, Change -> Time rail, facet chips, busy submit, serif answer + Sources
+  // Ask panel interactions (WP-19.1e V126-V130): chat thread, narrowing popover, dividers, states, sessionStorage
+  var ASK_STORAGE_KEY = 'lp_pub_ask_thread_v1';
+  var MAX_TURNS = 10;
+  var MAX_CHARS = 500;
+  var COUNTER_THRESHOLD = 400;
+  var hasPublishedEntries = !askPanel || askPanel.getAttribute('data-has-entries') !== 'false';
   var askChangeDateBtn = document.getElementById('pub-ask-change-date');
   if (askChangeDateBtn) {
     askChangeDateBtn.addEventListener('click', function() {
@@ -434,8 +495,273 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
   }
 
   var askScopeBtns = askPanel ? Array.prototype.slice.call(askPanel.querySelectorAll('.pub-ask-scope-btn')) : [];
-  var askFacetsSection = document.getElementById('pub-ask-facets');
   var askInput = document.getElementById('pub-ask-panel-q');
+  var askForm = document.getElementById('pub-ask-panel-form');
+  var askSubmit = document.getElementById('pub-ask-panel-submit');
+  var askSendReason = document.getElementById('pub-ask-send-reason');
+  var askThread = document.getElementById('pub-ask-thread');
+  var askNewConvBtn = document.getElementById('pub-ask-new-conv');
+  var askCharCount = document.getElementById('pub-ask-char-count');
+  var composerToolbar = document.getElementById('pub-composer-toolbar');
+  var narrowToggle = document.getElementById('pub-narrow-toggle');
+  var narrowPopover = document.getElementById('pub-narrow-popover');
+  var narrowEcho = document.getElementById('pub-narrow-echo');
+  var narrowEchoText = document.getElementById('pub-narrow-echo-text');
+  var narrowClear = document.getElementById('pub-narrow-clear');
+  var narrowCheckboxes = askPanel ? Array.prototype.slice.call(askPanel.querySelectorAll('.pub-narrow-checkbox')) : [];
+
+  var askBusy = false;
+  var threadItems = [];
+  var visitorTurnCount = 0;
+  var lastContextScope = askPanel ? (askPanel.getAttribute('data-active-scope') || 'everything') : 'everything';
+  var lastContextAsOf = askPanel ? (askPanel.getAttribute('data-asof-display') || 'Today') : 'Today';
+
+  function updateSendAvailability() {
+    if (!askSubmit || !askInput) return;
+    var val = askInput.value || '';
+    var len = val.length;
+    if (askCharCount) {
+      if (len >= COUNTER_THRESHOLD) {
+        askCharCount.textContent = len + ' / ' + MAX_CHARS;
+        askCharCount.removeAttribute('hidden');
+        if (composerToolbar) composerToolbar.removeAttribute('hidden');
+      } else {
+        askCharCount.setAttribute('hidden', '');
+        if (composerToolbar && (!narrowToggle || narrowToggle.hasAttribute('hidden'))) {
+          composerToolbar.setAttribute('hidden', '');
+        }
+      }
+    }
+    // Auto-grow rows fallback (1..6) alongside CSS field-sizing: content
+    var lineCount = val.split('\\n').length;
+    var approxWrapped = Math.ceil(Math.max(1, val.length) / 28);
+    var targetRows = Math.min(6, Math.max(1, lineCount, approxWrapped));
+    askInput.setAttribute('rows', String(targetRows));
+
+    var reason = '';
+    if (!hasPublishedEntries) {
+      reason = 'Questions open once entries are published.';
+    } else if (visitorTurnCount >= MAX_TURNS) {
+      reason = 'Conversation reached the 10-turn limit. Start a new conversation to continue.';
+    } else if (askBusy) {
+      reason = 'Waiting for the current answer.';
+    } else if (!val.trim()) {
+      reason = 'Type a question to send.';
+    }
+    if (reason) {
+      askSubmit.setAttribute('aria-disabled', 'true');
+      if (askSendReason) askSendReason.textContent = reason;
+    } else {
+      askSubmit.removeAttribute('aria-disabled');
+      if (askSendReason) askSendReason.textContent = '';
+    }
+  }
+
+  function saveThread() {
+    try {
+      sessionStorage.setItem(ASK_STORAGE_KEY, JSON.stringify({
+        items: threadItems,
+        lastScope: lastContextScope,
+        lastAsOf: lastContextAsOf
+      }));
+    } catch (_) {}
+  }
+
+  function scrollThreadToBottom() {
+    if (askThread) askThread.scrollTop = askThread.scrollHeight;
+  }
+
+  function renderThreadItemNode(item) {
+    if (item.kind === 'divider') {
+      var div = document.createElement('div');
+      div.className = 'pub-chat-divider';
+      div.setAttribute('role', 'separator');
+      div.textContent = item.text;
+      return div;
+    }
+    var art = document.createElement('article');
+    art.setAttribute('data-c', 'ChatMessage');
+    art.setAttribute('data-role', item.role);
+    if (item.state) art.setAttribute('data-state', item.state);
+    art.className = 'pub-chat-msg ' + (item.role === 'visitor' ? 'pub-chat-msg-visitor' : 'pub-chat-msg-system');
+    if (item.state === 'pending') {
+      art.setAttribute('aria-busy', 'true');
+      var row = document.createElement('div');
+      row.className = 'pub-chat-msg-pending-row';
+      row.innerHTML = SPINNER_SVG;
+      var sp = document.createElement('span');
+      sp.textContent = item.text || 'Checking published entries...';
+      row.appendChild(sp);
+      art.appendChild(row);
+      return art;
+    }
+    if (item.role === 'system' && item.asOf && item.asOf !== 'Today') {
+      var meta = document.createElement('div');
+      meta.className = 'pub-chat-msg-meta';
+      meta.textContent = 'As of ' + item.asOf;
+      art.appendChild(meta);
+    }
+    var p = document.createElement('p');
+    p.className = item.role === 'visitor' ? 'pub-m-0' : 'pub-chat-msg-prose';
+    p.textContent = item.text || '';
+    art.appendChild(p);
+    if (item.disclosure) {
+      var disc = document.createElement('p');
+      disc.className = 'pub-chat-disclosure';
+      disc.textContent = item.disclosure;
+      art.appendChild(disc);
+    }
+    if (Array.isArray(item.citations) && item.citations.length > 0) {
+      var wrap = document.createElement('div');
+      wrap.className = 'pub-chat-sources-wrap';
+      var lbl = document.createElement('span');
+      lbl.className = 'pub-panel-label';
+      lbl.textContent = 'Sources';
+      wrap.appendChild(lbl);
+      var ul = document.createElement('ul');
+      ul.className = 'pub-chat-sources';
+      item.citations.forEach(function(cit) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.className = 'pub-chat-source-link';
+        a.setAttribute('href', cit.href || ('/work/' + encodeURIComponent(cit.slug || '')));
+        var dateStr = cit.date || cit.published_at || '';
+        a.textContent = dateStr ? ((cit.title || cit.slug || 'Source') + ' · ' + dateStr) : (cit.title || cit.slug || 'Source');
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      wrap.appendChild(ul);
+      art.appendChild(wrap);
+    }
+    if (item.state === 'no-answer') {
+      var actions = document.createElement('div');
+      actions.className = 'pub-chat-msg-actions';
+      var book = document.createElement('a');
+      book.className = 'btn btn-secondary pub-chat-book-btn';
+      book.setAttribute('href', item.bookingUrl || ('/book?q=' + encodeURIComponent(item.query || '')));
+      book.textContent = 'Book a conversation';
+      actions.appendChild(book);
+      art.appendChild(actions);
+    }
+    if (item.state === 'error') {
+      var errActions = document.createElement('div');
+      errActions.className = 'pub-chat-msg-actions';
+      var retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'pub-text-btn pub-chat-retry-btn';
+      retryBtn.textContent = 'Retry';
+      retryBtn.addEventListener('click', function() {
+        if (item.query) sendQuestion(item.query);
+      });
+      errActions.appendChild(retryBtn);
+      art.appendChild(errActions);
+    }
+    return art;
+  }
+
+  function renderThread() {
+    if (!askThread || !hasPublishedEntries) return;
+    askThread.innerHTML = '';
+    visitorTurnCount = 0;
+    if (threadItems.length === 0) {
+      askThread.appendChild(renderThreadItemNode({
+        kind: 'message',
+        role: 'system',
+        state: 'welcome',
+        text: 'Answers come from published entries and cite their sources.'
+      }));
+      if (askNewConvBtn) askNewConvBtn.setAttribute('hidden', '');
+    } else {
+      threadItems.forEach(function(item) {
+        if (item.kind === 'message' && item.role === 'visitor') visitorTurnCount++;
+        askThread.appendChild(renderThreadItemNode(item));
+      });
+      if (askNewConvBtn) askNewConvBtn.removeAttribute('hidden');
+    }
+    updateSendAvailability();
+    scrollThreadToBottom();
+  }
+
+  function appendDividerIfNeeded(text) {
+    if (visitorTurnCount === 0) return;
+    var last = threadItems[threadItems.length - 1];
+    if (last && last.kind === 'divider' && last.text === text) return;
+    threadItems.push({ kind: 'divider', text: text });
+    saveThread();
+    renderThread();
+  }
+
+  // Restore sessionStorage thread (V130) + append as-of divider if date changed mid-thread (V128)
+  if (hasPublishedEntries) {
+    try {
+      var savedRaw = sessionStorage.getItem(ASK_STORAGE_KEY);
+      if (savedRaw) {
+        var parsed = JSON.parse(savedRaw);
+        if (parsed && Array.isArray(parsed.items)) {
+          threadItems = parsed.items.filter(function(it) { return it && it.state !== 'pending'; });
+          var currentAsOf = askPanel ? (askPanel.getAttribute('data-asof-display') || 'Today') : 'Today';
+          var prevAsOf = parsed.lastAsOf || 'Today';
+          var hasUserTurns = threadItems.some(function(it) { return it.kind === 'message' && it.role === 'visitor'; });
+          if (hasUserTurns && prevAsOf !== currentAsOf) {
+            threadItems.push({ kind: 'divider', text: 'Now answering as of ' + currentAsOf });
+          }
+          lastContextAsOf = currentAsOf;
+          renderThread();
+        }
+      }
+    } catch (_) {}
+  }
+
+  if (askNewConvBtn) {
+    askNewConvBtn.addEventListener('click', function() {
+      threadItems = [];
+      visitorTurnCount = 0;
+      try { sessionStorage.removeItem(ASK_STORAGE_KEY); } catch (_) {}
+      renderThread();
+    });
+  }
+
+  function syncNarrowingUI() {
+    var selectedValues = [];
+    narrowCheckboxes.forEach(function(cb) {
+      if (cb.checked) selectedValues.push(cb.getAttribute('data-facet-value') || '');
+    });
+    if (narrowToggle) {
+      narrowToggle.textContent = selectedValues.length > 0 ? ('Narrow · ' + selectedValues.length) : 'Narrow';
+    }
+    if (narrowEcho && narrowEchoText) {
+      if (selectedValues.length > 0) {
+        narrowEchoText.textContent = 'Narrowed to ' + selectedValues.join(', ');
+        narrowEcho.removeAttribute('hidden');
+      } else {
+        narrowEchoText.textContent = '';
+        narrowEcho.setAttribute('hidden', '');
+      }
+    }
+  }
+
+  if (narrowToggle && narrowPopover) {
+    narrowToggle.addEventListener('click', function() {
+      var isOpen = !narrowPopover.hasAttribute('hidden');
+      if (isOpen) {
+        narrowPopover.setAttribute('hidden', '');
+        narrowToggle.setAttribute('aria-expanded', 'false');
+      } else {
+        narrowPopover.removeAttribute('hidden');
+        narrowToggle.setAttribute('aria-expanded', 'true');
+      }
+    });
+  }
+  narrowCheckboxes.forEach(function(cb) {
+    cb.addEventListener('change', syncNarrowingUI);
+  });
+  if (narrowClear) {
+    narrowClear.addEventListener('click', function() {
+      narrowCheckboxes.forEach(function(cb) { cb.checked = false; });
+      syncNarrowingUI();
+    });
+  }
+
   askScopeBtns.forEach(function(btn) {
     btn.addEventListener('click', function() {
       var val = btn.getAttribute('data-scope-value') || 'everything';
@@ -443,138 +769,171 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
       askScopeBtns.forEach(function(b) {
         b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
       });
-      if (askInput) {
-        askInput.setAttribute('placeholder', val === 'entry' ? 'Ask about this entry...' : 'Ask about my work...');
+      if (askInput && hasPublishedEntries) {
+        askInput.setAttribute('placeholder', val === 'entry' ? 'Ask about this entry...' : 'Ask about this portfolio...');
       }
-      if (askFacetsSection) {
-        if (val === 'everything') askFacetsSection.setAttribute('hidden', '');
-        else askFacetsSection.removeAttribute('hidden');
-      }
-    });
-  });
-
-  var facetChips = askPanel ? Array.prototype.slice.call(askPanel.querySelectorAll('.pub-facet-chip')) : [];
-  facetChips.forEach(function(chip) {
-    chip.addEventListener('click', function() {
-      var pressed = chip.getAttribute('aria-pressed') === 'true';
-      chip.setAttribute('aria-pressed', pressed ? 'false' : 'true');
-    });
-  });
-
-  var askForm = document.getElementById('pub-ask-panel-form');
-  var askSubmit = document.getElementById('pub-ask-panel-submit');
-  var askLive = document.getElementById('pub-ask-panel-live');
-  var askAnswerBody = document.getElementById('pub-ask-answer-body');
-  if (askForm && askInput && askAnswerBody) {
-    askForm.addEventListener('submit', async function(e) {
-      e.preventDefault();
-      var q = askInput.value.trim();
-      if (!q) return;
-      if (askSubmit && askSubmit.getAttribute('aria-busy') === 'true') return;
-      if (askSubmit) {
-        askSubmit.setAttribute('aria-busy', 'true');
-        askSubmit.innerHTML = SPINNER_SVG + '<span class="pub-btn-label">Ask</span>';
-      }
-      try {
-        var activeScope = askPanel ? askPanel.getAttribute('data-active-scope') : 'everything';
-        var scopeSlug = activeScope === 'entry' && askPanel ? askPanel.getAttribute('data-scope-slug') : null;
-        var asOfRaw = (new URLSearchParams(window.location.search)).get('as_of') || undefined;
-        var asOfDate = asOfRaw && asOfRaw.indexOf('T') !== -1 ? asOfRaw : (asOfRaw ? asOfRaw + 'T23:59:59Z' : undefined);
-        var selectedFacets = {};
-        if (activeScope === 'entry') {
-          facetChips.forEach(function(chip) {
-            if (chip.getAttribute('aria-pressed') === 'true') {
-              var k = chip.getAttribute('data-facet-key');
-              var v = chip.getAttribute('data-facet-value');
-              if (k && v) {
-                if (selectedFacets[k]) {
-                  selectedFacets[k] = Array.isArray(selectedFacets[k]) ? selectedFacets[k].concat(v) : [selectedFacets[k], v];
-                } else {
-                  selectedFacets[k] = v;
-                }
-              }
-            }
-          });
+      if (narrowToggle) {
+        if (val === 'everything') {
+          narrowToggle.setAttribute('hidden', '');
+          if (narrowPopover) { narrowPopover.setAttribute('hidden', ''); narrowToggle.setAttribute('aria-expanded', 'false'); }
+          if (narrowEcho) narrowEcho.setAttribute('hidden', '');
+        } else {
+          narrowToggle.removeAttribute('hidden');
+          if (composerToolbar) composerToolbar.removeAttribute('hidden');
+          syncNarrowingUI();
         }
-        var payload = {
-          query: q,
+      }
+      if (val !== lastContextScope) {
+        lastContextScope = val;
+        appendDividerIfNeeded(val === 'entry' ? 'Now about this entry' : 'Now about everything');
+      }
+    });
+  });
+
+  function formatRetryWait(seconds) {
+    var s = Number(seconds);
+    if (!Number.isFinite(s) || s <= 0) return 'a minute';
+    if (s < 60) return Math.ceil(s) + ' seconds';
+    var mins = Math.ceil(s / 60);
+    if (mins < 2) return '1 minute';
+    return mins + ' minutes';
+  }
+
+  async function sendQuestion(q) {
+    if (!hasPublishedEntries || askBusy || visitorTurnCount >= MAX_TURNS) return;
+    var trimmed = String(q || '').trim();
+    if (!trimmed) return;
+    askBusy = true;
+    var activeScope = askPanel ? (askPanel.getAttribute('data-active-scope') || 'everything') : 'everything';
+    var scopeSlug = activeScope === 'entry' && askPanel ? askPanel.getAttribute('data-scope-slug') : null;
+    var asOfRaw = (new URLSearchParams(window.location.search)).get('as_of') || undefined;
+    var asOfDate = asOfRaw && asOfRaw.indexOf('T') !== -1 ? asOfRaw : (asOfRaw ? asOfRaw + 'T23:59:59Z' : undefined);
+    var currentAsOfDisplay = askPanel ? (askPanel.getAttribute('data-asof-display') || 'Today') : 'Today';
+
+    var selectedFacets = {};
+    if (activeScope === 'entry') {
+      narrowCheckboxes.forEach(function(cb) {
+        if (cb.checked) {
+          var k = cb.getAttribute('data-facet-key');
+          var v = cb.getAttribute('data-facet-value');
+          if (k && v) {
+            if (!selectedFacets[k]) selectedFacets[k] = [];
+            selectedFacets[k].push(v);
+          }
+        }
+      });
+    }
+
+    threadItems.push({ kind: 'message', role: 'visitor', text: trimmed });
+    var pendingItem = { kind: 'message', role: 'system', state: 'pending', text: 'Checking published entries...' };
+    threadItems.push(pendingItem);
+    renderThread();
+
+    try {
+      var res = await fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: trimmed,
           scope_entry_slug: scopeSlug || undefined,
           as_of_date: asOfDate,
-          facets: selectedFacets,
-        };
-        var res = await fetch('/api/ask', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
+          facets: selectedFacets
+        })
+      });
+      var data = await res.json().catch(function() { return {}; });
+      threadItems = threadItems.filter(function(it) { return it !== pendingItem; });
+
+      if (res.status === 429) {
+        var retryHeader = res.headers.get('Retry-After');
+        var waitSec = retryHeader ? Number(retryHeader) : Number(data.retryAfterSeconds || data.retry_after || 60);
+        threadItems.push({
+          kind: 'message',
+          role: 'system',
+          state: 'rate-limited',
+          asOf: currentAsOfDisplay,
+          text: 'Too many questions right now. Try again in ' + formatRetryWait(waitSec) + '.'
         });
-        var data = await res.json().catch(function() { return {}; });
-        askAnswerBody.innerHTML = '';
+      } else if (res.status === 503 && (data.code === 'resting' || data.status === 'resting' || data.tier === 'resting' || /resting/i.test(String(data.message || data.error || '')))) {
+        threadItems.push({
+          kind: 'message',
+          role: 'system',
+          state: 'resting',
+          asOf: currentAsOfDisplay,
+          text: 'The assistant is resting right now. Try again shortly.'
+        });
+      } else if (!res.ok) {
+        threadItems.push({
+          kind: 'message',
+          role: 'system',
+          state: 'error',
+          asOf: currentAsOfDisplay,
+          query: trimmed,
+          text: "Couldn't reach the assistant right now."
+        });
+      } else {
         var citations = Array.isArray(data.citations) ? data.citations : [];
-        var isNoAnswer = !res.ok || data.tier === 'abstention' || data.tier === 'handoff' || data.tier === 'disabled' || data.tier === 'no_evidence' || (citations.length === 0 && !data.answer);
-        if (askLive) askLive.setAttribute('data-answer-state', isNoAnswer ? 'no-answer' : 'answered');
+        var isNoAnswer = data.tier === 'abstention' || data.tier === 'handoff' || data.tier === 'disabled' || data.tier === 'no_evidence' || (citations.length === 0 && !data.answer);
+        threadItems.push({
+          kind: 'message',
+          role: 'system',
+          state: isNoAnswer ? 'no-answer' : 'answered',
+          asOf: currentAsOfDisplay,
+          query: trimmed,
+          text: data.answer || data.message || "That isn't covered in the published entries yet.",
+          disclosure: data.provider_disclosure || data.aiDisclosure || '',
+          citations: citations,
+          bookingUrl: data.bookingUrl || ('/book?q=' + encodeURIComponent(trimmed))
+        });
+      }
+      if (visitorTurnCount >= MAX_TURNS) {
+        threadItems.push({ kind: 'divider', text: 'Conversation reached the 10-turn limit. Start a new conversation to continue.' });
+      }
+      lastContextAsOf = currentAsOfDisplay;
+      saveThread();
+    } catch (_) {
+      threadItems = threadItems.filter(function(it) { return it !== pendingItem; });
+      threadItems.push({
+        kind: 'message',
+        role: 'system',
+        state: 'error',
+        asOf: currentAsOfDisplay,
+        query: trimmed,
+        text: "Couldn't reach the assistant right now."
+      });
+      saveThread();
+    } finally {
+      askBusy = false;
+      renderThread();
+    }
+  }
 
-        var p = document.createElement('p');
-        p.className = 'pub-ask-answer-prose pub-m-0';
-        p.textContent = data.answer || data.message || "I don't have enough grounded evidence in the published entries to answer that directly.";
-        askAnswerBody.appendChild(p);
-
-        var disclosure = data.provider_disclosure || data.aiDisclosure || '';
-        if (disclosure) {
-          var discEl = document.createElement('p');
-          discEl.className = 'pub-ask-disclosure pub-m-0';
-          discEl.textContent = disclosure;
-          askAnswerBody.appendChild(discEl);
-        }
-
-        if (citations.length > 0) {
-          var sourcesWrap = document.createElement('div');
-          sourcesWrap.className = 'pub-ask-sources-wrap';
-          var sourcesLabel = document.createElement('span');
-          sourcesLabel.className = 'pub-panel-label pub-ask-sources-label';
-          sourcesLabel.textContent = 'Sources';
-          sourcesWrap.appendChild(sourcesLabel);
-
-          var ul = document.createElement('ul');
-          ul.className = 'pub-ask-sources';
-          citations.forEach(function(cit) {
-            var li = document.createElement('li');
-            var a = document.createElement('a');
-            a.className = 'pub-ask-source-link';
-            a.setAttribute('href', cit.href || ('/work/' + encodeURIComponent(cit.slug || '')));
-            var dateStr = cit.date || cit.published_at || '';
-            a.textContent = dateStr ? ((cit.title || cit.slug || 'Source') + ' · ' + dateStr) : (cit.title || cit.slug || 'Source');
-            li.appendChild(a);
-            ul.appendChild(li);
-          });
-          sourcesWrap.appendChild(ul);
-          askAnswerBody.appendChild(sourcesWrap);
-        } else if (isNoAnswer) {
-          var bookLink = document.createElement('a');
-          bookLink.className = 'btn pub-ask-book-btn';
-          bookLink.setAttribute('href', data.bookingUrl || ('/book?q=' + encodeURIComponent(q)));
-          bookLink.textContent = 'Book a conversation';
-          askAnswerBody.appendChild(bookLink);
-        }
-      } catch (_) {
-        if (askLive) askLive.setAttribute('data-answer-state', 'no-answer');
-        askAnswerBody.innerHTML = '';
-        var errP = document.createElement('p');
-        errP.className = 'pub-ask-answer-prose pub-m-0';
-        errP.textContent = 'Could not reach the answer service right now. You can try again or book a conversation.';
-        askAnswerBody.appendChild(errP);
-        var fallbackBook = document.createElement('a');
-        fallbackBook.className = 'btn pub-ask-book-btn';
-        fallbackBook.setAttribute('href', '/book');
-        fallbackBook.textContent = 'Book a conversation';
-        askAnswerBody.appendChild(fallbackBook);
-      } finally {
-        if (askSubmit) {
-          askSubmit.removeAttribute('aria-busy');
-          askSubmit.innerHTML = '<span class="pub-btn-label">Ask</span>';
+  if (askInput) {
+    askInput.addEventListener('input', updateSendAvailability);
+    askInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        if (askSubmit && askSubmit.getAttribute('aria-disabled') !== 'true') {
+          var qVal = askInput.value.trim();
+          askInput.value = '';
+          updateSendAvailability();
+          sendQuestion(qVal);
         }
       }
     });
   }
+
+  if (askForm && askInput) {
+    askForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (askSubmit && askSubmit.getAttribute('aria-disabled') === 'true') return;
+      var qVal = askInput.value.trim();
+      if (!qVal) return;
+      askInput.value = '';
+      updateSendAvailability();
+      sendQuestion(qVal);
+    });
+  }
+  updateSendAvailability();
 
   // Esc LIFO (V101) + Overlay Tab focus trap
   document.addEventListener('keydown', function(e) {

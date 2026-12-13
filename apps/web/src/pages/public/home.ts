@@ -9,6 +9,7 @@ import { escapeHtml } from "../../lib/html.js";
 import { resolveOwnerDisplayName } from "../../lib/owner-name.js";
 import { renderLayout } from "../../layouts/public-shell.js";
 import { renderEntryRow } from "../../components/index.js";
+import { renderPublicEmptyState } from "./public-empty.js";
 
 function extractFirstSentence(bodyMd: string): string {
   const cleaned = bodyMd
@@ -88,7 +89,15 @@ export async function renderHomePage(repo: WebDataClient, settings?: Record<stri
 
   const cfg = loadConfig();
   const ownerDisplayName = resolveOwnerDisplayName(settings, cfg.PUBLIC_OWNER_NAME);
-  const statementText = (homeSettings?.statement && homeSettings.statement.trim()) || cfg.PUBLIC_OWNER_STATEMENT;
+  const statementText = ((homeSettings?.statement && homeSettings.statement.trim()) || (cfg.PUBLIC_OWNER_STATEMENT || '').trim());
+
+  const statementSectionHtml = statementText
+    ? `<section class="pub-home-section pub-home-statement" data-home-section="statement" aria-label="Introduction">
+        <p class="owner-statement pub-m-0">
+          ${escapeHtml(statementText)}
+        </p>
+      </section>`
+    : '';
 
   const featuredSectionHtml =
     featuredRows.length > 0
@@ -102,22 +111,18 @@ export async function renderHomePage(repo: WebDataClient, settings?: Record<stri
         </section>`
       : '';
 
-  const recentSectionHtml = `<section class="pub-home-section" data-home-section="recent" aria-labelledby="recent-heading">
-      <div class="pub-row-between pub-mb-md">
-        <h2 id="recent-heading" class="pub-m-0">Recent</h2>
-        <a href="/work">View all work (${publicEntries.length}) →</a>
-      </div>
-      ${
-        recentRows.length > 0
-          ? `<ul class="entry-list">
-              ${recentRows.join('\n')}
-            </ul>`
-          : `<div class="empty-state pub-empty pub-mt-md">
-              <p class="pub-m-0">No entries published yet</p>
-              <p class="pub-muted pub-m-0">Published work, writing, and builds will appear here.</p>
-            </div>`
-      }
-    </section>`;
+  const recentSectionHtml =
+    recentRows.length > 0
+      ? `<section class="pub-home-section" data-home-section="recent" aria-labelledby="recent-heading">
+          <div class="pub-row-between pub-mb-md">
+            <h2 id="recent-heading" class="pub-m-0">Recent</h2>
+            <a href="/work">View all work (${publicEntries.length}) →</a>
+          </div>
+          <ul class="entry-list">
+            ${recentRows.join('\n')}
+          </ul>
+        </section>`
+      : '';
 
   const pinnedSectionHtml =
     pinnedRows.length > 0
@@ -131,16 +136,11 @@ export async function renderHomePage(repo: WebDataClient, settings?: Record<stri
         </section>`
       : '';
 
+  const allFourEmpty = !statementSectionHtml && !featuredSectionHtml && !recentSectionHtml && !pinnedSectionHtml;
+
   const content = `
     <h1 class="visually-hidden">${escapeHtml(cfg.PUBLIC_SITE_NAME)} — ${escapeHtml(ownerDisplayName)}</h1>
-    <section class="pub-home-section pub-home-statement" data-home-section="statement" aria-label="Introduction">
-      <p class="owner-statement pub-m-0">
-        ${escapeHtml(statementText)}
-      </p>
-    </section>
-    ${featuredSectionHtml}
-    ${recentSectionHtml}
-    ${pinnedSectionHtml}
+    ${allFourEmpty ? renderPublicEmptyState('home') : `${statementSectionHtml}\n${featuredSectionHtml}\n${recentSectionHtml}\n${pinnedSectionHtml}`}
   `;
 
   return renderLayout('Home', '/', content);

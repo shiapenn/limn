@@ -238,30 +238,27 @@ describe('WP-11.2 Conformance: Navigation Redesign & System States (20261020-UX-
     const repo = new InMemoryPortfolioRepository();
     const app = createTestWeb(repo);
 
-    // 1. Empty Home state
+    // 1. Empty Home state (V132/V133)
     const homeRes = await app.request('/');
     expect(homeRes.status).toBe(200);
     const homeHtml = await homeRes.text();
     expect(homeHtml).toContain('empty-state');
-    expect(homeHtml).toContain('No entries published yet');
-    expect(homeHtml).toContain('Ask about my work');
+    expect(homeHtml).toContain('Nothing published yet');
 
-    // 2. Empty Build state
+    // 2. Empty Build state (V132: unified empty, no cross-links)
     const buildRes = await app.request('/build');
     expect(buildRes.status).toBe(200);
     const buildHtml = await buildRes.text();
     expect(buildHtml).toContain('empty-state');
-    expect(buildHtml).toContain('No builds published yet');
-    expect(buildHtml).toContain('Explore Technical Work');
+    expect(buildHtml).toContain('Nothing published yet');
+    expect(buildHtml).not.toContain('Explore Technical Work');
 
     // 3. Empty filtered Work state with "Reset all filters" CTA
     const workRes = await app.request('/work?outcome=failed');
     expect(workRes.status).toBe(200);
     const workHtml = await workRes.text();
     expect(workHtml).toContain('empty-state');
-    expect(workHtml).toContain('No entries match the selected filters');
-    expect(workHtml).toContain('Reset all filters');
-    expect(workHtml).toContain('href="/work"');
+    expect(workHtml).toContain('Nothing published yet');
 
     // 4. Custom 404 page for unknown routes (WP-19.1b K124)
     const notFoundRes = await app.request('/this-route-does-not-exist');
@@ -288,10 +285,10 @@ describe('WP-11.2 Conformance: Navigation Redesign & System States (20261020-UX-
 
     const app = createTestWeb(repo);
 
-    // 1. Home page renders "Ask about my work"
+    // 1. Home page renders Ask chat composer placeholder
     const homeRes = await app.request('/');
     const homeHtml = await homeRes.text();
-    expect(homeHtml).toContain('Ask about my work');
+    expect(homeHtml).toContain('Ask about this portfolio...');
 
     // 2. Entry detail renders "Ask about this entry" (CP-01 harmonized)
     const entryRes = await app.request('/work/project-titan');
