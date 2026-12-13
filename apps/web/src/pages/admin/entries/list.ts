@@ -89,7 +89,7 @@ ${renderButton({ id: 'btn-entries-delete-confirm', label: ENTRIES_LIST_STRINGS.d
       (t) =>
         `<a role="menuitem" data-c="Button" href="/admin/entries/new?type=${encodeURIComponent(t.value)}" class="lp-btn lp-btn-quiet lp-btn-sm lp-menu-item"><span>${escapeHtml(t.label)}</span></a>`
     ),
-    `<hr class="lp-menu-divider" role="separator" />`,
+    `<div class="lp-menu-divider" role="separator"></div>`,
     `<a id="btn-entries-import" role="menuitem" data-c="Button" href="/admin/entries/import" class="lp-btn lp-btn-quiet lp-btn-sm lp-menu-item"><span>Import existing material</span></a>`,
   ].join('\n');
 
@@ -100,7 +100,7 @@ ${renderButton({ id: 'btn-entries-delete-confirm', label: ENTRIES_LIST_STRINGS.d
 
   <div class="lp-stack lp-gap-related">
     <div class="lp-entries-cta-row">
-      <button type="button" id="btn-entries-new" data-c="Button" class="lp-btn lp-btn-primary lp-btn-sm" aria-haspopup="menu" aria-expanded="false" aria-controls="entries-new-menu">
+      <button type="button" id="btn-entries-new" data-c="Button" class="lp-btn lp-btn-primary lp-btn-md" aria-haspopup="menu" aria-expanded="false" aria-controls="entries-new-menu">
         <span>${escapeHtml(ENTRIES_LIST_STRINGS.newEntryLabel)}</span>
         ${renderIcon('chevron-down', 16)}
       </button>

@@ -177,6 +177,7 @@ export async function navigateToState(
     }
     case 'open-entries-panel': {
       await page.click('#ref-btn-history');
+      await page.locator('#ref-history-list [data-c="Item"]').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
       break;
     }
     case 'open-delete-dialog': {

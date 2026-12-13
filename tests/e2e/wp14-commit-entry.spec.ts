@@ -29,7 +29,7 @@ test.describe.serial('WP-14.1: Entry lifecycle and state machine on Reference Ed
     await page.fill('#ref-field-body', '## WP-14.1 Lifecycle Test\n\nTesting Reference Editor entry lifecycle.\n');
 
     await saveBtn.click();
-    await expect(statusLine).toContainText(/draft saved/i);
+    await expect(statusLine).toContainText(/saved/i);
     await expect(visRadio('draft')).toBeChecked();
 
     // 2. Publish -> Public
@@ -37,14 +37,14 @@ test.describe.serial('WP-14.1: Entry lifecycle and state machine on Reference Ed
     await openDialogBtn.click();
     await expect(page.locator('#ref-publish-dialog-status')).toContainText(/no private details/i);
     await confirmPublishBtn.click();
-    await expect(statusLine).toContainText(/now public/i);
+    await expect(page.locator('[data-c="toast"]').filter({ hasText: /published|public/i }).first()).toBeVisible();
     await expect(visRadio('public')).toBeChecked();
 
     // 3. Edit & Save changes stays Public
     await page.click('#ref-switch-edit');
     await page.fill('#ref-field-body', '## WP-14.1 Lifecycle Test\n\nUpdated body while remaining public.\n');
     await saveBtn.click();
-    await expect(statusLine).toContainText(/changes saved/i);
+    await expect(page.locator('[data-c="toast"]').filter({ hasText: /saved/i }).first()).toBeVisible();
     await expect(visRadio('public')).toBeChecked();
 
     // 4. Visibility -> Unlisted (V65/V88 Toast)

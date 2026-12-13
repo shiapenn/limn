@@ -656,11 +656,12 @@ function bootEditorPage(): void {
           const plain = String(rev.body_md ?? '').replace(/[#*_`>\-\[\]()]/g, ' ').replace(/\s+/g, ' ').trim();
           const excerpt = plain.length > 80 ? `${plain.slice(0, 80)}…` : plain || '(Empty body)';
           const statusHtml = idx === 0 ? '<span data-c="StatusLabel" data-tone="ok" class="lp-item-status lp-status-label"><span class="lp-status-dot"></span><span>Current</span></span>' : '';
-          return `<button type="button" data-c="Item" data-rev-index="${idx}" data-rev-id="${revId}" class="lp-item${idx === 0 ? ' is-selected' : ''}"><div class="lp-item-main"><div class="lp-item-header"><span class="lp-item-title">${label}</span>${statusHtml}</div><div class="lp-item-subtitle">${excerpt.replace(/</g, '&lt;')}</div></div></button>`;
+          return `<a href="#rev-${revId}" data-c="Item" data-rev-index="${idx}" data-rev-id="${revId}" class="lp-item${idx === 0 ? ' is-selected' : ''}"><div class="lp-item-main"><div class="lp-item-header"><span class="lp-item-title">${label}</span>${statusHtml}</div><div class="lp-item-subtitle">${excerpt.replace(/</g, '&lt;')}</div></div></a>`;
         })
         .join('');
-      historyListEl.querySelectorAll<HTMLButtonElement>('[data-rev-index]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+      historyListEl.querySelectorAll<HTMLAnchorElement>('[data-rev-index]').forEach((btn) => {
+        btn.addEventListener('click', (ev) => {
+          ev.preventDefault();
           const idx = Number(btn.getAttribute('data-rev-index'));
           const rev = revs[idx];
           if (!rev) return;

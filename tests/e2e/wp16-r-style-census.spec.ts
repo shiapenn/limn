@@ -45,7 +45,6 @@ test.describe('WP-16.L D-LAYOUT & D-MIN Style/Layout Census (every admin page & 
     const templateRoutes = [
       '/admin',
       '/admin/entries',
-      `/admin/entries/${encodeURIComponent(seededId)}/history`,
       '/admin/inbox',
       '/admin/audit',
       '/admin/import',
@@ -54,6 +53,7 @@ test.describe('WP-16.L D-LAYOUT & D-MIN Style/Layout Census (every admin page & 
     const editorRoutes = [
       '/admin/entries/new',
       `/admin/entries/${encodeURIComponent(seededId)}`,
+      `/admin/entries/${encodeURIComponent(seededId)}/history`,
     ];
     const adminRoutes = [...templateRoutes, ...editorRoutes];
     const authRoutes = ['/admin/login'];

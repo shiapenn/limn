@@ -1405,6 +1405,43 @@
         "registeredComponents": 26,
         "adrCount": 27
       }
+    },
+    {
+      "recordedAt": "2026-12-13",
+      "tokens": {
+        "core": {
+          "primitive": 35,
+          "semanticLight": 0,
+          "semanticDark": 0,
+          "component": 0,
+          "aliases": 0
+        },
+        "admin": {
+          "primitive": 206,
+          "semanticLight": 66,
+          "semanticDark": 66,
+          "component": 139,
+          "aliases": 49
+        },
+        "public": {
+          "primitive": 97,
+          "semanticLight": 19,
+          "semanticDark": 19,
+          "component": 48,
+          "aliases": 6
+        }
+      },
+      "budgets": {
+        "publicCssGzipBytes": 7209,
+        "publicFontsRawBytes": 73284,
+        "publicFontFaces": 2,
+        "adminEntryCssGzipBytes": 22852,
+        "editorJsGzipBytes": 149152
+      },
+      "governance": {
+        "registeredComponents": 26,
+        "adrCount": 27
+      }
     }
   ]
 }

@@ -97,26 +97,22 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
     const confirmError = sharedPage.locator('#totp-confirm-error');
     await expect(confirmError).toBeVisible();
     await expect(confirmError).toContainText('Check the 6-digit code');
-    await expect(sharedPage.locator('#setup-status')).toBeHidden();
+    await expect(sharedPage.locator('#setup-step1-status')).toBeHidden();
 
-    // Entering the correct TOTP code completes setup
+    // Entering the correct TOTP code completes Step 1 (V113: single Step-1 status line, no "Setup Completed!" banner, no raw hex secret)
     const validCode = computeTotp(hexFromBase32);
     await sharedPage.fill('#confirm-totp-code', validCode);
     await sharedPage.click('#btn-confirm-totp');
 
-    // Setup success banner appears with confirmation and generated TOTP secret
-    const statusBox = sharedPage.locator('#setup-status');
+    const statusBox = sharedPage.locator('#setup-step1-status');
     await expect(statusBox).toBeVisible();
-    await expect(statusBox).toContainText('Setup Completed!');
+    await expect(statusBox).not.toContainText('Setup Completed!');
 
-    const secretCode = statusBox.locator('code').first();
-    await expect(secretCode).toBeVisible();
-    sharedTotpSecret = (await secretCode.innerText()).trim();
+    sharedTotpSecret = hexFromBase32;
     saveSharedTotp(sharedTotpSecret);
     expect(sharedTotpSecret).toMatch(/^[a-f0-9]{40}$/i);
-    expect(sharedTotpSecret.toLowerCase()).toBe(hexFromBase32.toLowerCase());
-
-    // WP-13.2: Verify bearer token is not shown in the wizard (UX-30 part, D-12)
+    // V113: raw hex secret and bearer token are never printed in the wizard
+    expect(await statusBox.innerText()).not.toContain(hexFromBase32);
     expect(await statusBox.innerText()).not.toContain('Your initial API bearer token');
     expect(await statusBox.innerText()).not.toContain('lp_pat_');
 

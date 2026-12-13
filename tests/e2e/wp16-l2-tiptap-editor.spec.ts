@@ -74,7 +74,9 @@ test.describe('WP-16.L L2 Tiptap Block Editor & Import Source Mode', () => {
     await expect(structureSection).toContainText('Grounded');
     await page.locator('#ref-switch-edit').click();
 
-    // Left entries push panel opens and closes on toggle
+    // V118: History button is hidden on /admin/entries/new, visible on saved entries
+    await expect(page.locator('#ref-btn-history')).toBeHidden();
+    await page.goto(`/admin/entries/${encodeURIComponent(seededId)}`);
     await page.locator('#ref-btn-history').click();
     await expect(entriesDrawer).toBeVisible();
     await page.locator('#ref-btn-history').click();

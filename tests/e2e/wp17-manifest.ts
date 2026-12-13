@@ -906,16 +906,16 @@ export const WP17_MANIFEST: ManifestEntry[] = [
   },
   {
     id: 'entries-import-button',
-    route: '/admin/entries?state=draft',
+    route: '/admin/entries',
     archetype: 'list',
-    stateLabel: 'Entries list (Import secondary action)',
-    assertion: 'Entries header shows secondary Import button next to primary New entry (K114)',
-    checkIds: ['K114'],
+    stateLabel: 'Entries list (New entry menu with Import)',
+    assertion: 'Entries header shows primary New entry menu button with Import inside popover (V120, K114)',
+    checkIds: ['K114', 'K157'],
     action: 'entries-import-button',
-    markerSelector: '#btn-entries-import',
+    markerSelector: '#btn-entries-new',
     preconditions: [
-      { selector: '#btn-entries-import', description: 'Secondary Import button must be visible in header' },
-      { selector: '#btn-entries-new', description: 'Primary New entry button must be visible in header' },
+      { selector: '#btn-entries-new', description: 'Primary New entry menu button must be visible in header' },
+      { selector: '#entries-new-menu', description: 'New entry menu popover with Import action must be visible when opened' },
     ],
   },
   {
@@ -1456,8 +1456,8 @@ export async function navigateToManifestEntry(
     await page.locator('#wizard-step-6:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
     await page.locator('#wizard-step-6 .lp-choice').nth(2).click();
   } else if (entry.action === 'entries-import-button') {
-    await page.selectOption('#entries-filter-state', 'private');
-    await page.waitForTimeout(300);
+    await page.locator('#btn-entries-new').click();
+    await page.locator('#entries-new-menu:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'entries-empty') {
     await page.fill('#entries-search', '__no_matching_entry_wp18_13e__');
     await page.locator('#entries-empty-state:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });

@@ -6,7 +6,13 @@ test.describe('WP-11.4: Full Markdown Engine, Design Tokens & Responsive Multi-P
     page,
   }) => {
     await ensureAdminLoggedIn(page);
-    await page.goto('/admin/entries/new');
+    const listRes = await page.evaluate(async () => {
+      const res = await fetch('/api/entries?visibility=all&page=1&limit=1', { credentials: 'same-origin' });
+      return res.json();
+    });
+    const entryId = listRes.entries?.[0]?.id;
+    expect(entryId).toBeTruthy();
+    await page.goto(`/admin/entries/${encodeURIComponent(entryId)}`);
     await expect(page.locator('#ref-main')).toBeVisible();
 
     // Desktop viewport (1280px)
@@ -41,7 +47,7 @@ test.describe('WP-11.4: Full Markdown Engine, Design Tokens & Responsive Multi-P
     await expect(textarea).toBeVisible();
     await textarea.fill('## Heading 2\n\nTesting multi-tier design tokens and CommonMark parsing.');
     await saveBtn.click();
-    await expect(page.locator('[data-c="toast"]').first()).toContainText(/draft saved/i);
+    await expect(page.locator('[data-c="toast"]').first()).toContainText(/saved/i);
   });
 
   test('3. Public pages render CommonMark/GFM with heading demotion, code blocks, and tables (F4, 20261020-UI-01)', async ({

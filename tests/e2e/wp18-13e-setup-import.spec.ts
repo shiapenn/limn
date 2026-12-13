@@ -267,21 +267,22 @@ test.describe('WP-18.13e Setup and Import Journeys (K106-K116)', () => {
     await page.unroute('**/api/import/batch');
   });
 
-  test('K114: Entries header has secondary Import next to primary New entry; empty state has NO second New entry', async ({ page }) => {
+  test('K114: Entries header has primary New entry menu button (with Import inside) and empty state has NO second New entry', async ({ page }) => {
     await ensureAdminLoggedIn(page);
     await safeGoto(page, '/admin/entries');
 
-    const importBtn = page.locator('#btn-entries-import');
     const newBtn = page.locator('#btn-entries-new');
-    await expect(importBtn).toBeVisible();
-    await expect(importBtn).toHaveClass(/lp-btn-secondary/);
     await expect(newBtn).toBeVisible();
     await expect(newBtn).toHaveClass(/lp-btn-primary/);
+    await expect(newBtn).toHaveAttribute('aria-haspopup', 'menu');
+    await newBtn.click();
+    await expect(page.locator('#entries-new-menu a[href="/admin/entries/import"]')).toBeVisible();
+    await page.keyboard.press('Escape');
 
     // Trigger empty state via search and assert exactly 1 "New entry" button on the page
     await page.fill('#entries-search', '__no_matching_entry_k114__');
     await page.locator('#entries-empty-state:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
-    await expect(page.locator('#entries-empty-state a, #entries-empty-state button')).toHaveCount(0);
+    await expect(page.locator('#btn-entries-empty-import')).toBeVisible();
     await expect(page.locator('a:has-text("New entry"), button:has-text("New entry")')).toHaveCount(1);
   });
 
