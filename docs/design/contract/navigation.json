@@ -1,0 +1,71 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-13",
+  "flows": [
+    {
+      "id": "setup",
+      "kind": "wizard",
+      "route": "/admin/setup",
+      "steps": ["?step=1", "?step=2", "?step=3", "?step=4", "?step=5", "?step=6"],
+      "historyMode": "push-per-step",
+      "previousEqualsBack": true,
+      "dataSurvivesBack": true,
+      "completionHistory": "replace",
+      "completionTarget": "/admin/today",
+      "consumedBackTarget": "/admin/today",
+      "dirtyLeavePrompt": "once-when-unsaved",
+      "reloadPreservesStep": true
+    },
+    {
+      "id": "import",
+      "kind": "wizard",
+      "route": "/admin/entries/import",
+      "steps": ["/admin/entries/import", "/admin/entries/import/review"],
+      "historyMode": "push-per-step",
+      "previousEqualsBack": true,
+      "dataSurvivesBack": true,
+      "completionHistory": "replace",
+      "completionTarget": "/admin/entries/import?result=<jobId>",
+      "consumedBackTarget": "/admin/entries/import?result=<jobId>",
+      "dirtyLeavePrompt": "once-when-unsaved",
+      "reloadPreservesStep": true
+    },
+    {
+      "id": "contradictions",
+      "kind": "task",
+      "route": "/admin/audit?status=contradictions",
+      "steps": ["idle", "running", "results|none-found"],
+      "historyMode": "push-next-actions",
+      "previousEqualsBack": false,
+      "dataSurvivesBack": true,
+      "completionHistory": "push",
+      "completionTarget": "/admin/entries",
+      "consumedBackTarget": "/admin/audit?status=contradictions",
+      "dirtyLeavePrompt": "none",
+      "reloadPreservesStep": true
+    },
+    {
+      "id": "editor-history",
+      "kind": "browse",
+      "route": "/admin/entries/:id",
+      "steps": ["edit", "settings", "?panel=history"],
+      "historyMode": "push-next-actions",
+      "previousEqualsBack": false,
+      "dataSurvivesBack": true,
+      "completionHistory": "push",
+      "completionTarget": "/admin/entries",
+      "consumedBackTarget": "/admin/entries/:id",
+      "dirtyLeavePrompt": "once-when-unsaved",
+      "reloadPreservesStep": true
+    }
+  ],
+  "rules": [
+    "Each wizard step pushes a browser history entry; Previous behaves identically to Back.",
+    "Entered data survives Back within a wizard flow.",
+    "Wizard completion replaces the final step history entry (location.replace / history.replaceState).",
+    "A consumed one-shot or completed wizard state is never reachable by Back (server 302 + Cache-Control: no-store + bfcache pageshow re-check).",
+    "Leaving a dirty wizard asks once, only when unsaved data would be lost.",
+    "Next actions from a task or wizard result push forward so Back returns to the result screen.",
+    "Reloading the browser never loses the active wizard step."
+  ]
+}

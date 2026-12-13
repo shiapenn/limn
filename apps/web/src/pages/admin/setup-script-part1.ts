@@ -127,8 +127,27 @@ export const SETUP_SCRIPT_PART_1 = `
           } catch (_) {}
         }
 
-        function goToStep(stepNum) {
+        function clearStepScopedFeedback() {
+          if (statusBox) {
+            statusBox.classList.add('lp-is-hidden');
+            statusBox.textContent = '';
+          }
+          document.querySelectorAll('.wizard-step .lp-status-line, .wizard-step .lp-notice').forEach(function(el) {
+            if (el.id === 'setup-step1-status' || el.id === 'setup-provider-status' || el.id === 'totp-confirm-error') {
+              el.classList.add('lp-is-hidden');
+              el.setAttribute('hidden', '');
+              const msgEl = el.querySelector('.lp-status-line-text');
+              if (msgEl) msgEl.textContent = '';
+            }
+          });
+        }
+
+        function goToStep(stepNum, opts) {
+          const prevStep = currentActiveStep;
           currentActiveStep = stepNum;
+          if (prevStep !== stepNum) {
+            clearStepScopedFeedback();
+          }
           for (let i = 1; i <= 6; i++) {
             const stepEl = document.getElementById('wizard-step-' + i);
             const lblEl = document.getElementById('step-lbl-' + i);
@@ -153,7 +172,33 @@ export const SETUP_SCRIPT_PART_1 = `
             const stepNames = { 1: 'Account', 2: 'Hosting', 3: 'Providers', 4: 'Notifications', 5: 'Backups', 6: 'Theme' };
             chip.textContent = 'Step ' + stepNum + ' of 6 · ' + (stepNames[stepNum] || 'Setup');
           }
+          if (!(opts && opts.skipHistory) && window.history && typeof window.history.pushState === 'function') {
+            const nextUrl = '/admin/setup?step=' + stepNum;
+            if (window.location.pathname + window.location.search !== nextUrl) {
+              window.history.pushState({ step: stepNum }, '', nextUrl);
+            }
+          }
         }
+
+        window.addEventListener('popstate', function(ev) {
+          const st = (ev.state && ev.state.step) || parseInt(new URLSearchParams(window.location.search).get('step') || '1', 10);
+          if (!isNaN(st) && st >= 1 && st <= 6) {
+            goToStep(st, { skipHistory: true });
+          }
+        });
+
+        window.addEventListener('pageshow', async function(ev) {
+          if (!ev.persisted) return;
+          try {
+            const res = await apiClient('/api/settings');
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.runtime && data.runtime.setupWizardCompleted) {
+                window.location.replace('/admin/today');
+              }
+            }
+          } catch (_) {}
+        });
 
         document.querySelectorAll('.btn-nav-step').forEach(function(btn) {
           btn.addEventListener('click', async function(e) {
@@ -190,11 +235,14 @@ export const SETUP_SCRIPT_PART_1 = `
             try {
               await apiClient('/api/publish/now', { method: 'POST' });
             } catch (_) {}
-            window.location.assign('/admin');
+            window.location.replace('/admin/today');
           });
         }
 
-        goToStep(hasExplicitStep ? urlStepParam : 1);
+        goToStep(hasExplicitStep ? urlStepParam : 1, { skipHistory: true });
+        if (window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState({ step: currentActiveStep }, '', '/admin/setup?step=' + currentActiveStep);
+        }
         restoreSettings();
 
         const continueBtn = document.getElementById('btn-continue-step2');

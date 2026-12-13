@@ -4,6 +4,7 @@ import { seedDemoPortfolio } from '@living-portfolio/db';
 import { createApp } from './app.js';
 import { mountBundledWeb } from './adapter/bundled-web.js';
 import { computeTotpCode } from './auth/security.js';
+import { base32ToHex } from './auth/totp.js';
 
 describe('Living Portfolio API Integration Tests', () => {
   let app: ReturnType<typeof createApp>['app'];
@@ -234,7 +235,8 @@ describe('Living Portfolio API Integration Tests', () => {
     });
     expect(setupRes.status).toBe(201);
     const setupData = await setupRes.json();
-    expect(setupData.totpSecret).toBeTruthy();
+    expect(setupData.totpSecret).toBeUndefined();
+    expect(setupData.totpSecretBase32).toBeTruthy();
 
     // Second setup call is rejected with 409
     const duplicateSetup = await app.request('/api/auth/setup', {
@@ -245,7 +247,7 @@ describe('Living Portfolio API Integration Tests', () => {
     expect(duplicateSetup.status).toBe(409);
 
     // 2. Login with valid password + TOTP code
-    const totpCode = computeTotpCode(setupData.totpSecret);
+    const totpCode = computeTotpCode(base32ToHex(setupData.totpSecretBase32));
     const loginRes = await app.request('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -785,7 +787,8 @@ describe('Living Portfolio API Integration Tests', () => {
       expect(setupRes.status).toBe(201);
       const setupData = await setupRes.json();
       expect(setupData.configured).toBe(true);
-      expect(setupData.totpSecret).toBeTruthy();
+      expect(setupData.totpSecret).toBeUndefined();
+    expect(setupData.totpSecretBase32).toBeTruthy();
 
       // Subsequent setup attempts are locked down with 409 Conflict
       const duplicateRes = await freshApp.request('/api/auth/setup', {

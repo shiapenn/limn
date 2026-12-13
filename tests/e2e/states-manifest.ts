@@ -49,7 +49,7 @@ export const STATES: readonly StateDefinition[] = [
   { id: 'editor-role-suggested', kind: 'editor-view', route: '/admin/entries/:id', action: 'editor-role-suggested', fullPage: true, marker: { routePattern: '/admin/entries/', text: 'Suggested roles', selector: '#ref-spans-list' } },
   { id: 'editor-role-accepted', kind: 'editor-view', route: '/admin/entries/:id', action: 'editor-role-accepted', fullPage: true, marker: { routePattern: '/admin/entries/', text: 'Suggested roles', selector: '#ref-spans-list' } },
   { id: 'editor-role-ignored', kind: 'editor-view', route: '/admin/entries/:id', action: 'editor-role-ignored', fullPage: true, marker: { routePattern: '/admin/entries/', text: 'Suggested roles', selector: '#ref-spans-list' } },
-  { id: 'history', kind: 'page', route: '/admin/entries/:id/history', fullPage: true, marker: { routePattern: '/history', text: 'History', selector: 'h1' } },
+  { id: 'history', kind: 'page', route: '/admin/entries/:id?panel=history', fullPage: true, marker: { routePattern: '/admin/entries/', text: 'History', selector: '#ref-entries-drawer h2' } },
   { id: 'inbox', kind: 'page', route: '/admin/inbox', fullPage: true, marker: { routePattern: '/admin/inbox', text: 'Inbox', selector: 'h1' } },
   { id: 'inbox-detail', kind: 'page', route: '/admin/inbox/:id', fullPage: true, marker: { routePattern: '/admin/inbox/', selector: 'h1' } },
   { id: 'answer-rules', kind: 'page', route: '/admin/audit', fullPage: true, marker: { routePattern: '/admin/audit', text: 'Audit', selector: 'h1' } },
@@ -58,7 +58,7 @@ export const STATES: readonly StateDefinition[] = [
   { id: 'structure', kind: 'page', route: '/admin/structure', fullPage: true, marker: { routePattern: '/admin/structure', text: 'Structure', selector: 'h1' } },
   { id: 'bookings', kind: 'page', route: '/admin/bookings', fullPage: true, marker: { routePattern: '/admin/bookings', text: 'Bookings', selector: 'h1' } },
   { id: 'pages', kind: 'page', route: '/admin/pages', fullPage: true, marker: { routePattern: '/admin/pages', text: 'Pages', selector: 'h1' } },
-  { id: 'import', kind: 'page', route: '/admin/import', fullPage: true, marker: { routePattern: '/admin/import', text: 'Import', selector: 'h1' } },
+  { id: 'import', kind: 'page', route: '/admin/entries/import', fullPage: true, marker: { routePattern: '/admin/entries/import', text: 'Import', selector: 'h1' } },
   { id: 'status', kind: 'page', route: '/admin/status', fullPage: true, marker: { routePattern: '/admin/status', text: 'Status', selector: 'h1' } },
 
   // Settings modules & Providers change flow (D-PROV)

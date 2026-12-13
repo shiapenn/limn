@@ -333,12 +333,20 @@ export function createEntriesRoutes(
       });
     }
 
-    const bodyHash = sha256Hex(data.body_md);
+    const resolvedTitle = String(body.title || data.slug.replace(/-/g, ' '));
+    // WP-18.14d V119(c): strip leading H1 equal to entry title
+    const normStr = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
+    let cleanBodyMd = data.body_md;
+    const h1Match = cleanBodyMd.match(/^\s*#\s+([^\r\n]+)(?:\r?\n|$)/);
+    if (h1Match && normStr(h1Match[1]) === normStr(resolvedTitle)) {
+      cleanBodyMd = cleanBodyMd.slice(h1Match[0].length).replace(/^\r?\n+/, '');
+    }
+    const bodyHash = sha256Hex(cleanBodyMd);
 
     const { entry, revision } = await repo.createEntry(
       {
         slug: data.slug,
-        title: body.title || data.slug.replace(/-/g, ' '),
+        title: resolvedTitle,
         profile: data.profile,
         view: data.view,
         visibility: data.visibility,
@@ -346,7 +354,7 @@ export function createEntriesRoutes(
         current_revision_id: null,
       },
       {
-        body_md: data.body_md,
+        body_md: cleanBodyMd,
         body_hash: bodyHash,
         temporal_level: data.temporal_level,
         valid_from: data.valid_from,
@@ -356,7 +364,7 @@ export function createEntriesRoutes(
       }
     );
 
-    const chunks = chunkMarkdown(revision.id, data.body_md);
+    const chunks = chunkMarkdown(revision.id, cleanBodyMd);
     const savedSpans = await repo.saveSpans(chunks);
     const redactionWarnings = scanForConfidentialData(data.body_md.trim(), settingsState?.redactionExclusions);
     const redactionPreviewToken =

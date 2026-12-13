@@ -5,10 +5,10 @@
 
 | Metric | Value |
 | --- | --- |
-| Accepted ADRs | 25 |
+| Accepted ADRs | 26 |
 | Superseded ADRs (excluded) | 1 |
-| Effective Rules | 41 |
-| Areas Covered | 13 |
+| Effective Rules | 43 |
+| Areas Covered | 14 |
 
 ## architecture
 
@@ -75,6 +75,13 @@
 | `R-009-1` | Zero horizontal overflow across 320px, 1280px, and 1920px viewports in both admin and public | [ADR-009](../adr/ADR-009-d-layout-grid-and-breakpoints.md) | `tests/e2e/wp16-r-style-census.spec.ts` |
 | `R-013-1` | Admin and public pages preserve single H1 hierarchy and tokenized section spacing rhythm | [ADR-013](../adr/ADR-013-d-sections-rhythm.md) | `tests/e2e/wp16-g-census.spec.ts` |
 | `R-021-1` | List items align flush with parent section boundaries (replaces legacy D-H negative bleed) | [ADR-021](../adr/ADR-021-d-k-item-flush-alignment.md) | `tests/e2e/wp16-g-census.spec.ts` |
+
+## navigation
+
+| Rule | Requirement | Source ADR | Enforced By |
+| --- | --- | --- | --- |
+| `NAV-01` | Wizard flows (Setup, Import) push one history entry per step, preserve entered data on Back, replace history on completion, and never allow Back into a consumed or completed state (server 302 + Cache-Control no-store + bfcache pageshow). | [ADR-027-navigation-contract](../adr/ADR-027-navigation-contract.md) | `scripts/generate-navigation` |
+| `NAV-02` | Task and browse flows push forward on result next-actions so Back returns to the result screen; every launcher module has a JTBD specification block in docs/design/briefs/jtbd-admin-modules.md. | [ADR-027-navigation-contract](../adr/ADR-027-navigation-contract.md) | `scripts/docs-check` |
 
 ## public-language
 

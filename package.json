@@ -17,6 +17,7 @@
     "ds:health": "node scripts/ds-health",
     "design:audit": "node scripts/design-audit",
     "ds:changelog": "node scripts/generate-changelog",
+    "models:refresh": "node scripts/refresh-models",
     "hooks:install": "git config core.hooksPath .githooks",
     "backlog:next": "node scripts/backlog-next",
     "verify:css-variables": "node scripts/verify-css-variables",

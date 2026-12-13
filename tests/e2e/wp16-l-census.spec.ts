@@ -171,7 +171,7 @@ test.describe('WP-16.L Live Verification & 42-State Census (UX-213..UX-215)', ()
 
     await navigateToState(page, STATES.find((s) => s.id === 'overlay-entries-panel')!, ids);
     const reports = await checkListSpacingAndHeadersL3(page, 'overlay-entries-panel');
-    const panelList = reports.find((r) => r.listId === 'ref-entry-list');
+    const panelList = reports.find((r) => r.listId === 'ref-history-list');
     expect(panelList).toBeTruthy();
     expect(panelList!.issues).toEqual([]);
   });

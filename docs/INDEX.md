@@ -328,4 +328,8 @@
 | `L069` | ADR-026: Provider Secrets Encryption at Rest | `active` | [ADR-026-provider-secrets-encryption.md](adr/ADR-026-provider-secrets-encryption.md) | — |
 | `L070` | CSS Architecture Contract (V83) | `active` | [css-architecture.md](design/css-architecture.md) | — |
 | `L071` | Screen Brief — Public Panels, Home, and Footer (WP-19.1c) | `active` | [public-panels-home-footer.md](design/briefs/public-panels-home-footer.md) | — |
+| `L072` | ADR-027 Admin Navigation and Back-Button Contract | `active` | [ADR-027-navigation-contract.md](adr/ADR-027-navigation-contract.md) | — |
+| `L073` | Admin Navigation Contract Table | `active` | [navigation.md](design/navigation.md) | — |
+| `L074` | Entries Toolbar and Creation Menu Brief | `active` | [entries-toolbar-brief.md](design/briefs/entries-toolbar-brief.md) | — |
+| `L075` | Admin Modules Jobs To Be Done | `active` | [jtbd-admin-modules.md](design/briefs/jtbd-admin-modules.md) | — |
 

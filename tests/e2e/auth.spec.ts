@@ -504,7 +504,7 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
     }
     await page.goto('/admin/entries/new');
 
-    const statusLine = page.locator('#ref-status-line');
+    const statusLine = page.locator('[data-c="toast"]').first();
     const dangerToast = page.locator('[data-c="toast"][data-tone="danger"]');
     const titleInput = page.locator('#ref-field-title');
     const saveBtn = page.locator('#ref-btn-save');

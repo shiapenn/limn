@@ -54,7 +54,12 @@ export function mountBundledWeb(
   // Admin UI routes with authentication
   if (auth) {
     app.get('/admin/setup', (c) => {
-      if (!auth.isAdminAuthenticated(c).authenticated && (runtimeState?.setupWizardCompleted || auth.isSetupCompleted())) {
+      c.header('Cache-Control', 'no-store');
+      const isAuthed = auth.isAdminAuthenticated(c).authenticated;
+      if (runtimeState?.setupWizardCompleted) {
+        return c.redirect(isAuthed ? '/admin/today' : '/admin/login', 302);
+      }
+      if (!isAuthed && auth.isSetupCompleted()) {
         return c.redirect('/admin/login', 302);
       }
       return c.html(renderAdminSetupPage());
@@ -94,6 +99,12 @@ export function mountBundledWeb(
       });
       return html ? c.html(html) : c.html(renderNotFoundPage(), 404);
     });
+    app.get('/admin/entries/import', auth.requireAdminMiddleware(), async (c) =>
+      c.html(await renderAdminImportPage(repo))
+    );
+    app.get('/admin/entries/import/review', auth.requireAdminMiddleware(), async (c) =>
+      c.html(await renderAdminImportPage(repo))
+    );
     app.get('/admin/entries/:id', auth.requireAdminMiddleware(), async (c, next) => {
       const id = c.req.param('id');
       if (id === 'editor') {
@@ -108,11 +119,9 @@ export function mountBundledWeb(
       });
       return html ? c.html(html) : c.html(renderNotFoundPage(), 404);
     });
-    app.get('/admin/entries/:id/history', auth.requireAdminMiddleware(), async (c) => {
-      const html = await renderEntryHistoryPage(repo, c.req.param('id') ?? '', {
-        answeringEnabled: runtimeState?.automatedAnsweringEnabled,
-      });
-      return html ? c.html(html) : c.html(renderNotFoundPage(), 404);
+    app.get('/admin/entries/:id/history', auth.requireAdminMiddleware(), (c) => {
+      const id = c.req.param('id') ?? '';
+      return c.redirect(`/admin/entries/${encodeURIComponent(id)}?panel=history`, 302);
     });
     app.get('/admin/inbox', auth.requireAdminMiddleware(), async (c) =>
       c.html(
@@ -189,8 +198,8 @@ export function mountBundledWeb(
         })
       )
     );
-    app.get('/admin/import', auth.requireAdminMiddleware(), async (c) =>
-      c.html(await renderAdminImportPage(repo))
+    app.get('/admin/import', auth.requireAdminMiddleware(), (c) =>
+      c.redirect('/admin/entries/import', 301)
     );
     app.get('/admin/quick-log', auth.requireAdminMiddleware(), async (c) => {
       const { renderAdminQuickLogPage } = await import('@living-portfolio/web');

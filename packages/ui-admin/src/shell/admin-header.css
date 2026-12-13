@@ -1,5 +1,8 @@
 /* D-FOUND-3 Admin Header & Foundations Gallery */
 .lp-admin-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--lp-z-sticky);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -10,6 +13,9 @@
   padding: var(--lp-space-inset-item-y);
   background: var(--surface-page);
   border-bottom: var(--lp-border-hairline) solid var(--border-subtle);
+}
+[data-editor-header="true"] {
+  border-bottom: 0;
 }
 
 .lp-admin-header .lp-icon-btn,

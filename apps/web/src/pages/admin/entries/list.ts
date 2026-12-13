@@ -80,8 +80,18 @@ ${renderButton({ id: 'btn-entries-delete-confirm', label: ENTRIES_LIST_STRINGS.d
     headingTag: 'h2',
     title: ENTRIES_LIST_STRINGS.states.emptyTitle,
     body: ENTRIES_LIST_STRINGS.states.emptyBody,
+    actionHtml: `<a id="btn-entries-empty-import" data-c="Button" href="/admin/entries/import" class="lp-btn lp-btn-secondary lp-btn-sm"><span>Import existing material</span></a>`,
     hidden: Boolean(paged.length),
   });
+
+  const newEntryMenuItemsHtml = [
+    ...ENTRY_TYPES.map(
+      (t) =>
+        `<a role="menuitem" data-c="Button" href="/admin/entries/new?type=${encodeURIComponent(t.value)}" class="lp-btn lp-btn-quiet lp-btn-sm lp-menu-item"><span>${escapeHtml(t.label)}</span></a>`
+    ),
+    `<hr class="lp-menu-divider" role="separator" />`,
+    `<a id="btn-entries-import" role="menuitem" data-c="Button" href="/admin/entries/import" class="lp-btn lp-btn-quiet lp-btn-sm lp-menu-item"><span>Import existing material</span></a>`,
+  ].join('\n');
 
   const bodyHtml = `
   ${renderPageNotice({ id: 'entries-offline-banner', tone: 'warn', message: ENTRIES_LIST_STRINGS.states.offline, hidden: true })}
@@ -89,7 +99,26 @@ ${renderButton({ id: 'btn-entries-delete-confirm', label: ENTRIES_LIST_STRINGS.d
   ${renderPageNotice({ id: 'entries-loading-banner', tone: 'info', message: ENTRIES_LIST_STRINGS.states.loading, hidden: true })}
 
   <div class="lp-stack lp-gap-related">
+    <div class="lp-entries-cta-row">
+      <button type="button" id="btn-entries-new" data-c="Button" class="lp-btn lp-btn-primary lp-btn-sm" aria-haspopup="menu" aria-expanded="false" aria-controls="entries-new-menu">
+        <span>${escapeHtml(ENTRIES_LIST_STRINGS.newEntryLabel)}</span>
+        ${renderIcon('chevron-down', 16)}
+      </button>
+      <div id="entries-new-menu" data-c="Overlay" data-overlay="true" role="menu" aria-label="${escapeHtml(ENTRIES_LIST_STRINGS.newEntryLabel)}" class="lp-popover-menu" hidden>
+        ${newEntryMenuItemsHtml}
+      </div>
+    </div>
+
     <div class="lp-entries-toolbar">
+      <div class="lp-entries-search-group">
+        ${renderField({
+          kind: 'input',
+          id: 'entries-search',
+          name: 'search',
+          label: ENTRIES_LIST_STRINGS.filters.searchLabel,
+          placeholder: ENTRIES_LIST_STRINGS.filters.searchPlaceholder,
+        })}
+      </div>
       <div class="lp-entries-filter-group">
         ${renderField({
           kind: 'select',
@@ -117,15 +146,6 @@ ${renderButton({ id: 'btn-entries-delete-confirm', label: ENTRIES_LIST_STRINGS.d
           ],
         })}
       </div>
-      <div class="lp-entries-search-group">
-        ${renderField({
-          kind: 'input',
-          id: 'entries-search',
-          name: 'search',
-          label: ENTRIES_LIST_STRINGS.filters.searchLabel,
-          placeholder: ENTRIES_LIST_STRINGS.filters.searchPlaceholder,
-        })}
-      </div>
     </div>
 
     ${emptyStateHtml}
@@ -148,7 +168,6 @@ ${renderButton({ id: 'btn-entries-delete-confirm', label: ENTRIES_LIST_STRINGS.d
     title: ENTRIES_LIST_STRINGS.heading,
     description: ENTRIES_LIST_STRINGS.lead,
     archetype: 'list',
-    actionsHtml: `<div class="lp-row lp-gap-tight"><a id="btn-entries-import" data-c="Button" href="/admin/import" class="lp-btn lp-btn-secondary lp-btn-sm"><span>Import</span></a><a id="btn-entries-new" data-c="Button" href="/admin/entries/new" class="lp-btn lp-btn-primary lp-btn-sm"><span>${escapeHtml(ENTRIES_LIST_STRINGS.newEntryLabel)}</span></a></div>`,
     bodyHtml,
   });
 

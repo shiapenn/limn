@@ -258,7 +258,7 @@
 .lp-admin-body .lp-type-h1 {
   font-family: var(--lp-font-family-ui);
   font-size: var(--lp-font-size-24);
-  line-height: var(--lp-font-line-20);
+  line-height: var(--lp-font-line-32);
   font-weight: var(--lp-font-weight-600);
 }
 

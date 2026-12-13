@@ -43,7 +43,7 @@ test.describe.serial('WP-11.2: Navigation Redesign & System States (20261020-UX-
     await expect(page.locator('#ref-publish-dialog')).toBeVisible();
     await expect(page.locator('#ref-publish-dialog-status')).toContainText(/no private details/i);
     await page.click('#ref-publish-confirm');
-    await expect(page.locator('#ref-status-line')).toContainText(/now public/i);
+    await expect(page.locator('[data-c="toast"]').first()).toContainText(/now public/i);
     await page.close();
   });
 

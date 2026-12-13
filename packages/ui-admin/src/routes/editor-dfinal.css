@@ -16,6 +16,9 @@
   z-index: var(--lp-z-sticky);
   background: var(--surface-l0);
 }
+.lp-editor-toolbar-sticky[data-scrolled="true"] {
+  border-bottom: var(--lp-border-hairline) solid var(--border-subtle);
+}
 .lp-editor-toolbar-left { justify-self: start; display: flex; align-items: center; gap: var(--lp-space-stack-label-to-control); }
 .lp-editor-toolbar-center-slot { justify-self: center; display: flex; align-items: center; }
 .lp-editor-toolbar-right { justify-self: end; display: flex; align-items: center; gap: var(--lp-space-proximity-1); }
@@ -61,6 +64,21 @@
 .lp-prose .ProseMirror h2,
 .lp-prose .ProseMirror h3 {
   padding-top: var(--lp-space-inset-item-x);
+  line-height: var(--lp-font-line-24);
+}
+.lp-prose .ProseMirror h1 {
+  line-height: var(--lp-font-line-32);
+}
+.lp-history-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lp-space-proximity-2);
+  padding: var(--lp-space-inset-item-y) var(--lp-space-inset-section);
+  background: var(--surface-subtle);
+  border-bottom: var(--lp-border-hairline) solid var(--border-subtle);
+  font-size: var(--lp-font-size-13);
+  color: var(--text-2);
 }
 .lp-format-bar {
   position: fixed;

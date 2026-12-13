@@ -11,8 +11,8 @@ test.describe('WP-11.4: Full Markdown Engine, Design Tokens & Responsive Multi-P
 
     // Desktop viewport (1280px)
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.click('#ref-sidebar-toggle');
-    await expect(page.locator('#ref-entry-list')).toBeVisible();
+    await page.click('#ref-btn-history');
+    await expect(page.locator('#ref-history-list')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('#lp-launcher-btn')).toBeVisible();
 
@@ -41,7 +41,7 @@ test.describe('WP-11.4: Full Markdown Engine, Design Tokens & Responsive Multi-P
     await expect(textarea).toBeVisible();
     await textarea.fill('## Heading 2\n\nTesting multi-tier design tokens and CommonMark parsing.');
     await saveBtn.click();
-    await expect(page.locator('#ref-status-line')).toContainText(/draft saved/i);
+    await expect(page.locator('[data-c="toast"]').first()).toContainText(/draft saved/i);
   });
 
   test('3. Public pages render CommonMark/GFM with heading demotion, code blocks, and tables (F4, 20261020-UI-01)', async ({

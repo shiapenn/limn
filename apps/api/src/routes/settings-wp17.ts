@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { Hono } from 'hono';
 import {
   BUILTIN_THEME_PACKS_V2,
@@ -88,6 +90,98 @@ export function registerWp17SettingsRoutes(
     const baseUrl = typeof body.baseUrl === 'string' ? body.baseUrl : undefined;
     const result = await testProviderConnection({ providerId, apiKey, model, baseUrl, fetchFn: providerTestFetch });
     return c.json(result, result.ok ? 200 : 400);
+  });
+
+  // V115: Provider contract & live list-models with 24h TTL cache + dated snapshot fallback
+  const MODEL_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+  const modelListCache = new Map<string, { models: string[]; source: 'live' | 'snapshot'; fetchedAt: number }>();
+
+  const loadProviderContractAndSnapshot = () => {
+    const candidates = [
+      resolve(process.cwd(), 'docs/design/contract'),
+      resolve(process.cwd(), '../../docs/design/contract'),
+    ];
+    for (const dir of candidates) {
+      try {
+        const contract = JSON.parse(readFileSync(resolve(dir, 'providers.json'), 'utf8'));
+        const snapshot = JSON.parse(readFileSync(resolve(dir, 'models-snapshot.json'), 'utf8'));
+        return { contract, snapshot };
+      } catch {
+        // try next
+      }
+    }
+    return { contract: { providers: [] }, snapshot: { generatedAt: '', providers: {} } };
+  };
+
+  const resolveProviderModels = async (providerId: string, apiKey?: string, baseUrl?: string) => {
+    const { contract, snapshot } = loadProviderContractAndSnapshot();
+    const meta = (contract.providers || []).find((p: any) => p.id === providerId);
+    const snapshotModels: string[] = Array.isArray(snapshot.providers?.[providerId]) ? snapshot.providers[providerId] : [];
+    const effectiveBase = (baseUrl || meta?.defaultBaseUrl || '').replace(/\/$/, '');
+    const cacheKey = `${providerId}:${effectiveBase}:${apiKey ? 'key' : 'nokey'}`;
+    const cached = modelListCache.get(cacheKey);
+    if (cached && Date.now() - cached.fetchedAt < MODEL_CACHE_TTL_MS) {
+      return { provider: providerId, models: cached.models, source: cached.source, cached: true, snapshotGeneratedAt: snapshot.generatedAt };
+    }
+    const fetchFn = providerTestFetch ?? globalThis.fetch;
+    if (fetchFn && effectiveBase && (providerId === 'ollama' || apiKey)) {
+      try {
+        let url = '';
+        const headers: Record<string, string> = {};
+        if (providerId === 'openai') {
+          url = `${effectiveBase}/models`;
+          headers['Authorization'] = `Bearer ${apiKey}`;
+        } else if (providerId === 'anthropic') {
+          url = `${effectiveBase}/models`;
+          headers['x-api-key'] = apiKey || '';
+          headers['anthropic-version'] = '2023-06-01';
+        } else if (providerId === 'ollama') {
+          url = `${effectiveBase}/api/tags`;
+        }
+        if (url) {
+          const res = await fetchFn(url, { method: 'GET', headers });
+          if (res.ok) {
+            const payload: any = await res.json();
+            const liveIds: string[] = providerId === 'ollama'
+              ? (payload?.models || []).map((m: any) => String(m.name || '')).filter(Boolean)
+              : (payload?.data || []).map((m: any) => String(m.id || '')).filter(Boolean);
+            if (liveIds.length > 0) {
+              modelListCache.set(cacheKey, { models: liveIds, source: 'live', fetchedAt: Date.now() });
+              return { provider: providerId, models: liveIds, source: 'live', cached: false, snapshotGeneratedAt: snapshot.generatedAt };
+            }
+          }
+        }
+      } catch {
+        // fall through to dated snapshot
+      }
+    }
+    modelListCache.set(cacheKey, { models: snapshotModels, source: 'snapshot', fetchedAt: Date.now() });
+    return { provider: providerId, models: snapshotModels, source: 'snapshot', cached: false, snapshotGeneratedAt: snapshot.generatedAt };
+  };
+
+  router.get('/providers/contract', (c) => {
+    const { contract, snapshot } = loadProviderContractAndSnapshot();
+    return c.json({ providers: contract.providers, snapshotGeneratedAt: snapshot.generatedAt });
+  });
+
+  router.get('/providers/models', async (c) => {
+    const providerId = String(c.req.query('provider') || 'local');
+    let apiKey = '';
+    if (settingsService) {
+      const resolved = settingsService.resolveProviderApiKey();
+      if (resolved.ok && resolved.apiKey) apiKey = resolved.apiKey;
+    }
+    const result = await resolveProviderModels(providerId, apiKey);
+    return c.json(result);
+  });
+
+  router.post('/providers/models', async (c) => {
+    const body = await c.req.json().catch(() => ({}));
+    const providerId = String(body.provider || 'local');
+    const apiKey = typeof body.apiKey === 'string' ? body.apiKey : '';
+    const baseUrl = typeof body.baseUrl === 'string' ? body.baseUrl : undefined;
+    const result = await resolveProviderModels(providerId, apiKey, baseUrl);
+    return c.json(result);
   });
 
   // Visibility & crawler policy (WP-17.3, UX-42)

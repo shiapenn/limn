@@ -21,6 +21,57 @@ export const ENTRIES_LIST_SCRIPT = `<script>
   const delConfirmBtn = document.getElementById('btn-entries-delete-confirm');
   const delCancelBtn = document.getElementById('entries-delete-cancel');
 
+  // WP-18.14d V120: Primary "New entry" menu popover (reuses .lp-popover-menu)
+  const newMenuBtn = document.getElementById('btn-entries-new');
+  const newMenuPop = document.getElementById('entries-new-menu');
+  if (newMenuBtn && newMenuPop) {
+    const getItems = () => Array.from(newMenuPop.querySelectorAll('[role="menuitem"]'));
+    const closeMenu = (returnFocus) => {
+      if (newMenuPop.hasAttribute('hidden')) return;
+      newMenuPop.setAttribute('hidden', '');
+      newMenuBtn.setAttribute('aria-expanded', 'false');
+      if (returnFocus) newMenuBtn.focus();
+    };
+    const openMenu = (focusFirst) => {
+      newMenuPop.removeAttribute('hidden');
+      newMenuBtn.setAttribute('aria-expanded', 'true');
+      if (focusFirst) {
+        const first = getItems()[0];
+        if (first) first.focus();
+      }
+    };
+    newMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (newMenuPop.hasAttribute('hidden')) openMenu(false);
+      else closeMenu(false);
+    });
+    newMenuBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        openMenu(true);
+      } else if (e.key === 'Escape') {
+        closeMenu(true);
+      }
+    });
+    newMenuPop.addEventListener('keydown', (e) => {
+      const items = getItems();
+      const idx = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeMenu(true);
+      } else if (e.key === 'ArrowDown' && items.length) {
+        e.preventDefault();
+        items[(idx + 1) % items.length].focus();
+      } else if (e.key === 'ArrowUp' && items.length) {
+        e.preventDefault();
+        items[(idx - 1 + items.length) % items.length].focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!newMenuPop.contains(e.target) && e.target !== newMenuBtn) closeMenu(false);
+    });
+  }
+
   let currentPage = Math.max(1, Number(paginationEl && paginationEl.getAttribute('data-current-page')) || 1);
   let totalPages = Math.max(1, Number(paginationEl && paginationEl.getAttribute('data-total-pages')) || 1);
   let pendingDeleteId = '';

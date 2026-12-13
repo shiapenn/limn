@@ -15,7 +15,7 @@ test.describe.serial('WP-14.1: Entry lifecycle and state machine on Reference Ed
     const saveBtn = page.locator('#ref-btn-save');
     const openDialogBtn = page.locator('#ref-btn-publish');
     const confirmPublishBtn = page.locator('#ref-publish-confirm');
-    const statusLine = page.locator('#ref-status-line');
+    const statusLine = page.locator('[data-c="toast"]').first();
     const visRadio = (vis: 'draft' | 'unlisted' | 'public') =>
       page.locator(`input[name="ref-visibility-choice"][value="${vis}"]`);
 

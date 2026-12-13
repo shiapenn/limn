@@ -2433,5 +2433,37 @@
     "path": "docs/design/briefs/public-panels-home-footer.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L072",
+    "title": "ADR-027 Admin Navigation and Back-Button Contract",
+    "class": "L",
+    "path": "docs/adr/ADR-027-navigation-contract.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L073",
+    "title": "Admin Navigation Contract Table",
+    "class": "L",
+    "path": "docs/design/navigation.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L074",
+    "title": "Entries Toolbar and Creation Menu Brief",
+    "class": "L",
+    "path": "docs/design/briefs/entries-toolbar-brief.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L075",
+    "title": "Admin Modules Jobs To Be Done",
+    "class": "L",
+    "path": "docs/design/briefs/jtbd-admin-modules.md",
+    "status": "active",
+    "supersedes": null
   }
 ]

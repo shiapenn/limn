@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+/**
+ * Model Snapshot Refresh & Staleness Check (`pnpm models:refresh`, WP-18.14d V115).
+ *
+ * Usage:
+ *   node scripts/refresh-models           # refreshes docs/design/contract/models-snapshot.json using configured keys or preserves snapshot with today's date
+ *   node scripts/refresh-models --check   # exits non-zero if models-snapshot.json is older than maxAgeDays (90 days)
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const ROOT = resolve(import.meta.dirname, '..');
+const SNAPSHOT_PATH = resolve(ROOT, 'docs/design/contract/models-snapshot.json');
+const PROVIDERS_PATH = resolve(ROOT, 'docs/design/contract/providers.json');
+
+export function checkSnapshotAge(snapshotPath = SNAPSHOT_PATH, now = new Date()) {
+  const snapshot = JSON.parse(readFileSync(snapshotPath, 'utf8'));
+  const maxAgeDays = Number(snapshot.maxAgeDays) || 90;
+  const generatedMs = Date.parse(`${snapshot.generatedAt}T00:00:00Z`);
+  if (Number.isNaN(generatedMs)) {
+    return { ok: false, ageDays: Infinity, maxAgeDays, reason: `Invalid generatedAt: ${snapshot.generatedAt}` };
+  }
+  const ageDays = Math.floor((now.getTime() - generatedMs) / 86_400_000);
+  return {
+    ok: ageDays <= maxAgeDays,
+    ageDays,
+    maxAgeDays,
+    generatedAt: snapshot.generatedAt,
+    reason: ageDays > maxAgeDays ? `Snapshot is ${ageDays} days old (limit ${maxAgeDays} days). Run: pnpm models:refresh` : 'fresh',
+  };
+}
+
+async function fetchLiveModels(provider, apiKey, baseUrl) {
+  try {
+    if (provider === 'openai' && apiKey) {
+      const res = await fetch(`${baseUrl.replace(/\/$/, '')}/models`, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const ids = (data.data || []).map((m) => String(m.id)).filter((id) => /^gpt-/.test(id)).slice(0, 12);
+        if (ids.length > 0) return ids;
+      }
+    } else if (provider === 'anthropic' && apiKey) {
+      const res = await fetch(`${baseUrl.replace(/\/$/, '')}/models`, {
+        headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const ids = (data.data || []).map((m) => String(m.id)).filter(Boolean).slice(0, 12);
+        if (ids.length > 0) return ids;
+      }
+    } else if (provider === 'ollama' && baseUrl) {
+      const res = await fetch(`${baseUrl.replace(/\/$/, '')}/api/tags`, {
+        signal: AbortSignal.timeout(4000),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const ids = (data.models || []).map((m) => String(m.name)).filter(Boolean).slice(0, 12);
+        if (ids.length > 0) return ids;
+      }
+    }
+  } catch {
+    // Offline or unreachable provider; fall back to existing snapshot entries.
+  }
+  return null;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename)) {
+  if (process.argv.includes('--check')) {
+    const res = checkSnapshotAge();
+    if (!res.ok) {
+      console.error(`✗ [MODELS-SNAPSHOT-STALE] ${res.reason}`);
+      process.exit(1);
+    }
+    console.log(`✓ Model snapshot is fresh (${res.ageDays}d / ${res.maxAgeDays}d max, generatedAt=${res.generatedAt}).`);
+    process.exit(0);
+  }
+
+  const contract = JSON.parse(readFileSync(PROVIDERS_PATH, 'utf8'));
+  const existing = JSON.parse(readFileSync(SNAPSHOT_PATH, 'utf8'));
+  const nextProviders = { ...existing.providers };
+
+  for (const p of contract.providers || []) {
+    if (p.id === 'local') {
+      nextProviders.local = [];
+      continue;
+    }
+    const envKey = p.id === 'openai' ? process.env.OPENAI_API_KEY : p.id === 'anthropic' ? process.env.ANTHROPIC_API_KEY : '';
+    const live = await fetchLiveModels(p.id, envKey, p.defaultBaseUrl || '');
+    if (live) nextProviders[p.id] = live;
+  }
+
+  const nextSnapshot = {
+    generatedAt: new Date().toISOString().slice(0, 10),
+    maxAgeDays: Number(existing.maxAgeDays) || 90,
+    source: 'pnpm models:refresh',
+    providers: nextProviders,
+  };
+  writeFileSync(SNAPSHOT_PATH, JSON.stringify(nextSnapshot, null, 2) + '\n', 'utf8');
+  console.log(`✓ Refreshed docs/design/contract/models-snapshot.json (${nextSnapshot.generatedAt}).`);
+}

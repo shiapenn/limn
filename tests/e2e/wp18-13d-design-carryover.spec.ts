@@ -216,7 +216,7 @@ test.describe('WP-18.13d Design-System Carry-Over Checks (K90-K100, I12-I13)', (
     // 1. "No changes to save." via Save button when clean
     await page.locator('#ref-btn-save').click();
     await expect(page.locator('[data-c="toast"]').filter({ hasText: /No changes to save/i })).toBeVisible();
-    expect(await page.locator('#ref-status-line').textContent()).not.toMatch(/No changes to save/i);
+    await expect(page.locator('#ref-status-line')).toHaveCount(0);
 
     // 2. "Inserted." fires on media insert
     await page.evaluate(() => (window as any).clearAllToasts());

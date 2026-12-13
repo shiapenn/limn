@@ -47,7 +47,7 @@ export function buildEnvSeedState(cfg: AppConfig, setupCompleted: boolean): Runt
     facet_known_threshold: 0.9,
     replyTimeEstimate: 'Within 24 hours',
     publicConfidenceDisclosure: true,
-    setupWizardCompleted: setupCompleted,
+    setupWizardCompleted: false,
     dashboardChecklistDismissed: false,
     ownerDisplayName: '',
     hostingPreset: cfg.PRESET || 'free-cloud',

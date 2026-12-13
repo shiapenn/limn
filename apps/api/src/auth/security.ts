@@ -666,7 +666,6 @@ export function createAuthRoutes(auth: AuthManager) {
       {
         configured: true,
         username: result.username,
-        totpSecret: result.totpSecret,
         totpSecretBase32: result.totpSecretBase32,
         otpauthUri: result.otpauthUri,
         qrCodeSvg,
@@ -677,8 +676,11 @@ export function createAuthRoutes(auth: AuthManager) {
     );
   });
 
-  // Verify TOTP enrollment code before setup is marked complete (WP-13.1, UX-26, WP-13.2)
+  // Verify TOTP enrollment code before setup is marked complete (WP-13.1, UX-26, WP-13.2, WP-18.14d V114)
   router.post('/totp/confirm', async (c) => {
+    if (auth.isSetupCompleted()) {
+      return c.json({ error: 'Setup already completed' }, 409);
+    }
     const body = await c.req.json();
     const code = String(body.code || '').trim();
     const res = auth.confirmTotpSetup(code);

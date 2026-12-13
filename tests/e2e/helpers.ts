@@ -76,7 +76,7 @@ export async function ensureAdminLoggedIn(page: Page) {
     await enrolContainer.waitFor({ state: 'visible', timeout: 5000 });
     await page.fill('#confirm-totp-code', computeTotp(TEST_TOTP_SECRET));
     await page.click('#btn-confirm-totp');
-    await expect(page.locator('#setup-status')).toBeVisible();
+    await expect(page.locator('#setup-step1-status')).toBeVisible();
     saveSharedTotp(TEST_TOTP_SECRET);
     await safeGoto(page, '/admin/login');
   }

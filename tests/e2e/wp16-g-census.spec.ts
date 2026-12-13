@@ -137,7 +137,7 @@ test.describe('WP-16.G G0 Failing-First Defect Tests (20261106-UX-170..UX-181)',
     await ensureAdminLoggedIn(page);
     const ids = await getSeededIds(page);
     await page.goto(`/admin/entries/${encodeURIComponent(ids.entryId)}`);
-    await page.click('#ref-sidebar-toggle');
+    await page.click('#ref-btn-history');
     const align = await page.locator('#ref-entries-drawer h2, #ref-entries-drawer .lp-drawer-title').first().evaluate((el) => getComputedStyle(el).textAlign);
     expect(align).toBe('left');
   });

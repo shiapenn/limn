@@ -103,15 +103,16 @@
 
 .lp-editor-title-input {
   width: 100%;
-  height: var(--lp-size-target-min);
+  height: auto;
   min-height: var(--lp-size-target-min);
+  field-sizing: content;
   border: 0;
   background: transparent;
   color: var(--text);
   font-family: var(--lp-font-family-ui);
   font-size: var(--lp-font-size-24);
   font-weight: var(--lp-font-weight-600);
-  line-height: var(--lp-font-line-20);
+  line-height: var(--lp-font-line-32);
   padding: 0;
   outline: none;
 }

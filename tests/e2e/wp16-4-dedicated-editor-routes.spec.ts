@@ -11,7 +11,7 @@ test.describe('WP-16.4 Dedicated Editor Routes & Mobile Layout (UX-92, UX-93)', 
     await expect(page.locator('#ref-field-title')).toHaveValue('');
 
     // Entries drawer is closed by default (D-LAYOUT #8); open it to inspect placeholder and list rows
-    await page.click('#ref-sidebar-toggle');
+    await page.click('#ref-btn-history');
     const placeholderRow = page.locator('[data-entry-row="new"]');
     await expect(placeholderRow).toContainText('New, unsaved');
     await expect(placeholderRow).not.toContainText('Untitled entry');
@@ -53,7 +53,7 @@ test.describe('WP-16.4 Dedicated Editor Routes & Mobile Layout (UX-92, UX-93)', 
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/admin/entries/new');
 
-    const toggleBtn = page.locator('#ref-sidebar-toggle');
+    const toggleBtn = page.locator('#ref-btn-history');
     const entryList = page.locator('#ref-entries-drawer');
     await expect(toggleBtn).toBeVisible();
     await expect(entryList).toBeHidden();

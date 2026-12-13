@@ -205,36 +205,78 @@
   margin: 0;
 }
 
-.lp-entries-toolbar {
+.lp-entries-cta-row {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: var(--lp-space-stack-field-to-field);
-  align-items: stretch;
-  margin: 0;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.lp-entries-cta-row .lp-btn-primary {
+  width: 100%;
+  justify-content: center;
+}
+
+.lp-entries-cta-row .lp-popover-menu {
+  position: absolute;
+  top: calc(100% + var(--lp-space-proximity-1));
+  left: 0;
+  right: auto;
+  z-index: var(--lp-z-popover);
+}
+
+.lp-menu-divider {
+  width: 100%;
+  border: 0;
+  border-top: var(--lp-border-hairline) solid var(--border-subtle);
+  margin: var(--lp-space-proximity-1) 0;
 }
 
 @media (min-width: __LP_BP_SM__) {
-  .lp-entries-toolbar {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-end;
+  .lp-entries-cta-row .lp-btn-primary {
+    width: auto;
   }
+}
+
+.lp-entries-toolbar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lp-space-stack-field-to-field);
+  align-items: end;
+  margin: 0;
+}
+
+.lp-entries-search-group {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-proximity-1);
 }
 
 .lp-entries-filter-group {
   display: flex;
   flex-direction: column;
   gap: var(--lp-space-proximity-1);
-  --_col-min-xs: calc(var(--lp-space-proximity-3) * 8);
-  min-width: var(--_col-min-xs);
+  min-width: 0;
 }
 
-.lp-entries-search-group {
-  flex: 1;
-  min-width: var(--lp-size-grid-card-min);
-  display: flex;
-  flex-direction: column;
-  gap: var(--lp-space-proximity-1);
+@media (min-width: __LP_BP_SM__) {
+  .lp-entries-toolbar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+  }
+  .lp-entries-search-group {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .lp-entries-filter-group {
+    flex: 0 0 auto;
+    --_col-min-xs: calc(var(--lp-space-proximity-3) * 8);
+    min-width: var(--_col-min-xs);
+  }
 }
 
 .lp-entries-search-row {

@@ -180,7 +180,13 @@
       "tab-btn-structure",
       "theme-toggle",
       "topology-conflicts-card",
-      "topology-status-msg"
+      "topology-status-msg",
+      "import-done-next-steps",
+      "ref-btn-new-entry",
+      "ref-entries-search",
+      "ref-entry-list",
+      "ref-sidebar-toggle",
+      "ref-status-line"
     ],
     "removedDataTestIds": [],
     "removedDataHooks": [
@@ -191,7 +197,8 @@
       "data-level",
       "data-status",
       "data-theme-label",
-      "data-vis"
+      "data-vis",
+      "data-entry-row"
     ]
   },
   "allIds": [

@@ -49,15 +49,25 @@ export const SETUP_SCRIPT_PART_2 = `              const qrBox = document.getElem
                 }
                 const enrolBox = document.getElementById('totp-enrolment-container');
                 if (enrolBox) enrolBox.classList.add('lp-is-hidden');
-                statusBox.className = 'lp-notice lp-notice-info';
-                const secret = (cachedSetupData && cachedSetupData.totpSecret) || '';
-                // Per D-12 & WP-13.2: Stop showing the bearer token in the wizard
-                statusBox.innerHTML = '<strong>Setup Completed!</strong> Authenticator enrolled and session established. TOTP secret hex: <code>' + secret + '</code>.';
+                // WP-18.14d V113: Single StatusLine inside Step 1 only; no blue banner, no hex TOTP secret.
+                const step1Status = document.getElementById('setup-step1-status');
+                if (step1Status) {
+                  step1Status.setAttribute('data-tone', 'ok');
+                  const txtEl = step1Status.querySelector('.lp-status-line-text');
+                  if (txtEl) txtEl.textContent = 'Authenticator enrolled.';
+                  else step1Status.textContent = 'Authenticator enrolled.';
+                  step1Status.removeAttribute('hidden');
+                  step1Status.classList.remove('lp-is-hidden');
+                }
+                if (statusBox) {
+                  statusBox.classList.add('lp-is-hidden');
+                  statusBox.textContent = '';
+                }
 
                 const credBox = document.getElementById('credentials-display-container');
                 if (credBox) {
                   const keyEl = document.getElementById('credentials-totp-key');
-                  if (keyEl) keyEl.textContent = (cachedSetupData && (cachedSetupData.totpSecretBase32 || cachedSetupData.totpSecret)) || '';
+                  if (keyEl) keyEl.textContent = (cachedSetupData && cachedSetupData.totpSecretBase32) || '';
                   const grid = document.getElementById('recovery-codes-grid');
                   if (grid && cachedSetupData && cachedSetupData.recoveryCodes) {
                     grid.innerHTML = cachedSetupData.recoveryCodes.map(function(c) {

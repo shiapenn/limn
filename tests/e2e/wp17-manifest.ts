@@ -270,7 +270,7 @@ export const WP17_MANIFEST: ManifestEntry[] = [
   },
   {
     id: 'import-add',
-    route: '/admin/import',
+    route: '/admin/entries/import',
     archetype: 'form',
     stateLabel: 'Import entries (Step 1 of 2: Add material)',
     assertion: '2-step Import Add material with persistent supported-types hint above result and no Load sample button (V77/K112)',
@@ -283,7 +283,7 @@ export const WP17_MANIFEST: ManifestEntry[] = [
   },
   {
     id: 'import-review',
-    route: '/admin/import',
+    route: '/admin/entries/import',
     archetype: 'form',
     stateLabel: 'Import entries (Step 2 of 2: Review)',
     assertion: 'Review step shows N of M reviewed counter, Include all bulk action, no synthetic confidence labels (V77/K112/K113)',
@@ -297,7 +297,7 @@ export const WP17_MANIFEST: ManifestEntry[] = [
   },
   {
     id: 'import-done',
-    route: '/admin/import',
+    route: '/admin/entries/import',
     archetype: 'form',
     stateLabel: 'Import entries (Done screen)',
     assertion: 'Dedicated Done screen with View entries CTA and next steps (V77/K112)',
@@ -311,7 +311,7 @@ export const WP17_MANIFEST: ManifestEntry[] = [
   },
   {
     id: 'import-file-errors',
-    route: '/admin/import',
+    route: '/admin/entries/import',
     archetype: 'form',
     stateLabel: 'Import entries (Per-file upload errors)',
     assertion: 'Supported-types hint stacked above N documents parsed, M errors and per-file errors (V77/K112)',
@@ -1482,7 +1482,7 @@ export async function navigateToManifestEntry(
     await page.selectOption('#entries-filter-type', 'build');
     await page.waitForTimeout(300);
   } else if (entry.action === 'editor-drawer-launcher') {
-    const drawerBtn = page.locator('#ref-sidebar-toggle').first();
+    const drawerBtn = page.locator('#ref-btn-history').first();
     await drawerBtn.waitFor({ state: 'visible', timeout: 5000 });
     await drawerBtn.click();
     await page.locator('#ref-entries-drawer:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
