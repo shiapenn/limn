@@ -52,11 +52,10 @@ export function createAskRoutes(config: AskEngineConfig) {
     return c.json({ token: svc.issueFormToken(visitorId), expiresInSeconds: 600 });
   });
 
-  // WP-19.1f V135: Poll async Ask job status
-  router.get('/status/:token', (c) => {
-    if (!hardening) return c.json({ error: 'Async queue not configured' }, 404);
-    const job = hardening.getAsyncJob(c.req.param('token'));
-    if (!job) return c.json({ error: 'Unknown ask token' }, 404);
+  // WP-19.1f V135: Poll async Ask job status (falls through to Tier 2 escalation receipt handler if not an async job token)
+  router.get('/status/:token', async (c, next) => {
+    const job = hardening?.getAsyncJob(c.req.param('token'));
+    if (!job) return next();
     return c.json({ status: job.status, result: job.result, error: job.error });
   });
 
