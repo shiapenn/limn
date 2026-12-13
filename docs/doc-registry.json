@@ -2433,5 +2433,13 @@
     "path": "docs/design/briefs/public-panels-home-footer.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L072",
+    "title": "Abuse Protection, Performance and Runtime Storage Contract",
+    "class": "L",
+    "path": "docs/ops/abuse-protection.md",
+    "status": "active",
+    "supersedes": null
   }
 ]
