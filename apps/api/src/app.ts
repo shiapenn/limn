@@ -32,6 +32,7 @@ import { createSettingsRoutes, type RuntimeSettingsState } from './routes/settin
 import { createPublishRoutes } from './routes/publish.js';
 import { createMediaRoutes } from './routes/media.js';
 import { createMediaStorageAdapter, type MediaStorageAdapter } from './media/storage.js';
+import { AskHardeningService } from './ask/hardening.js';
 import { PortfolioWorker, type WorkerQueueManager } from '@living-portfolio/worker';
 
 export function createApp(
@@ -54,6 +55,7 @@ export function createApp(
     mediaStorage?: MediaStorageAdapter;
     settingsStore?: IRuntimeSettingsStore;
     providerTestFetch?: ProviderTestFetch;
+    askHardening?: AskHardeningService;
   }
 ) {
   const app = new Hono();
@@ -271,6 +273,7 @@ export function createApp(
       tier1Floor: 0.82,
       tier2Floor: 0.55,
       getRuntimeSettings: () => runtimeState,
+      hardening: options?.askHardening,
     })
   );
   apiV1.route('/timeline', createTimelineRoutes(repo));

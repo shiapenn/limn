@@ -328,4 +328,5 @@
 | `L069` | ADR-026: Provider Secrets Encryption at Rest | `active` | [ADR-026-provider-secrets-encryption.md](adr/ADR-026-provider-secrets-encryption.md) | — |
 | `L070` | CSS Architecture Contract (V83) | `active` | [css-architecture.md](design/css-architecture.md) | — |
 | `L071` | Screen Brief — Public Panels, Home, and Footer (WP-19.1c) | `active` | [public-panels-home-footer.md](design/briefs/public-panels-home-footer.md) | — |
+| `L072` | Abuse Protection, Performance and Runtime Storage Contract | `active` | [abuse-protection.md](ops/abuse-protection.md) | — |
 

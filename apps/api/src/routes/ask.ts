@@ -17,6 +17,7 @@ import {
 
 import type { RuntimeSettingsState } from './settings.js';
 import type { AuthManager } from '../auth/security.js';
+import { AskHardeningService } from '../ask/hardening.js';
 
 export interface AskEngineConfig {
   repo: IPortfolioRepository;
@@ -27,6 +28,7 @@ export interface AskEngineConfig {
   tier1Floor?: number;
   tier2Floor?: number;
   getRuntimeSettings?: () => RuntimeSettingsState;
+  hardening?: AskHardeningService;
 }
 
 export function createAskRoutes(config: AskEngineConfig) {
@@ -39,11 +41,155 @@ export function createAskRoutes(config: AskEngineConfig) {
     tier1Floor = 0.82,
     tier2Floor = 0.55,
     getRuntimeSettings,
+    hardening,
   } = config;
   const router = new Hono();
 
+  // WP-19.1f V134(4): Issue short-lived HMAC-signed form token bound to salted client hash
+  router.get('/token', (c) => {
+    const visitorId = auth ? auth.getHashedClientIp(c) : 'default-hashed-ip';
+    const svc = hardening ?? new AskHardeningService();
+    return c.json({ token: svc.issueFormToken(visitorId), expiresInSeconds: 600 });
+  });
+
+  // WP-19.1f V135: Poll async Ask job status
+  router.get('/status/:token', (c) => {
+    if (!hardening) return c.json({ error: 'Async queue not configured' }, 404);
+    const job = hardening.getAsyncJob(c.req.param('token'));
+    if (!job) return c.json({ error: 'Unknown ask token' }, 404);
+    return c.json({ status: job.status, result: job.result, error: job.error });
+  });
+
+  // WP-19.1f V136: Admin export / delete of ask_submissions (client_hash only, never raw IP)
+  router.get('/submissions/export', (c) => {
+    if (auth && !auth.isAdminAuthenticated(c).authenticated) {
+      return c.json({ error: 'Unauthorized' }, 401);
+    }
+    return c.json({ submissions: hardening ? hardening.listSubmissions() : [] });
+  });
+
+  router.delete('/submissions/:id', (c) => {
+    if (auth && !auth.isAdminAuthenticated(c).authenticated) {
+      return c.json({ error: 'Unauthorized' }, 401);
+    }
+    if (!hardening) return c.json({ deleted: false }, 404);
+    const ok = hardening.deleteSubmission(c.req.param('id'));
+    return c.json({ deleted: ok }, ok ? 200 : 404);
+  });
+
   router.post('/', async (c) => {
-    const body = await c.req.json();
+    // WP-19.1f V134(3): 4 KB request body cap
+    const rawBodyText = await c.req.text();
+    if (Buffer.byteLength(rawBodyText, 'utf8') > 4096) {
+      return c.json({ tier: 'invalid_query', error: 'Request body exceeds 4 KB limit.' }, 413);
+    }
+    let body: any;
+    try {
+      body = JSON.parse(rawBodyText);
+    } catch {
+      return c.json({ tier: 'invalid_query', error: 'Invalid JSON body.' }, 400);
+    }
+
+    const visitorId = auth ? auth.getHashedClientIp(c) : 'default-hashed-ip';
+
+    // WP-19.1f V134: Hardening layer (honeypot, min fill time, signed token, persistent rate limit, daily budget, cache)
+    if (hardening) {
+      if (Array.isArray(body?.context) && body.context.length > 10) {
+        return c.json({ tier: 'invalid_query', error: 'Context capped at 10 turns.' }, 400);
+      }
+      // Honeypot or sub-800ms bot fill -> silently filter without notifying
+      const hpVal = String(body?._hp ?? body?.website ?? '').trim();
+      const renderedAt = Number(body?.form_rendered_at || 0);
+      const tooFast = renderedAt > 0 && Date.now() - renderedAt < 800;
+      if (hpVal || tooFast) {
+        await hardening.recordSubmission({
+          token_hash: 'filtered',
+          scope: body?.scope_entry_slug ? 'entry' : 'portfolio',
+          entry_id: body?.scope_entry_slug || null,
+          as_of: body?.as_of_date ? String(body.as_of_date).slice(0, 10) : null,
+          question: String(body?.query || '').slice(0, 500),
+          answer_ref: null,
+          sources: [],
+          status: 'filtered',
+          client_hash: visitorId,
+          spam_score: 1.0,
+          contact_info: null,
+        });
+        return c.json({
+          tier: 'filtered',
+          answer: 'Thank you for your submission.',
+          citations: [],
+        }, 200);
+      }
+
+      const formToken = String(body?.form_token || c.req.header('x-ask-form-token') || '');
+      if (hardening.enforceSignedToken || formToken) {
+        const tokRes = hardening.verifyAndConsumeFormToken(formToken, visitorId);
+        if (!tokRes.ok) {
+          return c.json({ tier: 'forbidden', error: tokRes.reason || 'Invalid form token.' }, 403);
+        }
+      }
+
+      const san = hardening.sanitizeQuestion(body?.query);
+      if (!san.ok) {
+        return c.json({ tier: 'invalid_query', error: san.reason, answer: san.reason }, 400);
+      }
+      body.query = san.text;
+
+      const rl = hardening.checkRateLimit(visitorId);
+      if (!rl.allowed) {
+        c.header('Retry-After', String(rl.retryAfterSeconds));
+        return c.json(
+          {
+            tier: 'rate_limited',
+            error: 'Rate limit exceeded',
+            answer: `Too many questions right now. Please retry in ${rl.retryAfterSeconds} seconds, or book a conversation.`,
+            retryAfter: rl.retryAfterSeconds,
+            handoffBooking: true,
+          },
+          429
+        );
+      }
+
+      const budget = hardening.checkAndConsumeDailyBudget(250);
+      if (!budget.allowed) {
+        return c.json(
+          {
+            tier: 'resting',
+            answer: 'Ask is resting for today after reaching its daily limit. You can book a conversation instead.',
+            bookingUrl: `/book?q=${encodeURIComponent(body.query)}`,
+            citations: [],
+          },
+          200
+        );
+      }
+
+      const cacheKey = hardening.computeCacheKey({
+        question: body.query,
+        scope: body.scope_entry_slug ? 'entry' : 'portfolio',
+        entryId: body.scope_entry_slug || null,
+        asOf: body.as_of_date || null,
+      });
+      const cachedPayload = hardening.getCachedAnswer(cacheKey);
+      if (cachedPayload) {
+        return c.json({ ...cachedPayload, cached: true, contentVersion: hardening.getContentVersion() }, 200);
+      }
+
+      if (c.req.query('async') === '1' || c.req.header('accept')?.includes('application/vnd.ask.async+json')) {
+        const enq = hardening.enqueueAsync(async () => ({
+          tier: 'answered',
+          answer: 'Processed asynchronously.',
+          query: body.query,
+          citations: [],
+        }));
+        if (!enq.accepted) {
+          c.header('Retry-After', String(enq.retryAfterSeconds));
+          return c.json({ tier: 'rate_limited', error: 'Ask queue is full', retryAfter: enq.retryAfterSeconds }, 429);
+        }
+        return c.json({ status: 'pending', token: enq.token }, 202);
+      }
+    }
+
     const parsed = AskQuerySchema.safeParse(body);
 
     if (!parsed.success) {
@@ -95,7 +241,6 @@ export function createAskRoutes(config: AskEngineConfig) {
     }
 
     // 1. Abuse & rate limiting by daily-salted SHA-256 hash of client address (S4; never trust client session_id)
-    const visitorId = auth ? auth.getHashedClientIp(c) : 'default-hashed-ip';
     const rateCheck = governor.checkVisitorRateLimit(visitorId);
     if (!rateCheck.allowed) {
       return c.json({

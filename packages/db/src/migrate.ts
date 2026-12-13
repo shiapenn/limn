@@ -14,6 +14,11 @@ import {
   MIGRATION_0007_UNIFIED_ENTRIES_SQL,
   MIGRATION_0007_UNIFIED_ENTRIES_DOWN_SQL,
 } from './migrations/0007_unified_entries_build.js';
+import {
+  MIGRATION_0008_ASK_SUBMISSIONS_NAME,
+  MIGRATION_0008_ASK_SUBMISSIONS_SQL,
+  MIGRATION_0008_ASK_SUBMISSIONS_DOWN_SQL,
+} from './migrations/0008_ask_submissions.js';
 
 /**
  * Authoritative QRXP schema version tracked in schema_info table (§9, §19).
@@ -64,6 +69,12 @@ export const MIGRATIONS: MigrationStep[] = [
     version: QRXP_SCHEMA_VERSION,
     sql: MIGRATION_0007_UNIFIED_ENTRIES_SQL,
     downSql: MIGRATION_0007_UNIFIED_ENTRIES_DOWN_SQL,
+  },
+  {
+    name: MIGRATION_0008_ASK_SUBMISSIONS_NAME,
+    version: QRXP_SCHEMA_VERSION,
+    sql: MIGRATION_0008_ASK_SUBMISSIONS_SQL,
+    downSql: MIGRATION_0008_ASK_SUBMISSIONS_DOWN_SQL,
   },
 ];
 

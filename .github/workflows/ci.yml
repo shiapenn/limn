@@ -159,7 +159,7 @@ jobs:
           git diff --exit-code .env.example
 
       - name: Run Hard-Code Inventory Scanner (OSR-01)
-        run: node scripts/hardcode-check
+        run: node scripts/hardcode-check && node scripts/verify-data-dir-contract
 
       - name: Run UI Contract & Size-Budget Guard Check (WP-15.6, D-CONTRACT-5)
         run: node scripts/verify-ui-guards
@@ -201,6 +201,15 @@ jobs:
       - name: Validate Docker Compose Configuration Syntax (OSR-16)
         if: steps.changes.outputs.docs_only != 'true'
         run: docker compose -f docker/docker-compose.hobbyist.yml config
+
+      - name: Verify Read-Only App Dir Runtime Contract Smoke (WP-19.1f V137 / K168)
+        if: steps.changes.outputs.docs_only != 'true'
+        run: |
+          TMP_DATA=$(mktemp -d)
+          chmod -R a-w apps/api/dist apps/web/dist
+          DATA_DIR="$TMP_DATA" pnpm --filter @living-portfolio/api test src/conformance/wp19-1f-ask-hardening.conformance.test.ts
+          chmod -R u+w apps/api/dist apps/web/dist
+          rm -rf "$TMP_DATA"
 
       - name: Run Documentation Conformance Tests on Docs Changes
         if: steps.changes.outputs.docs_only == 'true'
