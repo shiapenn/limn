@@ -5,10 +5,10 @@
 
 | Metric | Value |
 | --- | --- |
-| Accepted ADRs | 25 |
+| Accepted ADRs | 26 |
 | Superseded ADRs (excluded) | 1 |
-| Effective Rules | 41 |
-| Areas Covered | 13 |
+| Effective Rules | 43 |
+| Areas Covered | 14 |
 
 ## architecture
 
@@ -75,6 +75,13 @@
 | `R-009-1` | Zero horizontal overflow across 320px, 1280px, and 1920px viewports in both admin and public | [ADR-009](../adr/ADR-009-d-layout-grid-and-breakpoints.md) | `tests/e2e/wp16-r-style-census.spec.ts` |
 | `R-013-1` | Admin and public pages preserve single H1 hierarchy and tokenized section spacing rhythm | [ADR-013](../adr/ADR-013-d-sections-rhythm.md) | `tests/e2e/wp16-g-census.spec.ts` |
 | `R-021-1` | List items align flush with parent section boundaries (replaces legacy D-H negative bleed) | [ADR-021](../adr/ADR-021-d-k-item-flush-alignment.md) | `tests/e2e/wp16-g-census.spec.ts` |
+
+## public-appearance
+
+| Rule | Requirement | Source ADR | Enforced By |
+| --- | --- | --- | --- |
+| `R-027-1` | Optional appearance packs live in data/appearance/<name>/, validate against docs/design/contract/appearance-manifest.schema.json at upload and serve time, and keep the default 'none' pack at 0 bytes and 0 requests. | [ADR-027](../adr/ADR-027-appearance-extension-framework.md) | `apps/api/src/conformance/wp19-3a-appearance-spec.conformance.test.ts` |
+| `R-027-2` | Zero unsafe-eval or new Function anywhere: contract v1 ships data-only (shader + allow-listed ornaments), and contract v2 executes timeline-strand inside a dedicated Web Worker with OffscreenCanvas and CSP default-src 'none' behind an explicit owner toggle. | [ADR-027](../adr/ADR-027-appearance-extension-framework.md) | `apps/api/src/conformance/wp19-3a-appearance-spec.conformance.test.ts` |
 
 ## public-language
 

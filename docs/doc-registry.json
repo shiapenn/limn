@@ -2441,5 +2441,29 @@
     "path": "docs/ops/abuse-protection.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L073",
+    "title": "ADR-027: Appearance Extension Framework (WP-19.3a)",
+    "class": "L",
+    "path": "docs/adr/ADR-027-appearance-extension-framework.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L074",
+    "title": "Brief & Threat Model — Appearance Extension Framework (WP-19.3a)",
+    "class": "L",
+    "path": "docs/design/briefs/appearance-extension-framework.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L075",
+    "title": "Appearance Extension Slot Registry (Generated)",
+    "class": "L",
+    "path": "docs/design/extension-slots.md",
+    "status": "active",
+    "supersedes": null
   }
 ]
