@@ -2436,6 +2436,14 @@
   },
   {
     "id": "L072",
+    "title": "Abuse Protection, Performance and Runtime Storage Contract",
+    "class": "L",
+    "path": "docs/ops/abuse-protection.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L073",
     "title": "ADR-027 Admin Navigation and Back-Button Contract",
     "class": "L",
     "path": "docs/adr/ADR-027-navigation-contract.md",
@@ -2443,7 +2451,7 @@
     "supersedes": null
   },
   {
-    "id": "L073",
+    "id": "L074",
     "title": "Admin Navigation Contract Table",
     "class": "L",
     "path": "docs/design/navigation.md",
@@ -2451,7 +2459,7 @@
     "supersedes": null
   },
   {
-    "id": "L074",
+    "id": "L075",
     "title": "Entries Toolbar and Creation Menu Brief",
     "class": "L",
     "path": "docs/design/briefs/entries-toolbar-brief.md",
@@ -2459,7 +2467,7 @@
     "supersedes": null
   },
   {
-    "id": "L075",
+    "id": "L076",
     "title": "Admin Modules Jobs To Be Done",
     "class": "L",
     "path": "docs/design/briefs/jtbd-admin-modules.md",

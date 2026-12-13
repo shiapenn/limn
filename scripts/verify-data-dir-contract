@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+/**
+ * Runtime `app/` vs `data/` Contract Guard (`scripts/verify-data-dir-contract`, WP-19.1f V137).
+ * Ensures ad-hoc `join(..., 'data')` / `resolve(..., 'data')` path joins do not appear outside packages/config.
+ */
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { relative, resolve } from 'node:path';
+
+const ROOT = resolve(import.meta.dirname, '..');
+const SCAN_DIRS = ['apps/api/src', 'apps/web/src', 'packages/db/src', 'apps/worker/src', 'packages/ai/src'];
+const FORBIDDEN_RE = /\b(?:path\.)?(?:join|resolve)\s*\([^)]*['"]\.?\/?data(?:\/|['"])/;
+
+const violations = [];
+function walk(dir) {
+  for (const name of readdirSync(dir)) {
+    if (name === 'node_modules' || name === 'dist') continue;
+    const full = resolve(dir, name);
+    const st = statSync(full);
+    if (st.isDirectory()) walk(full);
+    else if (name.endsWith('.ts') && !name.endsWith('.test.ts')) {
+      const rel = relative(ROOT, full);
+      const lines = readFileSync(full, 'utf8').split('\n');
+      lines.forEach((line, idx) => {
+        if (FORBIDDEN_RE.test(line)) {
+          violations.push(`${rel}:${idx + 1}: direct data/ path join outside packages/config -> ${line.trim()}`);
+        }
+      });
+    }
+  }
+}
+
+for (const d of SCAN_DIRS) {
+  walk(resolve(ROOT, d));
+}
+
+if (violations.length > 0) {
+  console.error('✗ [DATA-DIR-CONTRACT] Direct data/ path joins found outside packages/config:');
+  for (const v of violations) console.error(`  - ${v}`);
+  process.exit(1);
+}
+console.log('✓ [DATA-DIR-CONTRACT] Verified 0 direct data/ path joins outside packages/config.');
