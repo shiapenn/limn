@@ -66,6 +66,16 @@ const FILE_TO_STATES = [
   { pattern: /pages\/public\/|layouts\/public-shell|packages\/ui-public/, states: ['today', 'entries-list', 'gallery'] },
 ];
 
+// WP-19.1d V112: Changes to shared UI packages, tokens, design docs, web styles, or E2E census files
+// MUST run the full census (`census_mode=full`, `census_states=ALL`) to close the scoped-PR gate hole.
+const FULL_CENSUS_PATTERNS = [
+  /^packages\/ui-[^/]+\//,
+  /^packages\/design-tokens\//,
+  /^docs\/design\//,
+  /^apps\/web\/.*(styles\.ts|\.css)$/,
+  /^tests\/e2e\/.*(census|invariants|states-manifest|wp16-|wp17-|wp18-|wp19-)/,
+];
+
 export function resolveChangedStates(options = {}) {
   const root = options.root || ROOT;
   const fullRequested =
@@ -78,27 +88,35 @@ export function resolveChangedStates(options = {}) {
     return { mode: 'full', states: 'ALL', changedFiles: [] };
   }
 
-  const base = (options.base || process.env.BASE_SHA || '').trim();
-  const head = (options.head || process.env.HEAD_SHA || 'HEAD').trim();
+  let changedFiles = Array.isArray(options.changedFiles) ? options.changedFiles : null;
+  if (!changedFiles) {
+    const base = (options.base || process.env.BASE_SHA || '').trim();
+    const head = (options.head || process.env.HEAD_SHA || 'HEAD').trim();
 
-  if (!base || base === ZERO_SHA) {
-    return { mode: 'subset', states: CORE_SUBSET.join(','), changedFiles: [] };
+    if (!base || base === ZERO_SHA) {
+      return { mode: 'subset', states: CORE_SUBSET.join(','), changedFiles: [] };
+    }
+
+    try {
+      const out = execSync(`git diff --name-only --no-renames ${base} ${head}`, {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['pipe', 'pipe', 'pipe'],
+      });
+      changedFiles = out
+        .trim()
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    } catch {
+      return { mode: 'subset', states: CORE_SUBSET.join(','), changedFiles: [] };
+    }
   }
 
-  let changedFiles = [];
-  try {
-    const out = execSync(`git diff --name-only --no-renames ${base} ${head}`, {
-      cwd: root,
-      encoding: 'utf8',
-      stdio: ['pipe', 'pipe', 'pipe'],
-    });
-    changedFiles = out
-      .trim()
-      .split('\n')
-      .map((s) => s.trim())
-      .filter(Boolean);
-  } catch {
-    return { mode: 'subset', states: CORE_SUBSET.join(','), changedFiles: [] };
+  for (const file of changedFiles) {
+    if (FULL_CENSUS_PATTERNS.some((re) => re.test(file))) {
+      return { mode: 'full', states: 'ALL', changedFiles };
+    }
   }
 
   const selected = new Set();
@@ -114,9 +132,7 @@ export function resolveChangedStates(options = {}) {
     }
     if (
       !matchedSpecific &&
-      /(styles\.ts|packages\/design-tokens|packages\/ui-core|packages\/ui-admin|primitives\/|components\/|layouts\/admin-shell|tests\/e2e\/)/.test(
-        file
-      )
+      /(primitives\/|components\/|layouts\/admin-shell|tests\/e2e\/)/.test(file)
     ) {
       touchesSharedUi = true;
     }

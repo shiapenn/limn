@@ -3,6 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 // @ts-ignore
 import { detectChangedScope } from '../../../../scripts/changed-scope';
+// @ts-ignore
+import { resolveChangedStates } from '../../../../scripts/changed-states';
 
 const ROOT = resolve(import.meta.dirname, '../../../..');
 const CHANGED_SCOPE = resolve(ROOT, 'scripts/changed-scope');
@@ -82,5 +84,25 @@ describe('CI Fast-Path Hardening & Changed Scope Detection (scripts/changed-scop
     });
 
     expect(stdout).toContain('docs_only=true');
+  });
+
+  it('K146 (V112): touching packages/ui-*, design-tokens, docs/design, web styles, or E2E census forces census_mode=full', () => {
+    const triggers = [
+      'packages/ui-core/src/primitives/button.ts',
+      'packages/ui-admin/src/styles.ts',
+      'packages/design-tokens/src/tokens.css',
+      'docs/design/rules.md',
+      'apps/web/src/styles.ts',
+      'tests/e2e/wp16-g-census.spec.ts',
+    ];
+    for (const file of triggers) {
+      const res = resolveChangedStates({ changedFiles: [file], root: ROOT });
+      expect(res.mode, `expected full for ${file}`).toBe('full');
+      expect(res.states, `expected ALL for ${file}`).toBe('ALL');
+    }
+
+    const nonTrigger = resolveChangedStates({ changedFiles: ['apps/web/src/pages/admin/status.ts'], root: ROOT });
+    expect(nonTrigger.mode).toBe('subset');
+    expect(nonTrigger.states).toContain('status');
   });
 });

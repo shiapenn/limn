@@ -772,8 +772,15 @@ export async function checkPageContentEdgePadding(page: Page): Promise<string[]>
     });
     for (const el of painted) {
       const r = el.getBoundingClientRect();
-      if (r.left < 15 || window.innerWidth - r.right < 15) {
-        issues.push(`edge-padding-violation: ${el.tagName.toLowerCase()}.${el.className} left=${Math.round(r.left)} rightGap=${Math.round(window.innerWidth - r.right)}`);
+      const cs = getComputedStyle(el);
+      // WP-19.1d V110 / V66: Bleeding text buttons extend outward by <= padding-inline (S2 = 8px) so ink lands on content edge.
+      const isTextBtn = el.classList.contains('lp-btn-text');
+      const padL = isTextBtn ? Math.min(parseFloat(cs.paddingLeft) || 0, 8) : 0;
+      const padR = isTextBtn ? Math.min(parseFloat(cs.paddingRight) || 0, 8) : 0;
+      const effLeft = r.left + padL;
+      const effRight = r.right - padR;
+      if (effLeft < 15 || window.innerWidth - effRight < 15) {
+        issues.push(`edge-padding-violation: ${el.tagName.toLowerCase()}.${el.className} left=${Math.round(effLeft)} rightGap=${Math.round(window.innerWidth - effRight)}`);
         break;
       }
     }
@@ -806,9 +813,17 @@ export async function checkContainmentAndOverlap(page: Page): Promise<string[]> 
         if (child.hasAttribute('data-overlay') || child.closest('[data-overlay]')) continue;
         if (!isVis(child)) continue;
         const cr = child.getBoundingClientRect();
+        // WP-19.1d V110 / V66: ActionBar allows declared text-button bleed (<= padding-inline S2 = 8px) and nothing more.
+        let allowedBleedLeft = 0;
+        let allowedBleedRight = 0;
+        if (parent.getAttribute('data-c') === 'ActionBar' && child.classList.contains('lp-btn-text')) {
+          const ccs = getComputedStyle(child);
+          allowedBleedLeft = Math.min(parseFloat(ccs.paddingLeft) || 0, 8);
+          allowedBleedRight = Math.min(parseFloat(ccs.paddingRight) || 0, 8);
+        }
         if (
-          cr.left < pr.left - 0.5 ||
-          cr.right > pr.right + 0.5 ||
+          cr.left < pr.left - allowedBleedLeft - 0.5 ||
+          cr.right > pr.right + allowedBleedRight + 0.5 ||
           cr.top < pr.top - 0.5 ||
           cr.bottom > pr.bottom + 0.5
         ) {
@@ -1652,7 +1667,11 @@ export async function checkItemButtonGrammarL1(page: Page, stateId = ''): Promis
       }
       if (btns.length === 1) {
         const b0 = btns[0];
-        if (!b0.classList.contains('lp-btn-secondary')) {
+        // WP-19.1d V110: Consequence rule (V29) permits a single irreversible item action as Text-danger + dialog.
+        const isIrreversibleTextDanger =
+          b0.classList.contains('lp-btn-text') &&
+          (b0.classList.contains('lp-btn-text-danger') || b0.getAttribute('data-consequence') === 'irreversible');
+        if (!b0.classList.contains('lp-btn-secondary') && !isIrreversibleTextDanger) {
           issues.push(`l1-item-single-must-be-secondary(${sid}): "${(b0.textContent || '').trim()}" classes="${b0.className}"`);
         }
       } else if (btns.length === 2) {
@@ -1782,8 +1801,12 @@ export async function checkListVariantsAndTextEdgesL2(page: Page, stateId = ''):
           const firstBtn = item.querySelector<HTMLElement>('[data-c="ActionBar"] .lp-btn');
           if (firstBtn && isVisible(firstBtn)) {
             const br = firstBtn.getBoundingClientRect();
-            if (Math.abs(br.left - lr.left) > 1.5) {
-              listIssues.push(`l2-plain-button-edge(${sid}, ${listId}): btnLeft=${Math.round(br.left)} expected=${Math.round(lr.left)}`);
+            const inkBleed = firstBtn.classList.contains('lp-btn-text')
+              ? Math.min(parseFloat(getComputedStyle(firstBtn).paddingLeft) || 0, 8)
+              : 0;
+            const btnInkLeft = br.left + inkBleed;
+            if (Math.abs(btnInkLeft - lr.left) > 1.5) {
+              listIssues.push(`l2-plain-button-edge(${sid}, ${listId}): btnLeft=${Math.round(btnInkLeft)} expected=${Math.round(lr.left)}`);
             }
           }
         }
@@ -1827,7 +1850,10 @@ export async function checkListVariantsAndTextEdgesL2(page: Page, stateId = ''):
           if (isPlain) {
             const b = it.querySelector<HTMLElement>('[data-c="ActionBar"] .lp-btn');
             if (b && isVisible(b)) {
-              rawPlainSharedEdges.push(b.getBoundingClientRect().left);
+              const bleed = b.classList.contains('lp-btn-text')
+                ? Math.min(parseFloat(getComputedStyle(b).paddingLeft) || 0, 8)
+                : 0;
+              rawPlainSharedEdges.push(b.getBoundingClientRect().left + bleed);
             }
           }
         }
@@ -1838,7 +1864,10 @@ export async function checkListVariantsAndTextEdgesL2(page: Page, stateId = ''):
       for (const bar of inSecBars) {
         const b = bar.querySelector<HTMLElement>('.lp-btn');
         if (b && isVisible(b)) {
-          rawPlainSharedEdges.push(b.getBoundingClientRect().left);
+          const bleed = b.classList.contains('lp-btn-text')
+            ? Math.min(parseFloat(getComputedStyle(b).paddingLeft) || 0, 8)
+            : 0;
+          rawPlainSharedEdges.push(b.getBoundingClientRect().left + bleed);
         }
       }
     }

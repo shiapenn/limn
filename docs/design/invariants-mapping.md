@@ -62,7 +62,19 @@ WP-19.0 (V34 / V36) replaces piecemeal per-WP checks with six generic invariants
 | `K101`–`K125` | WP-18.13e / WP-19.1b | `wp18-13e-*.spec.ts`, `wp19-1b-public-frame.spec.ts` | Delivered in WP-18.13e (`A203`) & WP-19.1b (`A204`) |
 | `K126`–`K137` | WP-19.1c | `wp19-1c-admin-fix.spec.ts`, `wp19-1c-public-redesign.spec.ts`, `I1`/`I2`/`I7`/`I7b`/`I12` | Delivered in WP-19.1c (public panels, Home, footer redesign + admin fix-forward) |
 | `K138`–`K144` | WP-18.14a | `wp18-14a-unified-entries.spec.ts`, `packages/db/src/postgres.test.ts` (`K139`), `I1`/`I7b`/`I11` | Delivered in WP-18.14a (Unified Entries: Build type, `build_meta`, migration `0007`, Ventures retired) |
-| `K145`+ | WP-18.14b..WP-19.2 | *planned (`WP-18.14b`..`WP-19.2`)* | Planned: Pages/Site, Editor, Public pages through Gate `GFE` |
+| `K145`–`K146` | WP-19.1d | `scripts/docs-check`, `scripts/changed-states`, `tests/e2e/census-helpers.ts`, `tests/e2e/baselines-linux.spec.ts` | Delivered in WP-19.1d (CI repair: `rules.md` drift gate, V110 census ink-edge/consequence alignment, V111 wall-clock date normalization, V112 full-census scope gate) |
+| `K147`+ | WP-18.14d..WP-21.0 | *planned (`WP-18.14d`..`WP-21.0`)* | Planned: Admin journeys, Ask hardening, Public Ask/empties, Appearance spec, Limn rename |
+
+## Legacy WP-16 / WP-15 Assertion Disposition (WP-19.1d V110)
+
+| Legacy Assertion | Spec / Helper | Disposition | Rationale / Superseding Rule |
+| --- | --- | --- | --- |
+| `edge-padding-violation` on bleeding `.lp-btn-text` box (`left=8`) | `tests/e2e/wp16-g-census.spec.ts` (`checkPageContentEdgePadding`) | Superseded by `I2` / `V66` | Kept active for ink edges (`r.left + min(paddingLeft, 8)`); V66 text buttons intentionally bleed outward by `S2` (`8px`) so ink lands on the content edge |
+| `perRoleSignatures` console print (`section-title 16/600`, `caption 12/400`) | `tests/e2e/wp16-g-census.spec.ts` | Retired | Contradicted the current type scale table (`section-title` / `caption` roles updated in ADR-024); print removed |
+| `c1-containment` on `[data-c="ActionBar"]` child `.lp-btn-text` | `tests/e2e/wp16-h-census.spec.ts` (`checkContainmentAndOverlap`) | Superseded by `I2` / `V66` | Kept active; `ActionBar` allows declared text-button bleed (`<= S2 = 8px`) and rejects any overflow beyond it |
+| `l1-item-single-must-be-secondary` on `"Revoke"` | `tests/e2e/wp16-l-census.spec.ts` (`checkItemButtonGrammarL1`) | Superseded by consequence rule (`V29`) / `I3` | Kept active; single irreversible item actions use `Text-danger` (`lp-btn-text lp-btn-text-danger`) + confirmation dialog |
+| `l2-plain-button-edge` & `l2-plain-page-multiple-edges` on `.lp-btn-text` box (`296` vs `304`) | `tests/e2e/wp16-l-census.spec.ts` (`checkListVariantsAndTextEdgesL2`) | Superseded by `I2` / `V66` | Kept active using ink left edge (`br.left + min(paddingLeft, 8)`) so bleeding text buttons align with column ink edge |
+| `WP-15.7 UX-85/86 D-FEEDBACK: zero toast/top-banner in DOM` | `tests/e2e/wp15-7-editor-reference-page.spec.ts` | Kept until WP-18.14d (`V116`) | Enforces legacy inline "Draft saved. Undo"; scheduled for rewrite to V65/V88 Toast in WP-18.14d |
 
 ## Public Intake Allowlist (`docs/design/contract/public-intake-allowlist.json`)
 

@@ -5,10 +5,10 @@
 
 | Metric | Value |
 | --- | --- |
-| Accepted ADRs | 24 |
+| Accepted ADRs | 25 |
 | Superseded ADRs (excluded) | 1 |
-| Effective Rules | 39 |
-| Areas Covered | 12 |
+| Effective Rules | 41 |
+| Areas Covered | 13 |
 
 ## architecture
 
@@ -38,7 +38,7 @@
 | `R-024-3` | Tabs always have an active selected tab matching the URL (unknown values fall back to the first tab), labels are 1-2 short words, painted label ink boxes never intersect or clip, targets are >= 44px, overflowing tablists scroll horizontally with scroll-snap and edge fade, and tab panels never repeat their active tab name as a heading or duplicate status lines | [ADR-024](../adr/ADR-024-content-standard.md) | `tests/e2e/wp17-9-content-and-ink-census.spec.ts` |
 | `R-024-4` | EmptyState has no raised surface and no padding indent: left ink edge aligns with the section heading left ink edge within 1px, renders one sentence <= 12 words plus optional action, and is used consistently across lists, panels, and tab panels | [ADR-024](../adr/ADR-024-content-standard.md) | `tests/e2e/wp17-9-content-and-ink-census.spec.ts` |
 | `R-024-5` | Item v2 uses a container query at 480px on its own container: compact (<480px) places full-width title on row 1 (entity names clamped to 3 lines; content titles for questions, rules, and claims never clamp), status (dot + label with >= 4px painted gap) + trailing chevron on row 2, description on row 3, atomic-field meta on row 4, and actions on row 5; regular (>=480px) places title + trailing status/chevron on row 1. Status is omitted in single-status filtered views (Audit tabs, Inbox tabs, Contradictions, Active tokens), and when status is omitted the trailing chevron stays on the title row in both compact and regular layouts (never alone on its own row) | [ADR-024](../adr/ADR-024-content-standard.md) | `tests/e2e/wp17-9-content-and-ink-census.spec.ts` |
-| `R-024-6` | Entity status labels obey the closed vocabulary in docs/design/content.md: Booking (Pending, Confirmed, Declined, Cancelled), Token (Active, Revoked), Rule (Pending, Active, Discarded), Page Revision (newest labelled Current, older rows show no status), and Media Asset (In use, Unused) | [ADR-024](../adr/ADR-024-content-standard.md) | `tests/e2e/wp17-9-content-and-ink-census.spec.ts` |
+| `R-024-6` | Entity status labels obey the closed vocabulary in docs/design/content.md: Booking (Pending, Confirmed, Declined, Cancelled), Token (Active, Revoked), Rule (Pending, Active, Discarded), Page Revision (newest labelled Current, older rows show no status), Media Asset (In use, Unused), and Import Triage Item (High, Medium, Low, Included, Left out) | [ADR-024](../adr/ADR-024-content-standard.md) | `tests/e2e/wp17-9-content-and-ink-census.spec.ts` |
 
 ## editor
 
@@ -50,7 +50,7 @@
 
 | Rule | Requirement | Source ADR | Enforced By |
 | --- | --- | --- | --- |
-| `R-025-1` | Admin uses no toasts; all feedback follows the 9 closed scenarios in docs/design/feedback.md: field-invalid inline replacing helper (aria-invalid + aria-describedby, focus first invalid), action-error danger Notice directly below the trigger section ActionBar (aria-live=assertive, scrolled into view), action-success without follow-up as StatusLine below ActionBar (not a green Notice, cleared on dirty), secret-bearing success as a single Credential container with its own header line ('Shown once. Save it now.', warning icon + secondary text) in trigger section (amended WP-17.14 D7), state-derived warning Notice directly above ActionBar, destructive confirmation via Overlay dialog, page-level failure as page-top danger Notice with Retry, in-progress disabling trigger with Saving…/Checking… + aria-busy, and empty/idle via EmptyState | [ADR-025](../adr/ADR-025-feedback-placement-and-timing.md) | `tests/e2e/wp17-9-content-and-ink-census.spec.ts` |
+| `R-025-1` | Amended by V65 (WP-18.13p / WP-18.13c): Admin uses transient stacked Toasts ONLY for four closed transient events — (1) inserted confirmation, (2) undo action, (3) draft restored notice, and (4) async background failures — positioned bottom-right at >= 1024 px and top-centre below 1024 px. All other feedback continues to follow the 9 closed scenarios in docs/design/feedback.md: field-invalid inline replacing helper (aria-invalid + aria-describedby, focus first invalid), action-error danger Notice directly below the trigger section ActionBar (aria-live=assertive, scrolled into view), action-success without follow-up as StatusLine below ActionBar (not a green Notice, cleared on dirty), secret-bearing success as a single Credential container with its own header line ('Shown once. Save it now.', warning icon + secondary text) in trigger section (amended WP-17.14 D7), state-derived warning Notice directly above ActionBar, destructive confirmation via Overlay dialog, page-level failure as page-top danger Notice with Retry, in-progress disabling trigger with Saving…/Checking… + aria-busy, and empty/idle via EmptyState | [ADR-025](../adr/ADR-025-feedback-placement-and-timing.md) | `tests/e2e/wp17-9-content-and-ink-census.spec.ts` |
 | `R-025-2` | All Notices span full container width (within 1px of container width); server validation errors are mapped to concise copy (at most 3 lines, each <= 12 words, with 'and N more' if truncated; no raw validator dumps); errors never auto-dismiss and clear only on next edit or retry | [ADR-025](../adr/ADR-025-feedback-placement-and-timing.md) | `tests/e2e/wp17-9-content-and-ink-census.spec.ts` |
 | `R-025-3` | One-time secrets (TOTP manual key, recovery codes, API tokens) render via the registered Credential component (variants single and list) as ONE bordered container: an internal header line ('Shown once. Save it now.', warning icon + secondary text, replacing separate Notice + Credential per WP-17.14 D7), borderless left-aligned monospace codes in 1/2 columns (single wrapping with overflow-wrap:anywhere, manual key grouped in blocks of 4), and Copy/Copy all + Copied StatusLine in the footer; nesting depth of bordered containers <= 2 | [ADR-025](../adr/ADR-025-feedback-placement-and-timing.md) | `tests/e2e/wp17-14-closed-world-audit.spec.ts` |
 | `R-025-4` | Every accent-bearing admin role (primary Button fill/label, text Button, Link, focus ring, selected Tab indicator, selected Choice tint/check, native accent-color, EmptyState/Notice links) binds strictly to the derived accent tokens in light and dark themes with zero hard-coded legacy accent ink | [ADR-025](../adr/ADR-025-feedback-placement-and-timing.md) | `tests/e2e/wp17-9-content-and-ink-census.spec.ts` |
@@ -81,6 +81,13 @@
 | Rule | Requirement | Source ADR | Enforced By |
 | --- | --- | --- | --- |
 | `R-007-1` | Public neutrals stay strictly chroma-neutral (OKLCH chroma <= 0.01) with real self-hosted WOFF2 editorial fonts and CJK :lang(zh) support | [ADR-007](../adr/ADR-007-public-direction-quiet-editorial-neutral.md) | `packages/design-tokens/src/rules.test.ts` |
+
+## security
+
+| Rule | Requirement | Source ADR | Enforced By |
+| --- | --- | --- | --- |
+| `R-026-1` | Provider API keys persisted in runtime_settings must be encrypted at rest using AES-256-GCM with SECRETS_MASTER_KEY (no SESSION_SECRET fallback outside dev/test) and formatted as enc:v1:<iv>:<tag>:<ciphertext>; plaintext keys must never be stored in PostgreSQL or returned by any GET response. | [ADR-026](../adr/ADR-026-provider-secrets-encryption.md) | `apps/api/src/conformance/wp18-13b-foundations.conformance.test.ts` |
+| `R-026-2` | Production boot (DEPLOYMENT_CLASS=production or NODE_ENV=production) must fail fast when SECRETS_MASTER_KEY is unset or shorter than 16 characters; decrypt failures (e.g. after key rotation) must yield the canonical 'Key invalid' status from vocabulary.json and never throw an unhandled HTTP 500. | [ADR-026](../adr/ADR-026-provider-secrets-encryption.md) | `apps/api/src/conformance/wp18-13c-hygiene.conformance.test.ts` |
 
 ## settings
 

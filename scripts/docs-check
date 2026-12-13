@@ -3,6 +3,7 @@
  * Living Portfolio Documentation Identity & Registry Validator (`scripts/docs-check`)
  * Implements IAHP Section 3 and Section 11 Step 1.
  */
+import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve, relative, basename } from 'node:path';
@@ -238,6 +239,20 @@ export function validateDocs(options = {}) {
     const expectedIndex = generateIndexContent(registry);
     if (actualIndex !== expectedIndex) {
       fail('docs/INDEX.md has drifted from docs/doc-registry.json! Run "pnpm docs:index" to synchronize.');
+    }
+  }
+
+  // 9. ADR -> docs/design/rules.md drift verification (WP-19.1d V109)
+  if (root === ROOT && existsSync(resolve(root, 'docs/adr')) && existsSync(resolve(root, 'docs/design/rules.md'))) {
+    try {
+      execFileSync(process.execPath, [resolve(ROOT, 'scripts/generate-rules'), '--check'], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } catch (err) {
+      const stderr = String(err.stderr || err.stdout || err.message || '').trim();
+      fail(stderr || '[RULES-DRIFT] docs/design/rules.md is out of sync with docs/adr/. Run: node scripts/generate-rules');
     }
   }
 
