@@ -99,6 +99,32 @@ test.describe('WP-19.0 / WP-18.12 Pixel Baselines (V35/V46, Linux CI gate, 320 +
           const ae = document.activeElement as HTMLElement | null;
           if (ae && ae !== document.body && typeof ae.blur === 'function') ae.blur();
           document.documentElement.setAttribute('data-theme', 'light');
+          // WP-19.1d V111: Normalize dynamic wall-clock today dates (UTC +/- 1d) to deterministic baseline date
+          // so freshly seeded fixture timestamps never cause pixel or 320px line-wrap drift across calendar days.
+          const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          const now = new Date();
+          const dynamicDates: string[] = [];
+          for (const offset of [-1, 0, 1]) {
+            const d = new Date(now.getTime() + offset * 86_400_000);
+            dynamicDates.push(`${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`);
+            dynamicDates.push(`${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`);
+          }
+          const uniqueDates = Array.from(new Set(dynamicDates));
+          if (uniqueDates.length > 0) {
+            const escaped = uniqueDates.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+            const dateTimeRe = new RegExp(`\\b(?:${escaped})(,\\s*\\d{1,2}:\\d{2}(?:\\s*UTC)?)?`, 'g');
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let node: Node | null;
+            while ((node = walker.nextNode())) {
+              const val = node.nodeValue;
+              if (val && dateTimeRe.test(val)) {
+                dateTimeRe.lastIndex = 0;
+                node.nodeValue = val.replace(dateTimeRe, (_m, timePart) =>
+                  timePart ? `2 Dec 2026, 12:00${timePart.includes('UTC') ? ' UTC' : ''}` : '2 Dec 2026'
+                );
+              }
+            }
+          }
           const videos = Array.from(document.querySelectorAll<HTMLVideoElement>('video'));
           await Promise.all(
             videos.map(

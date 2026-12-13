@@ -234,15 +234,6 @@ test.describe('WP-16.G Full D-G Census (no logged mode, no zero-pair relations)'
             pairsByRelation: totalPairs,
             zeroPairRelations: zeroRelations,
             totalViolations: allViolations.length,
-            perRoleSignatures: {
-              'page-title': '24px/600 text-1',
-              'section-title': '16px/600 text-1',
-              'item-title / field-label / subsection-title / control-label': '14px/600 text-1',
-              body: '14px/400 text-1',
-              description: '14px/400 text-2',
-              'caption / tag': '12px/400 text-2',
-              'placeholder / disabled': '14px/400 text-3 (disabled button 14/600 text-3)',
-            },
           },
           null,
           2
