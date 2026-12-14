@@ -115,7 +115,7 @@ export const CONFIG_SETTINGS_METADATA: readonly SettingMetadata[] = [
     category: 'deploy',
     description: 'Notification topic for escalations and operational digests (§13.9)',
     defaultValue: '',
-    exampleValue: 'living-portfolio-alerts',
+    exampleValue: 'limn-alerts',
     secret: false,
     public: false,
   },
