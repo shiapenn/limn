@@ -188,7 +188,7 @@
   z-index: var(--lp-z-drawer);
   width: var(--lp-size-layout-list-col);
   background: var(--surface-overlay);
-  padding: var(--lp-space-inset-panel) var(--lp-space-inset-section);
+  padding: var(--lp-space-inset-panel);
   overflow-y: auto;
   display: flex;
   flex-direction: column;

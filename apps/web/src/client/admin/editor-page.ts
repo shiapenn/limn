@@ -595,11 +595,23 @@ function bootEditorPage(): void {
   // Left History drawer (WP-18.14d V118: replaces entry list with current entry revision history)
   const entriesDrawer = document.getElementById('ref-entries-drawer');
   const historyToggleBtn = document.getElementById('ref-btn-history');
+  if (historyToggleBtn) {
+    historyToggleBtn.setAttribute('aria-pressed', 'false');
+    historyToggleBtn.setAttribute('aria-expanded', 'false');
+    historyToggleBtn.setAttribute('aria-controls', 'ref-entries-drawer');
+  }
+  const historyCloseBtn = document.getElementById('ref-btn-history-close');
   const historyListEl = document.getElementById('ref-history-list');
   const historyBannerEl = document.getElementById('ref-history-banner');
   const historyBannerTextEl = document.getElementById('ref-history-banner-text');
   const historyRestoreBtn = document.getElementById('ref-history-restore-btn');
   const historyBackBtn = document.getElementById('ref-history-back-btn');
+
+  // Keep ISO date tokens unbreakable in the title textarea using non-breaking hyphens (U+2011)
+  const protectDateTokens = (s: string): string => s.replace(/(\d{4})-(\d{2})-(\d{2})/g, '$1\u2011$2\u2011$3');
+  if (titleInput && titleInput.value) {
+    titleInput.value = protectDateTokens(titleInput.value);
+  }
 
   let liveBodySnapshot = bodyInput?.value ?? '';
   let viewingRevision: { id: string; body_md: string; valid_from?: string; temporal_level?: string; dateLabel: string } | null = null;
@@ -640,23 +652,38 @@ function bootEditorPage(): void {
       const data = res.data;
       let revs: any[] = Array.isArray(data?.revisions) ? data.revisions : [];
       if (revs.length > 1) {
-        const firstTs = String(revs[0]?.created_at ?? revs[0]?.valid_from ?? '');
-        const lastTs = String(revs[revs.length - 1]?.created_at ?? revs[revs.length - 1]?.valid_from ?? '');
+        const firstTs = String(revs[0]?.written_at ?? revs[0]?.created_at ?? revs[0]?.valid_from ?? '');
+        const lastTs = String(revs[revs.length - 1]?.written_at ?? revs[revs.length - 1]?.created_at ?? revs[revs.length - 1]?.valid_from ?? '');
         if (firstTs <= lastTs) revs = [...revs].reverse();
       }
       if (revs.length === 0) {
-        historyListEl.innerHTML = '<div data-c="Item" class="lp-item"><div class="lp-item-main"><div class="lp-item-title">No revisions yet</div></div></div>';
+        historyListEl.innerHTML = '<div data-c="Item" class="lp-history-card"><div class="lp-history-card-head"><span class="lp-item-title">No revisions yet</span></div></div>';
         return;
       }
+      const buildHistoryExcerpt = (md: string): string => {
+        const lines = String(md ?? '')
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        // Strip leading markdown headings so excerpt starts with body copy, not concatenated heading+body
+        const nonHeadingLines = lines.filter((l) => !/^#{1,6}\s+/.test(l));
+        const source = (nonHeadingLines.length > 0 ? nonHeadingLines : lines.map((l) => l.replace(/^#{1,6}\s+/, ''))).join(' ');
+        const cleaned = source
+          .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+          .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+          .replace(/[*_`>~]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        return cleaned || '(Empty body)';
+      };
       historyListEl.innerHTML = revs
         .map((rev, idx) => {
           const revId = String(rev.id ?? idx);
-          const rawDate = String(rev.created_at ?? rev.valid_from ?? '');
+          const rawDate = String(rev.written_at ?? rev.created_at ?? rev.valid_from ?? '');
           const label = formatRevisionDate(rawDate);
-          const plain = String(rev.body_md ?? '').replace(/[#*_`>\-\[\]()]/g, ' ').replace(/\s+/g, ' ').trim();
-          const excerpt = plain.length > 80 ? `${plain.slice(0, 80)}…` : plain || '(Empty body)';
-          const statusHtml = idx === 0 ? '<span data-c="StatusLabel" data-tone="ok" class="lp-item-status lp-status-indicator lp-status-label"><span class="lp-status-dot"></span><span>Current</span></span>' : '';
-          return `<a href="#rev-${revId}" data-c="Item" data-rev-index="${idx}" data-rev-id="${revId}" class="lp-item${idx === 0 ? ' is-selected' : ''}"><div class="lp-item-main"><div class="lp-item-header"><span class="lp-item-title">${label}</span>${statusHtml}</div><div class="lp-item-subtitle">${excerpt.replace(/</g, '&lt;')}</div></div></a>`;
+          const excerpt = buildHistoryExcerpt(String(rev.body_md ?? ''));
+          const statusHtml = idx === 0 ? '<span class="lp-history-current-label">Current</span>' : '';
+          return `<a href="#rev-${revId}" data-c="Item" data-rev-index="${idx}" data-rev-id="${revId}" class="lp-history-card"${idx === 0 ? ' aria-current="true"' : ''}><div class="lp-history-card-head"><span class="lp-item-title">${label}</span>${statusHtml}</div><div class="lp-history-excerpt">${excerpt.replace(/</g, '&lt;')}</div></a>`;
         })
         .join('');
       historyListEl.querySelectorAll<HTMLAnchorElement>('[data-rev-index]').forEach((btn) => {
@@ -665,14 +692,14 @@ function bootEditorPage(): void {
           const idx = Number(btn.getAttribute('data-rev-index'));
           const rev = revs[idx];
           if (!rev) return;
-          historyListEl.querySelectorAll('[data-rev-index]').forEach((el) => el.classList.remove('is-selected'));
-          btn.classList.add('is-selected');
+          historyListEl.querySelectorAll('[data-rev-index]').forEach((el) => el.removeAttribute('aria-current'));
+          btn.setAttribute('aria-current', 'true');
           if (idx === 0) {
             exitRevisionPreview();
             return;
           }
           if (!viewingRevision) liveBodySnapshot = bodyInput?.value ?? '';
-          const dateLabel = formatRevisionDate(String(rev.created_at ?? rev.valid_from ?? ''));
+          const dateLabel = formatRevisionDate(String(rev.written_at ?? rev.created_at ?? rev.valid_from ?? ''));
           viewingRevision = {
             id: String(rev.id ?? idx),
             body_md: String(rev.body_md ?? ''),
@@ -753,11 +780,17 @@ function bootEditorPage(): void {
       drawer.setAttribute('hidden', '');
     }
     btn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn?.setAttribute('aria-pressed', open ? 'true' : 'false');
   };
 
   historyToggleBtn?.addEventListener('click', () => {
     const isOpen = entriesDrawer ? !entriesDrawer.hasAttribute('hidden') : false;
     toggleDrawer(entriesDrawer, historyToggleBtn, !isOpen);
+  });
+
+  historyCloseBtn?.addEventListener('click', () => {
+    toggleDrawer(entriesDrawer, historyToggleBtn, false);
+    historyToggleBtn?.focus();
   });
 
   if (new URLSearchParams(window.location.search).get('panel') === 'history' && historyToggleBtn) {
@@ -1042,7 +1075,7 @@ function bootEditorPage(): void {
   profileInput?.addEventListener('change', updateDetailsSummary);
 
   const buildPayload = (vis: Visibility) => {
-    const title = titleInput?.value.trim() ?? '';
+    const title = titleInput?.value.replace(/\u2011/g, '-').trim() ?? '';
     const slug = slugInput?.value.trim() || slugifyTitle(title);
     if (slugInput && !slugInput.value.trim()) slugInput.value = slug;
     const rawDate = dateInput?.value || new Date().toISOString().slice(0, 10);
@@ -1128,7 +1161,7 @@ function bootEditorPage(): void {
       });
       return;
     }
-    const title = titleInput?.value.trim() ?? '';
+    const title = titleInput?.value.replace(/\u2011/g, '-').trim() ?? '';
     if (!title) {
       setFieldError(titleInput, EDITOR_STRINGS.fields.titleError);
       if (statusLineEl) {

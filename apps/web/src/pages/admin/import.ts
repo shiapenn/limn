@@ -93,14 +93,13 @@ export async function renderAdminImportPage(repo: WebDataClient, options: { nonc
         </section>
       </div>
 
-      <!-- Done Screen (WP-18.14d V121: status + exactly two next actions) -->
+      <!-- Done Screen (WP-18.14d V121: status + exactly two next actions, inline content-width on desktop) -->
       <div id="import-step-done" class="lp-stack lp-gap-group lp-is-hidden">
         ${renderStatusLine({ id: 'import-done-summary', message: 'Imported 1 entry as a private draft.', tone: 'ok' })}
-        ${renderActionBar({
-          level: 'page',
-          primary: { id: 'btn-import-view-entries', href: '/admin/entries', label: 'View entries', variant: 'primary' },
-          secondary: { id: 'btn-import-another', label: 'Import more', variant: 'secondary', type: 'button' },
-        })}
+        <div data-c="ActionBar" data-level="section" class="lp-action-bar lp-action-bar-section">
+          ${renderButton({ id: 'btn-import-view-entries', href: '/admin/entries', label: 'View entries', variant: 'primary' })}
+          ${renderButton({ id: 'btn-import-another', label: 'Import more', variant: 'secondary', type: 'button' })}
+        </div>
       </div>
     </div>
 

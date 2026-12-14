@@ -260,12 +260,19 @@ export function renderReferenceEditorPage(options: ReferenceEditorOptions): stri
   </div>
   <div id="ref-main" class="lp-editor-shell-fullscreen">
     <aside id="ref-entries-drawer" data-c="EdgePanel" class="lp-editor-drawer lp-editor-drawer-left" aria-label="History" hidden>
-      <div class="lp-editor-drawer-header lp-editor-drawer-header-stack">
-        <div data-c="SectionHeader" class="lp-section-header">
-          <h2 data-rel="section-title" class="lp-section-header-title">History</h2>
-        </div>
+      <div class="lp-editor-drawer-header">
+        <h2 data-rel="section-title" class="lp-section-header-title">History</h2>
+        ${renderIconButton({
+          id: 'ref-btn-history-close',
+          ariaLabel: 'Close history',
+          title: 'Close history',
+          icon: 'x',
+          iconSize: 16,
+          variant: 'quiet',
+          size: 'sm',
+        })}
       </div>
-      <div id="ref-history-list" data-c="List" data-variant="interactive" class="lp-list lp-list-interactive"></div>
+      <div id="ref-history-list" data-c="List" data-variant="plain" class="lp-history-list"></div>
     </aside>
     <section id="ref-editor-main" class="lp-editor-main-fullscreen" aria-label="Entry editor">
       ${mainContent}

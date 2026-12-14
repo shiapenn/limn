@@ -83,7 +83,7 @@ export function renderEditorToolbar(
       iconSize: 16,
       variant: 'quiet',
       size: 'sm',
-      dataAttrs: { 'aria-expanded': 'false', 'aria-controls': 'ref-entries-drawer' },
+      dataAttrs: { 'aria-expanded': 'false', 'aria-pressed': 'false', 'aria-controls': 'ref-entries-drawer' },
     }) : ''}
   </div>
   <div class="lp-editor-toolbar-center-slot">

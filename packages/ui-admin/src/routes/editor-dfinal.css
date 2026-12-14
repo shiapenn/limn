@@ -36,6 +36,7 @@
   overflow: hidden;
   white-space: pre-wrap;
   overflow-wrap: break-word;
+  text-wrap: balance;
   background: transparent;
   color: var(--text-1);
   border: 0;
@@ -58,6 +59,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--lp-space-stack-field-to-field);
+  padding-bottom: calc(var(--lp-size-bar-editor-height) + var(--lp-space-stack-section-to-section) + env(safe-area-inset-bottom, 0px));
 }
 .lp-prose .ProseMirror > * { margin: 0; }
 .lp-prose .ProseMirror h1,
@@ -223,4 +225,65 @@
   .lp-editor-columns[data-cols="4"] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+/* WP-18.14d Round 7: History drawer cards (S3 padding, S2 gap, unified drawer inset), line-clamp excerpt, pressed button */
+.lp-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-proximity-2);
+  margin: 0;
+  padding: 0;
+}
+
+.lp-history-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-proximity-1);
+  padding: var(--lp-space-inset-panel);
+  border-radius: var(--lp-radius-r2);
+  border: var(--lp-border-hairline) solid var(--border-subtle);
+  background: var(--surface-l1);
+  color: var(--text-1);
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.lp-history-card[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--surface-l2);
+}
+
+.lp-history-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lp-space-proximity-2);
+  min-width: 0;
+}
+
+.lp-history-current-label {
+  font-size: var(--lp-font-size-13);
+  line-height: var(--lp-font-line-16);
+  font-weight: var(--lp-font-weight-600);
+  color: var(--status-ok);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.lp-history-excerpt {
+  font-size: var(--lp-font-size-13);
+  line-height: var(--lp-font-line-20);
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lp-btn[aria-pressed="true"],
+.lp-icon-btn[aria-pressed="true"] {
+  background: var(--surface-l2);
+  color: var(--text-1);
+  border: var(--lp-border-hairline) solid var(--border-control);
 }

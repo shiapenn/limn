@@ -20,8 +20,9 @@ test.describe('WP-18.14d Admin Journeys (V113-V124; K147-K160, I14)', () => {
     await expect(menuBtn).toHaveAttribute('aria-haspopup', 'menu');
     await expect(menuBtn.locator('svg')).toHaveCount(1);
 
-    // K149: first list row top <= 500px at 320px
+    // K149: first list row top <= 500px at 320px (log exact measured px)
     const firstRowTop = await page.locator('#entries-list-region [data-c="Item"]').first().evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    console.log(`[WP-18.14d K149] entries-320 firstRowTop=${firstRowTop}px`);
     expect(firstRowTop).toBeLessThanOrEqual(500);
 
     // Keyboard open with Enter, items == Work, Writing, Build + Import existing material, Esc returns focus
@@ -31,6 +32,15 @@ test.describe('WP-18.14d Admin Journeys (V113-V124; K147-K160, I14)', () => {
     await expect(menu).toBeVisible();
     const labels = await menu.locator('[role="menuitem"]').allInnerTexts();
     expect(labels.map((s) => s.trim())).toEqual(['Work', 'Writing', 'Build', 'Import existing material']);
+    // Round 7 census: trigger label left edge aligns with menu item text left edge (shared inline padding token)
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const alignDiff = await page.evaluate(() => {
+      const trigSpan = document.querySelector('#btn-entries-new span');
+      const itemSpan = document.querySelector('#entries-new-menu [role="menuitem"] span');
+      if (!trigSpan || !itemSpan) return 999;
+      return Math.abs(Math.round(trigSpan.getBoundingClientRect().left) - Math.round(itemSpan.getBoundingClientRect().left));
+    });
+    expect(alignDiff, 'Entries trigger label and menu item text left edges must match').toBeLessThanOrEqual(2);
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
     const focusedId = await page.evaluate(() => document.activeElement?.id);
@@ -90,11 +100,57 @@ test.describe('WP-18.14d Admin Journeys (V113-V124; K147-K160, I14)', () => {
     });
     expect(titleMetrics.scrollWidth).toBeLessThanOrEqual(titleMetrics.clientWidth + 2);
 
-    // K153: Save shows Toast with Undo
+    // K153: Save 3 versions on scratch entry via real editor UI so History drawer shows >= 3 revisions
     await page.click('#ref-btn-save');
     const toast = page.locator('[data-c="toast"]').first();
     await expect(toast).toBeVisible();
     await expect(toast).toContainText(/saved/i);
+
+    await page.locator('#ref-tiptap-editor .ProseMirror').click();
+    await page.keyboard.type('We needed deterministic ledger settlement with idempotent retries across payment webhooks.');
+    await page.click('#ref-btn-save');
+    await page.waitForTimeout(250);
+    await page.locator('#ref-tiptap-editor .ProseMirror').click();
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('After migrating the retry queue, duplicate settlement events dropped to zero over 30 days.');
+    await page.click('#ref-btn-save');
+    await page.waitForTimeout(250);
+
+    // Round 7 History drawer census: aria-pressed, close button, unified inset, S3 padding, S2 gap, Date+Current on 1 row
+    const histBtn = page.locator('#ref-btn-history');
+    await expect(histBtn).toHaveAttribute('aria-pressed', 'false');
+    await histBtn.click();
+    await expect(histBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#ref-btn-history-close')).toBeVisible();
+    await expect(page.locator('#ref-history-list .lp-history-card').first()).toBeVisible();
+    const drawerCensus = await page.evaluate(() => {
+      const hdr = document.querySelector('#ref-entries-drawer .lp-section-header-title')?.getBoundingClientRect();
+      const cards = Array.from(document.querySelectorAll<HTMLElement>('#ref-history-list .lp-history-card'));
+      const c0 = cards[0]?.getBoundingClientRect();
+      const c1 = cards[1]?.getBoundingClientRect();
+      const c0Style = cards[0] ? getComputedStyle(cards[0]) : null;
+      const dateEl = cards[0]?.querySelector('.lp-item-title')?.getBoundingClientRect();
+      const curEl = cards[0]?.querySelector('.lp-history-current-label')?.getBoundingClientRect();
+      return {
+        headerCardLeftDiff: hdr && c0 ? Math.abs(Math.round(hdr.left) - Math.round(c0.left)) : 999,
+        cardPadLeft: c0Style ? parseFloat(c0Style.paddingLeft) : 0,
+        cardGap: c0 && c1 ? Math.round(c1.top - c0.bottom) : 8,
+        dateCurrentRowDiff: dateEl && curEl ? Math.abs(Math.round(dateEl.top) - Math.round(curEl.top)) : 999,
+        cardCount: cards.length,
+      };
+    });
+    expect(drawerCensus.headerCardLeftDiff, 'History header and card left edges must match').toBeLessThanOrEqual(2);
+    expect(drawerCensus.cardPadLeft, 'History card padding S3 (12px)').toBeGreaterThanOrEqual(10);
+    expect(drawerCensus.cardGap, 'History card gap S2 (8px)').toBeGreaterThanOrEqual(6);
+    expect(drawerCensus.dateCurrentRowDiff, 'Date and Current must sit on one row').toBeLessThanOrEqual(6);
+    expect(drawerCensus.cardCount).toBeGreaterThanOrEqual(2);
+
+    // Selecting older version shows Time banner; close button closes drawer and resets aria-pressed
+    await page.locator('#ref-history-list .lp-history-card').nth(1).click();
+    await expect(page.locator('#ref-history-banner')).toBeVisible();
+    await page.click('#ref-btn-history-close');
+    await expect(page.locator('#ref-entries-drawer')).toBeHidden();
+    await expect(histBtn).toHaveAttribute('aria-pressed', 'false');
 
     // K154: Coherent sticky stack (app bar + editor toolbar)
     const stackAt0 = await page.evaluate(() => {
@@ -220,6 +276,25 @@ if (process.env.CAPTURE_WP18_14D_SHEETS === '1') {
       shots.push({ id, width, theme, file });
     };
 
+    // Create an isolated scratch entry with 3 saved versions via real editor UI for History / Time banner / Restore / Undo sheets
+    await page.goto('/admin/entries/new', { waitUntil: 'networkidle' });
+    await page.fill('#ref-field-title', 'Eatae Payment-Architecture Post-Go-Live Audit (2026-12-13)');
+    await page.locator('#ref-tiptap-editor .ProseMirror').click();
+    await page.keyboard.type('Initial payment reconciliation baseline before migrating the settlement queue.');
+    await page.click('#ref-btn-save');
+    await page.waitForURL(/\/admin\/entries\/(?!new)[^/?#]+/, { timeout: 10000 });
+    const scratchEntryUrl = page.url();
+    await page.locator('#ref-tiptap-editor .ProseMirror').click();
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('We needed deterministic ledger settlement with idempotent retries across payment webhooks.');
+    await page.click('#ref-btn-save');
+    await page.waitForTimeout(250);
+    await page.locator('#ref-tiptap-editor .ProseMirror').click();
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('After migrating the retry queue, duplicate settlement events dropped to zero over 30 days of production traffic.');
+    await page.click('#ref-btn-save');
+    await page.waitForTimeout(250);
+
     for (const theme of ['light', 'dark'] as const) {
       for (const width of [320, 1280]) {
         await page.goto('/admin/setup?step=1', { waitUntil: 'networkidle' });
@@ -230,14 +305,33 @@ if (process.env.CAPTURE_WP18_14D_SHEETS === '1') {
         await page.click('#btn-entries-new');
         await snap('entries-menu-open', width, theme);
 
-        await page.goto(`/admin/entries/${encodeURIComponent(ids.entryId)}`, { waitUntil: 'networkidle' });
-        await page.fill('#ref-field-title', 'Eatae Payment-Architecture Post-Go-Live Audit (2026-12-13)');
+        await page.goto('/admin/entries?state=unlisted&type=build&search=zzzz-empty-first-run', { waitUntil: 'networkidle' });
+        await snap('entries-empty', width, theme);
+
+        await page.goto(scratchEntryUrl, { waitUntil: 'networkidle' });
+        await snap('editor-sticky-top', width, theme);
+        await page.evaluate(() => window.scrollTo(0, 240));
+        await snap('editor-sticky-scrolled', width, theme);
+        await page.evaluate(() => window.scrollTo(0, 0));
+
         await page.click('#ref-btn-save');
         await page.waitForSelector('[data-c="toast"]');
         await snap('editor-saved-toast', width, theme);
 
-        await page.goto(`/admin/entries/${encodeURIComponent(ids.entryId)}?panel=history`, { waitUntil: 'networkidle' });
+        await page.goto(`${scratchEntryUrl}?panel=history`, { waitUntil: 'networkidle' });
+        await page.waitForSelector('#ref-history-list .lp-history-card');
         await snap('editor-history-drawer', width, theme);
+        if (width === 1280 && theme === 'light') {
+          await page.locator('#ref-history-list .lp-history-card').nth(1).click();
+          await page.waitForSelector('#ref-history-banner:not([hidden])');
+          await snap('editor-history-version-selected', width, theme);
+          await page.click('#ref-history-restore-btn');
+          await page.waitForSelector('[data-c="toast"]');
+          await snap('editor-history-restored-undo', width, theme);
+        }
+
+        await page.goto('/admin/audit?status=contradictions', { waitUntil: 'networkidle' });
+        await snap('contradictions-state', width, theme);
 
         await page.goto('/admin/entries/import', { waitUntil: 'networkidle' });
         await page.fill('#import-paste-area', `# PART 2 Audit\n\nAudited${'\u00A0'}File${'\u00A0'}Set${'\u00A0'}${'src/tokens/primitives.css,'.repeat(10)}`);
@@ -251,6 +345,14 @@ if (process.env.CAPTURE_WP18_14D_SHEETS === '1') {
       }
     }
 
+    // Setup steps 2..6 + Settings Providers/Models live & snapshot (1280 light)
+    for (const step of [2, 3, 4, 5, 6]) {
+      await page.goto(`/admin/setup?step=${step}`, { waitUntil: 'networkidle' });
+      await snap(`setup-step-${step}`, 1280, 'light');
+    }
+    await page.goto('/admin/settings/providers', { waitUntil: 'networkidle' });
+    await snap('settings-models-providers', 1280, 'light');
+
     // 2x close-ups (light)
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
@@ -258,7 +360,8 @@ if (process.env.CAPTURE_WP18_14D_SHEETS === '1') {
     await page.click('#btn-entries-new');
     await page.locator('.lp-entries-cta-row').screenshot({ path: join(outDir, 'closeup-entries-menu-2x-light.png') });
     await page.locator('.lp-entries-toolbar').screenshot({ path: join(outDir, 'closeup-entries-toolbar-2x-light.png') });
-    await page.goto(`/admin/entries/${encodeURIComponent(ids.entryId)}?panel=history`, { waitUntil: 'networkidle' });
+    await page.goto(`${scratchEntryUrl}?panel=history`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('#ref-history-list .lp-history-card');
     await page.locator('#ref-entries-drawer').screenshot({ path: join(outDir, 'closeup-history-drawer-2x-light.png') });
     await page.fill('#ref-field-title', 'Toast Closeup Check');
     await page.click('#ref-btn-save');

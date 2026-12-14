@@ -215,6 +215,7 @@
 .lp-entries-cta-row .lp-btn-primary {
   width: 100%;
   justify-content: center;
+  padding-inline: var(--lp-space-inset-control-x);
 }
 
 .lp-entries-cta-row .lp-popover-menu {
@@ -223,6 +224,11 @@
   left: 0;
   right: auto;
   z-index: var(--lp-z-popover);
+  padding-inline: 0;
+}
+
+.lp-entries-cta-row .lp-menu-item {
+  padding-inline: var(--lp-space-inset-control-x);
 }
 
 .lp-menu-item-separated {

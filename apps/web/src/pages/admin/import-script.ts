@@ -25,18 +25,11 @@ export const IMPORT_SCRIPT = `
         }
 
         function mapImportStatusError(status, data) {
-          if (status === 401) {
-            return 'Your session has expired. Sign in again.';
-          }
+          if (status === 401) return 'Your session has expired. Sign in again.';
           if (status === 403) {
             const code = String((data && data.code) || '');
             const errStr = String((data && (data.error || data.message)) || '').toLowerCase();
-            if (code === 'STAGING_IMPORT_DISABLED' || errStr.indexOf('staging') !== -1) {
-              return 'Import is disabled on staging.';
-            }
-            if (code === 'CSRF_INVALID' || errStr.indexOf('csrf') !== -1) {
-              return 'Reload and try again.';
-            }
+            if (code === 'STAGING_IMPORT_DISABLED' || errStr.indexOf('staging') !== -1) return 'Import is disabled on staging.';
             return 'Reload and try again.';
           }
           if (data && data.message) return String(data.message);
@@ -52,21 +45,21 @@ export const IMPORT_SCRIPT = `
 
         function isJobConsumed(jobId) {
           if (!jobId) return false;
-          try {
-            return sessionStorage.getItem('lp_import_consumed_' + jobId) === '1';
-          } catch (_) {
-            return false;
-          }
+          try { return sessionStorage.getItem('lp_import_consumed_' + jobId) === '1'; } catch (_) { return false; }
         }
         function markJobConsumed(jobId) {
           if (!jobId) return;
-          try {
-            sessionStorage.setItem('lp_import_consumed_' + jobId, '1');
-          } catch (_) {}
+          try { sessionStorage.setItem('lp_import_consumed_' + jobId, '1'); } catch (_) {}
         }
 
         function setStep(step, opts) {
           currentStep = step;
+          const descEl = document.querySelector('.lp-page-description, .lp-page-lead');
+          if (descEl) {
+            if (!descEl.dataset.defaultDesc) descEl.dataset.defaultDesc = descEl.textContent || '';
+            const doneText = (document.querySelector('#import-done-summary .lp-status-line-text') || document.getElementById('import-done-summary'))?.textContent?.trim();
+            descEl.textContent = step === 'done' ? (doneText || 'Import complete. Entries saved as private drafts.') : descEl.dataset.defaultDesc;
+          }
           const stepperEl = document.getElementById('import-stepper');
           if (stepperEl) {
             if (step === 'done') {
