@@ -10,12 +10,13 @@ test.describe.serial('WP-17.5: Audit Contradictions, Calibration & Structure (/a
     await ensureAdminLoggedIn(page);
 
     // 1. Audit > Contradictions
-    await safeGoto(page, '/admin/audit?status=contradictions');
+    await safeGoto(page, '/admin/audit?status=contradictions', { waitUntil: 'networkidle' });
     await expect(page.locator('#audit-conflicts-section')).toBeVisible();
     await page.click('#btn-detect-conflicts');
     await expect(page.locator('#audit-contradictions-panel')).toHaveAttribute('data-contradictions-state', /clean|found/);
 
     // 2. Calibration: apply a parameter change via API and roll it back via UI
+    await page.waitForLoadState('networkidle');
     const csrf = await page.evaluate(() => sessionStorage.getItem('lp_csrf_token') || '');
     const applyRes = await page.request.post('/api/calibration/apply', {
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },

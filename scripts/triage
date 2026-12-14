@@ -454,6 +454,10 @@ export function runTriage(options = {}) {
       recentCommitLogs.includes('wp-19-1f') ||
       (process.env.GITHUB_HEAD_REF || '').includes('wp-19-1f') ||
       (() => { try { return execSync('git branch --show-current', { cwd: ROOT, encoding: 'utf8' }).includes('wp-19-1f'); } catch { return false; } })() ||
+      recentCommitLogs.includes('WP-19.1g') ||
+      recentCommitLogs.includes('wp-19-1g') ||
+      (process.env.GITHUB_HEAD_REF || '').includes('wp-19-1g') ||
+      (() => { try { return execSync('git branch --show-current', { cwd: ROOT, encoding: 'utf8' }).includes('wp-19-1g'); } catch { return false; } })() ||
       reportsToScan.some((r) =>
         r.startsWith('A017') ||
         r.startsWith('A034') ||

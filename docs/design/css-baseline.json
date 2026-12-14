@@ -5,8 +5,8 @@
   "importantAllowlist": [],
   "rules": {
     "layer-order-and-wrapping": 31,
-    "no-bare-element-outside-base": 56,
-    "component-ownership": 158,
+    "no-bare-element-outside-base": 55,
+    "component-ownership": 143,
     "specificity-and-important": 133,
     "no-baked-is-state": 32,
     "no-literal-z-index": 0
