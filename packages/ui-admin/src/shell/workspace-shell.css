@@ -227,8 +227,9 @@
 
 .lp-menu-divider {
   width: 100%;
+  height: var(--lp-border-hairline);
   border: 0;
-  border-top: var(--lp-border-hairline) solid var(--border-subtle);
+  background: var(--border-subtle);
   margin: var(--lp-space-proximity-1) 0;
 }
 

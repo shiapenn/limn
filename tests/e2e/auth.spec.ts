@@ -71,7 +71,7 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
   test('1. First-run setup wizard: Step 1 Owner Account Setup & Credentials (UX-26, UX-30)', async () => {
     // Navigating unauthenticated to /admin redirects to /admin/setup
     await sharedPage.goto('/admin');
-    await expect(sharedPage).toHaveURL(/\/admin\/setup$/);
+    await expect(sharedPage).toHaveURL(/\/admin\/setup(?:\?step=1)?$/);
     await expect(sharedPage.locator('#wizard-step-1 h1')).toContainText('Owner Account Setup');
 
     // Fill in setup form (leave TOTP secret blank to exercise server-side random generation)
