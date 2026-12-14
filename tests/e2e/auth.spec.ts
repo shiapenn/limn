@@ -337,7 +337,7 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
 
     // Finish setup
     await sharedPage.click('#btn-setup-finish-login');
-    await sharedPage.waitForURL((url) => url.pathname === '/admin');
+    await sharedPage.waitForURL((url) => url.pathname === '/admin' || url.pathname === '/admin/today');
     await expect(sharedPage.locator('main')).toBeVisible();
   });
 

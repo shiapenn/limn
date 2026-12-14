@@ -104,7 +104,7 @@ ${renderButton({ id: 'btn-entries-delete-confirm', label: ENTRIES_LIST_STRINGS.d
         <span>${escapeHtml(ENTRIES_LIST_STRINGS.newEntryLabel)}</span>
         ${renderIcon('chevron-down', 16)}
       </button>
-      <div id="entries-new-menu" data-c="Overlay" role="menu" aria-label="${escapeHtml(ENTRIES_LIST_STRINGS.newEntryLabel)}" class="lp-popover-menu" hidden>
+      <div id="entries-new-menu" role="menu" aria-label="${escapeHtml(ENTRIES_LIST_STRINGS.newEntryLabel)}" class="lp-popover-menu" hidden>
         ${newEntryMenuItemsHtml}
       </div>
     </div>
