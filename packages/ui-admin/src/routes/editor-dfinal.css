@@ -59,7 +59,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--lp-space-stack-field-to-field);
-  padding-bottom: calc(var(--lp-size-bar-editor-height) + var(--lp-space-stack-section-to-section) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--lp-size-bar-top-height) + var(--lp-space-stack-section-to-section));
 }
 .lp-prose .ProseMirror > * { margin: 0; }
 .lp-prose .ProseMirror h1,
