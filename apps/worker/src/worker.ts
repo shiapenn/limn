@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { chunkMarkdown, generateGapQuestions, getProfile, type DataClass } from '@living-portfolio/core';
+import { chunkMarkdown, generateGapQuestions, getProfile, type DataClass } from '@limn/core';
 import {
   extractFacetsFromMarkdown,
   extractClaimsFromSpans,
@@ -13,7 +13,7 @@ import {
   MockModelProvider,
   type ModelProvider,
   type ScanOptions,
-} from '@living-portfolio/ai';
+} from '@limn/ai';
 import {
   InMemoryPortfolioRepository,
   type IPortfolioRepository,
@@ -22,7 +22,7 @@ import {
   type BackupRetentionPolicy,
   type BackupMetadata,
   type RestoreDrillResult,
-} from '@living-portfolio/db';
+} from '@limn/db';
 import {
   renderHomePage,
   renderWorkOrWritingPage,
@@ -31,7 +31,7 @@ import {
   renderBookPage,
   renderBuildPage,
   STRATA_DESIGN_SYSTEM_CSS,
-} from '@living-portfolio/web';
+} from '@limn/web';
 
 export interface PublishBuildConfig {
   debounceMinutes: number; // default 10

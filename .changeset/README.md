@@ -1,13 +1,13 @@
 # Changesets for Design System Packages
 
-Every PR that modifies `@living-portfolio/design-tokens`, `@living-portfolio/ui-core`,
-`@living-portfolio/ui-admin`, or `@living-portfolio/ui-public` must include a changeset
+Every PR that modifies `@limn/design-tokens`, `@limn/ui-core`,
+`@limn/ui-admin`, or `@limn/ui-public` must include a changeset
 markdown file in `.changeset/<slug>.md` with YAML front matter:
 
 ```markdown
 ---
-"@living-portfolio/design-tokens": minor
-"@living-portfolio/ui-public": minor
+"@limn/design-tokens": minor
+"@limn/ui-public": minor
 ---
 
 Short summary of the change and any migration notes.

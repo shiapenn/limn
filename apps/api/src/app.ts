@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
-import { loadConfig, buildEmbedFrameSrc, type AppConfig } from '@living-portfolio/config';
+import { loadConfig, buildEmbedFrameSrc, type AppConfig } from '@limn/config';
 import {
   InMemoryPortfolioRepository,
   PostgresPortfolioRepository,
@@ -10,9 +10,9 @@ import {
   seedDemoPortfolio,
   type IPortfolioRepository,
   type IRuntimeSettingsStore,
-} from '@living-portfolio/db';
-import { BudgetGovernor, MockModelProvider, OpenAICompatibleProvider, resolveConfiguredProviders, AnswerCache, type ModelProvider } from '@living-portfolio/ai';
-import { DEFAULT_STRATA_THEME, buildOpenApiDocument, resolveSiteOrigin, normalizeOrigin, type NotificationChannel } from '@living-portfolio/core';
+} from '@limn/db';
+import { BudgetGovernor, MockModelProvider, OpenAICompatibleProvider, resolveConfiguredProviders, AnswerCache, type ModelProvider } from '@limn/ai';
+import { DEFAULT_STRATA_THEME, buildOpenApiDocument, resolveSiteOrigin, normalizeOrigin, type NotificationChannel } from '@limn/core';
 import { RuntimeSettingsService } from './settings/runtime-settings-service.js';
 import { assertSecretsMasterKeyInProduction, isProductionSecretsEnv } from './settings/secrets.js';
 import type { ProviderTestFetch } from './settings/provider-test-adapter.js';
@@ -33,7 +33,7 @@ import { createPublishRoutes } from './routes/publish.js';
 import { createMediaRoutes } from './routes/media.js';
 import { createMediaStorageAdapter, type MediaStorageAdapter } from './media/storage.js';
 import { AskHardeningService } from './ask/hardening.js';
-import { PortfolioWorker, type WorkerQueueManager } from '@living-portfolio/worker';
+import { PortfolioWorker, type WorkerQueueManager } from '@limn/worker';
 
 export function createApp(
   customRepo?: IPortfolioRepository,
@@ -413,7 +413,7 @@ export function createApp(
   });
 
   // Federation manifest (§17)
-  app.get('/.well-known/living-portfolio.json', async (c) => {
+  app.get('/.well-known/limn.json', async (c) => {
     // SIMULATED(M1): Cryptographic credential verification for federation manifest (§17) is not yet implemented.
     return c.json(
       {

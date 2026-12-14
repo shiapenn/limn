@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { DataClass, RoleProfile, Span } from '@living-portfolio/core';
+import type { DataClass, RoleProfile, Span } from '@limn/core';
 import type { ModelProvider } from '../providers/types.js';
 
 export interface ExtractedFacet {

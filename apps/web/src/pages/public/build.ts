@@ -1,4 +1,4 @@
-import { resolveEntrySection } from "@living-portfolio/core";
+import { resolveEntrySection } from "@limn/core";
 import { adaptDataSource, type WebDataClient } from "../../lib/data-source.js";
 import { escapeHtml, sanitizeHttpUrl } from "../../lib/html.js";
 import { renderLayout } from "../../layouts/public-shell.js";

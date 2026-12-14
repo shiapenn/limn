@@ -3,10 +3,10 @@
  * Frontend & Backend Decoupling Dependency-Rule Checker (`scripts/verify-dependency-rules`, OSR-13, Spec §4.2, §4.3)
  *
  * Enforces:
- * 1. apps/web MUST NOT import repository or database code (@living-portfolio/db).
- * 2. apps/web/package.json MUST NOT list @living-portfolio/db in dependencies or devDependencies.
- * 3. apps/web must use @living-portfolio/client for data access over HTTP.
- * 4. apps/api/src/app.ts MUST NOT statically import @living-portfolio/web (no web coupling inside the core API).
+ * 1. apps/web MUST NOT import repository or database code (@limn/db).
+ * 2. apps/web/package.json MUST NOT list @limn/db in dependencies or devDependencies.
+ * 3. apps/web must use @limn/client for data access over HTTP.
+ * 4. apps/api/src/app.ts MUST NOT statically import @limn/web (no web coupling inside the core API).
  * 5. Single-process convenience mode exists only as an optional adapter behind an explicit flag.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -34,16 +34,16 @@ const allWebDeps = {
   ...(webPkg.devDependencies || {}),
 };
 
-if (allWebDeps['@living-portfolio/db'] || allWebDeps['pg'] || allWebDeps['pgvector'] || allWebDeps['pg-boss']) {
-  fail('apps/web/package.json must not depend on database packages (@living-portfolio/db, pg, pgvector, pg-boss).');
+if (allWebDeps['@limn/db'] || allWebDeps['pg'] || allWebDeps['pgvector'] || allWebDeps['pg-boss']) {
+  fail('apps/web/package.json must not depend on database packages (@limn/db, pg, pgvector, pg-boss).');
 } else {
   pass('apps/web/package.json has zero database dependencies.');
 }
 
-if (!allWebDeps['@living-portfolio/client']) {
-  fail('apps/web/package.json must depend on @living-portfolio/client for typed HTTP communication.');
+if (!allWebDeps['@limn/client']) {
+  fail('apps/web/package.json must depend on @limn/client for typed HTTP communication.');
 } else {
-  pass('apps/web/package.json depends on @living-portfolio/client.');
+  pass('apps/web/package.json depends on @limn/client.');
 }
 
 // 2. Scan all TypeScript files in apps/web/src for forbidden database imports
@@ -68,9 +68,9 @@ for (const file of webSrcFiles) {
   const content = readFileSync(file, 'utf8');
   const lines = content.split('\n');
   lines.forEach((line, idx) => {
-    // Check for actual import statements from @living-portfolio/db
-    if (/^\s*import\b.*from\s*['"]@living-portfolio\/db['"]/.test(line)) {
-      fail(`${relative(ROOT, file)}:${idx + 1} imports from @living-portfolio/db: ${line.trim()}`);
+    // Check for actual import statements from @limn/db
+    if (/^\s*import\b.*from\s*['"]@limn\/db['"]/.test(line)) {
+      fail(`${relative(ROOT, file)}:${idx + 1} imports from @limn/db: ${line.trim()}`);
       forbiddenImportsCount++;
     }
   });
@@ -80,21 +80,21 @@ if (forbiddenImportsCount === 0) {
   pass(`Scanned ${webSrcFiles.length} files in apps/web/src: 0 database imports found.`);
 }
 
-// 3. Verify apps/api/src/app.ts does NOT import @living-portfolio/web
+// 3. Verify apps/api/src/app.ts does NOT import @limn/web
 const apiAppFile = resolve(ROOT, 'apps/api/src/app.ts');
 const apiAppContent = readFileSync(apiAppFile, 'utf8');
 const apiAppLines = apiAppContent.split('\n');
 let apiWebImports = 0;
 
 apiAppLines.forEach((line, idx) => {
-  if (/^\s*import\b.*from\s*['"]@living-portfolio\/web['"]/.test(line)) {
-    fail(`apps/api/src/app.ts:${idx + 1} statically imports from @living-portfolio/web: ${line.trim()}`);
+  if (/^\s*import\b.*from\s*['"]@limn\/web['"]/.test(line)) {
+    fail(`apps/api/src/app.ts:${idx + 1} statically imports from @limn/web: ${line.trim()}`);
     apiWebImports++;
   }
 });
 
 if (apiWebImports === 0) {
-  pass('apps/api/src/app.ts has 0 static imports of @living-portfolio/web (no web coupling in API).');
+  pass('apps/api/src/app.ts has 0 static imports of @limn/web (no web coupling in API).');
 }
 
 // 4. Verify optional bundled adapter exists

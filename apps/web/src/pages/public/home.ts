@@ -1,9 +1,9 @@
-import { loadConfig } from "@living-portfolio/config";
+import { loadConfig } from "@limn/config";
 import {
   computeStructureLevel,
   detectLaterThinking,
   getProfile,
-} from "@living-portfolio/core";
+} from "@limn/core";
 import { adaptDataSource, type WebDataClient } from "../../lib/data-source.js";
 import { escapeHtml } from "../../lib/html.js";
 import { resolveOwnerDisplayName } from "../../lib/owner-name.js";

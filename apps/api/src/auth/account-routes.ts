@@ -66,7 +66,7 @@ export function registerAccountRoutes(router: Hono, auth: AuthManager): void {
     if (!account) return c.json({ error: 'Account not initialized' }, 400);
     pendingTotpSecret = randomBytes(20).toString('hex');
     const totpSecretBase32 = hexToBase32(pendingTotpSecret);
-    const issuer = process.env.PUBLIC_SITE_NAME || 'The Living Portfolio';
+    const issuer = process.env.PUBLIC_SITE_NAME || 'Limn';
     const otpauthUri = buildOtpAuthUri({
       issuer,
       accountName: account.username,

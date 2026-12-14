@@ -31,8 +31,8 @@ function execCmd(cmd) {
 
 // 1. Token rules, semantic theme-switched, zero undocumented duplicates, drift & prose guards
 runCheck('S1-TOKENS', 'Token rules, closure, duplicates, theme-switched semantics, accent contract', () => {
-  execCmd('pnpm --filter @living-portfolio/design-tokens test');
-  execCmd('pnpm --filter @living-portfolio/ui-core test');
+  execCmd('pnpm --filter @limn/design-tokens test');
+  execCmd('pnpm --filter @limn/ui-core test');
   return 'design-tokens + ui-core tests passed';
 });
 
@@ -137,7 +137,7 @@ runCheck('S4-COMPONENTS', 'UI packages have component sources, CSS, tests, and g
 
 // 5. S5 checks: delivery headers + budgets + backlog consistency
 runCheck('S5-DELIVERY-HEADERS', 'HTTP delivery middleware (ETag, 304, brotli/gzip, Vary) verified', () => {
-  execCmd('pnpm --filter @living-portfolio/web test src/middleware/delivery.test.ts');
+  execCmd('pnpm --filter @limn/web test src/middleware/delivery.test.ts');
   return 'ETag/304 + brotli/gzip + immutable headers verified';
 });
 

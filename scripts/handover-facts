@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Living Portfolio Handover Facts Generator (`scripts/handover-facts`)
+ * Limn Handover Facts Generator (`scripts/handover-facts`)
  * Implements Task A017 (HO-1b) Item 2.
  *
  * Extracts and formats authoritative facts directly from repository state:
@@ -145,7 +145,7 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename
     process.exit(0);
   }
 
-  console.log('=== Living Portfolio Handover Facts ===\n');
+  console.log('=== Limn Handover Facts ===\n');
 
   console.log('Register counts (from docs/audits/register.yml):');
   console.log(`  Fixed:   ${facts.registerCounts.fixed}`);

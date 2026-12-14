@@ -1,18 +1,18 @@
 import { Hono } from 'hono';
-import { CORE_BUNDLE_CSS, CORE_CSS_FILENAME, DEFAULT_ACCENT_CSS, DEFAULT_ACCENT_CSS_FILENAME, FONT_ASSETS, BUILTIN_THEME_PACKS_V2, buildThemePreviewCss, deriveAccentPairFromSeed, resolveAdminThemeCssAsset, type DensityChoice, type RadiusScaleChoice, type ThemePackId, type ThemePackV2, type VettedFontChoice } from '@living-portfolio/ui-core';
-import { ADMIN_BASE_CSS, ADMIN_CSS_FILENAME, ADMIN_EDITOR_CSS, ADMIN_EDITOR_CSS_FILENAME, ADMIN_GALLERY_CSS, ADMIN_GALLERY_CSS_FILENAME } from '@living-portfolio/ui-admin';
-import { PUBLIC_BUNDLE_CSS, PUBLIC_CSS_FILENAME } from '@living-portfolio/ui-public';
+import { CORE_BUNDLE_CSS, CORE_CSS_FILENAME, DEFAULT_ACCENT_CSS, DEFAULT_ACCENT_CSS_FILENAME, FONT_ASSETS, BUILTIN_THEME_PACKS_V2, buildThemePreviewCss, deriveAccentPairFromSeed, resolveAdminThemeCssAsset, type DensityChoice, type RadiusScaleChoice, type ThemePackId, type ThemePackV2, type VettedFontChoice } from '@limn/ui-core';
+import { ADMIN_BASE_CSS, ADMIN_CSS_FILENAME, ADMIN_EDITOR_CSS, ADMIN_EDITOR_CSS_FILENAME, ADMIN_GALLERY_CSS, ADMIN_GALLERY_CSS_FILENAME } from '@limn/ui-admin';
+import { PUBLIC_BUNDLE_CSS, PUBLIC_CSS_FILENAME } from '@limn/ui-public';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { readFileSync, existsSync } from 'node:fs';
-import { loadConfig, buildEmbedFrameSrc } from '@living-portfolio/config';
-import { resolveSiteOrigin } from '@living-portfolio/core';
+import { loadConfig, buildEmbedFrameSrc } from '@limn/config';
+import { resolveSiteOrigin } from '@limn/core';
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
 import {
-  createLivingPortfolioClient,
-  type LivingPortfolioClient,
-} from '@living-portfolio/client';
+  createLimnClient,
+  type LimnClient,
+} from '@limn/client';
 import {
   renderAdminEntriesPage,
   renderDedicatedEditorPage,
@@ -40,7 +40,7 @@ import { registerPublicRoutes } from './routes/public-routes.js';
 import { deliveryMiddleware } from './middleware/delivery.js';
 
 export interface WebAppOptions {
-  client?: LivingPortfolioClient | WebDataClient;
+  client?: LimnClient | WebDataClient;
   apiBaseUrl?: string;
   checkSession?: (cookieHeader?: string) => Promise<{ authenticated: boolean; setupRequired?: boolean; legacyRecoveryUsed?: boolean }>;
   getSettings?: () => Promise<Record<string, unknown>> | Record<string, unknown>;
@@ -48,7 +48,7 @@ export interface WebAppOptions {
 
 /**
  * Creates the Strata Public Site and Admin Web Application (apps/web).
- * Decoupled from database / repository layer, communicating strictly via @living-portfolio/client.
+ * Decoupled from database / repository layer, communicating strictly via @limn/client.
  */
 export function createWebApp(options?: WebAppOptions) {
   const app = new Hono();
@@ -63,7 +63,7 @@ export function createWebApp(options?: WebAppOptions) {
 
   const client: WebDataClient = adaptDataSource(
     options?.client ??
-    createLivingPortfolioClient({
+    createLimnClient({
       baseUrl: options?.apiBaseUrl ?? process.env.PUBLIC_API_BASE_URL ?? fallbackBaseUrl,
     })
   );

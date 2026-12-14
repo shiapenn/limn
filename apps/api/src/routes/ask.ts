@@ -1,19 +1,19 @@
 import { Hono } from 'hono';
-import type { IPortfolioRepository, SearchResult } from '@living-portfolio/db';
-import type { BudgetGovernor, ModelProvider } from '@living-portfolio/ai';
+import type { IPortfolioRepository, SearchResult } from '@limn/db';
+import type { BudgetGovernor, ModelProvider } from '@limn/ai';
 import {
   verifyAnswerBeforeDelivery,
   verifyAnswerBeforeDeliveryAsync,
   formatProviderDisclosure,
   AnswerCache,
   classifyQuery,
-} from '@living-portfolio/ai';
-import { loadConfig } from '@living-portfolio/config';
+} from '@limn/ai';
+import { loadConfig } from '@limn/config';
 import {
   AskQuerySchema,
   checkGate,
   routeQuery,
-} from '@living-portfolio/core';
+} from '@limn/core';
 
 import type { RuntimeSettingsState } from './settings.js';
 import type { AuthManager } from '../auth/security.js';
@@ -267,7 +267,7 @@ export function createAskRoutes(config: AskEngineConfig) {
 
       const aboutPassage = `About ${ownerName}: ${ownerBio}.${forkNotice}
 Verified credentials: Cryptographically verified GPG commit signatures across published engineering repositories and host-level domain ownership manifest.
-Site architecture: Living Portfolio static-first edge architecture backed by PostgreSQL, Hono API, and verified audit trails.`;
+Site architecture: Limn static-first edge architecture backed by PostgreSQL, Hono API, and verified audit trails.`;
 
       const lease = governor.acquire(providers, 100, 'visitor_interactive', 'public');
       const aboutProvider = lease.provider;

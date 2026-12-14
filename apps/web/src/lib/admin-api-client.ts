@@ -1,4 +1,4 @@
-import { DEFAULT_STRATA_THEME } from "@living-portfolio/core";
+import { DEFAULT_STRATA_THEME } from "@limn/core";
 
 export const ADMIN_API_CLIENT_SCRIPT = `
         async function apiClient(url, options) {

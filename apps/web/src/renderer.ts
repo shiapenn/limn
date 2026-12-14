@@ -1,5 +1,5 @@
 /**
- * Compatibility barrel for @living-portfolio/web renderer.
+ * Compatibility barrel for @limn/web renderer.
  * Mechanically split into per-page modules in WP-15.1.
  */
 export const ALPHA_WARNING_TEXT =

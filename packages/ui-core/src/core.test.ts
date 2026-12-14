@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildCoreBundleCss, hashCss, renderSkipLink, renderCoreStack, renderCoreCluster } from './index.js';
 
-describe('@living-portfolio/ui-core (D-M1 core floor)', () => {
+describe('@limn/ui-core (D-M1 core floor)', () => {
   it('compiles cascade layers and accessibility floor into core.css with deterministic content hash', () => {
     const css = buildCoreBundleCss();
     expect(css).toContain('@layer reset, tokens, base, primitives, components, patterns, templates, pages, utilities, user-theme;');

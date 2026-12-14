@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createApp } from '../app.js';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository } from '@limn/db';
 
 describe('Calibration Defaults & Mechanism Gates Conformance (Spec §11, UX-08, WP-14.5)', () => {
   let repo: InMemoryPortfolioRepository;

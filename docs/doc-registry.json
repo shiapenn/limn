@@ -220,7 +220,7 @@
     "id": "L014",
     "title": "The Living Portfolio Open Source Specification",
     "class": "L",
-    "path": "docs/spec/The_Living_Portfolio_Open_Source_Spec.md",
+    "path": "docs/spec/The_Limn_Open_Source_Spec.md",
     "status": "active",
     "supersedes": null
   },
@@ -2463,6 +2463,14 @@
     "title": "Appearance Extension Slot Registry (Generated)",
     "class": "L",
     "path": "docs/design/extension-slots.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L076",
+    "title": "Rename Exceptions (WP-21.0)",
+    "class": "L",
+    "path": "docs/rename-exceptions.md",
     "status": "active",
     "supersedes": null
   }

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Living Portfolio Design Tokens",
+  "title": "Limn Design Tokens",
   "type": "object",
   "required": [
     "$schema",

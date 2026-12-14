@@ -1,6 +1,6 @@
 # Admin Design Audit Protocol (D8)
 
-> Authoritative seven-level (`L0`–`L6`) automated design audit protocol for `@living-portfolio/ui-admin`, run via `pnpm design:audit` (and enforced inside `pnpm wp16n:verify` + Playwright `tests/e2e/wp17-13-design-audit.spec.ts`). Spacing contracts are measured on **layout boxes** (`getBoundingClientRect()`); painted ink is reserved for alignment and visibility checks.
+> Authoritative seven-level (`L0`–`L6`) automated design audit protocol for `@limn/ui-admin`, run via `pnpm design:audit` (and enforced inside `pnpm wp16n:verify` + Playwright `tests/e2e/wp17-13-design-audit.spec.ts`). Spacing contracts are measured on **layout boxes** (`getBoundingClientRect()`); painted ink is reserved for alignment and visibility checks.
 
 ## Audit Levels (`L0`–`L6`)
 

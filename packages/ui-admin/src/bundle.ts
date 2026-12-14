@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { THEME_CSS, BREAKPOINTS } from '@living-portfolio/design-tokens';
-import { hashCss } from '@living-portfolio/ui-core';
+import { THEME_CSS, BREAKPOINTS } from '@limn/design-tokens';
+import { hashCss } from '@limn/ui-core';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SRC_ROOT = resolve(__dirname, '../src');

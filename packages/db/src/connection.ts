@@ -8,10 +8,10 @@ export interface DbConnectionOptions extends pg.PoolConfig {
   connectionString?: string;
 }
 
-export type LivingPortfolioDb = NodePgDatabase<typeof schema>;
+export type LimnDb = NodePgDatabase<typeof schema>;
 
 let defaultPool: pg.Pool | null = null;
-let defaultDb: LivingPortfolioDb | null = null;
+let defaultDb: LimnDb | null = null;
 
 /**
  * Creates and configures a PostgreSQL connection pool with sensible defaults.
@@ -37,7 +37,7 @@ export function createDbPool(options?: DbConnectionOptions | string): pg.Pool {
 /**
  * Creates a Drizzle ORM database client instance bound to a pg.Pool or connection options.
  */
-export function createDrizzleDb(poolOrOptions?: pg.Pool | DbConnectionOptions | string): LivingPortfolioDb {
+export function createDrizzleDb(poolOrOptions?: pg.Pool | DbConnectionOptions | string): LimnDb {
   if (poolOrOptions && typeof (poolOrOptions as pg.Pool).query === 'function') {
     return drizzle(poolOrOptions as pg.Pool, { schema });
   }
@@ -58,7 +58,7 @@ export function getDefaultPool(): pg.Pool {
 /**
  * Returns a shared default Drizzle instance.
  */
-export function getDefaultDb(): LivingPortfolioDb {
+export function getDefaultDb(): LimnDb {
   if (!defaultDb) {
     defaultDb = createDrizzleDb(getDefaultPool());
   }

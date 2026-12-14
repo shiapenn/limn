@@ -14,7 +14,7 @@
 import { describe, it, expect } from 'vitest';
 import { createApp } from '../app.js';
 import { mountBundledWeb } from '../adapter/bundled-web.js';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository } from '@limn/db';
 import { ADMIN_API_CLIENT_SCRIPT } from '../../../web/src/lib/admin-api-client.js';
 import { formatActionableError } from '../../../web/src/strings/formatters.js';
 

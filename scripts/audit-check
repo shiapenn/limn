@@ -24,11 +24,11 @@ function pass(msg) {
   console.log(`  ✓ ${msg}`);
 }
 
-console.log('=== Living Portfolio Audit Governance Check (DR-AUD-001) ===\n');
+console.log('=== Limn Audit Governance Check (DR-AUD-001) ===\n');
 
 // 1. Verify required layout (AUD-01, AUD-02, AUD-05, AUD-06, A.1, OSR-06..OSR-11)
 const requiredPaths = [
-  'docs/spec/The_Living_Portfolio_Open_Source_Spec.md',
+  'docs/spec/The_Limn_Open_Source_Spec.md',
   'docs/spec/openapi.json',
   'docs/governance/DR-AUD-001.md',
   'docs/governance/flip-day-checklist.md',

@@ -678,13 +678,13 @@ console.log(x);
       }, {
         basePath: '/work',
         level: 'L2',
-        summary: 'A multi-tier design token architecture for living-portfolio.',
+        summary: 'A multi-tier design token architecture for limn.',
       });
       expect(entryRow).toContain('class="entry-row"');
       expect(entryRow).toContain('href="/work/token-pipeline"');
       expect(entryRow).toContain('Unified Design Token Pipeline');
       expect(entryRow).toContain('Structured');
-      expect(entryRow).toContain('A multi-tier design token architecture for living-portfolio.');
+      expect(entryRow).toContain('A multi-tier design token architecture for limn.');
     });
 
     it('4. Admin entries page renders editor workspace with status line and editor controls (20261020-UI-01, 20261020-UI-06, WP-15.4)', async () => {

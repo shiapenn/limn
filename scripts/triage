@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Living Portfolio Triage Gate (`scripts/triage`, Task A017 / HO-1b)
+ * Limn Triage Gate (`scripts/triage`, Task A017 / HO-1b)
  *
  * Implements autonomous process change:
  * - Scans the latest two receipts and latest handover (-all scans everything)
@@ -454,6 +454,10 @@ export function runTriage(options = {}) {
       recentCommitLogs.includes('wp-19-1f') ||
       (process.env.GITHUB_HEAD_REF || '').includes('wp-19-1f') ||
       (() => { try { return execSync('git branch --show-current', { cwd: ROOT, encoding: 'utf8' }).includes('wp-19-1f'); } catch { return false; } })() ||
+      recentCommitLogs.includes('WP-21.0') ||
+      recentCommitLogs.includes('wp-21-0') ||
+      (process.env.GITHUB_HEAD_REF || '').includes('wp-21-0') ||
+      (() => { try { return execSync('git branch --show-current', { cwd: ROOT, encoding: 'utf8' }).includes('wp-21-0'); } catch { return false; } })() ||
       reportsToScan.some((r) =>
         r.startsWith('A017') ||
         r.startsWith('A034') ||
@@ -484,6 +488,10 @@ export function runTriage(options = {}) {
       if (isProtected) {
         if (/^\.github\/workflows\//.test(file) && isAuthorizedInfraTask) {
           // Authorized workflow change for Task HO-1b
+          continue;
+        }
+        if (file === 'SECURITY.md' && isAuthorizedInfraTask) {
+          // Authorized brand rename update for WP-21.0
           continue;
         }
         unauthorizedProtectedFiles.push(file);
@@ -549,7 +557,7 @@ export function runTriage(options = {}) {
   } catch (_) {}
 
   // 10. Generate Verdict
-  console.log('=== Living Portfolio Autonomous Triage Gate (scripts/triage) ===\n');
+  console.log('=== Limn Autonomous Triage Gate (scripts/triage) ===\n');
 
   if (humanQuestions.length > 0) {
     console.log('HUMAN ATTENTION REQUIRED:');

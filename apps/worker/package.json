@@ -1,5 +1,5 @@
 {
-  "name": "@living-portfolio/worker",
+  "name": "@limn/worker",
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -13,10 +13,10 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@living-portfolio/ai": "workspace:*",
-    "@living-portfolio/core": "workspace:*",
-    "@living-portfolio/db": "workspace:*",
-    "@living-portfolio/web": "workspace:*",
+    "@limn/ai": "workspace:*",
+    "@limn/core": "workspace:*",
+    "@limn/db": "workspace:*",
+    "@limn/web": "workspace:*",
     "pg-boss": "^10.1.5"
   },
   "devDependencies": {

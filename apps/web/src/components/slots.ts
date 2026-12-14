@@ -1,7 +1,7 @@
 /**
  * §12.10 Theme Contract & Slot Conformance (Finding 20261020-UI-10 [P1])
  *
- * Implements named slot layout composers matching REQUIRED_THEME_SLOTS in @living-portfolio/core.
+ * Implements named slot layout composers matching REQUIRED_THEME_SLOTS in @limn/core.
  */
 
 export interface EntryArticleSlots {

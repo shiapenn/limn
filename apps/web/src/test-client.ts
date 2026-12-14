@@ -1,8 +1,8 @@
-import { chunkMarkdown, resolveEntrySection } from '@living-portfolio/core';
+import { chunkMarkdown, resolveEntrySection } from '@limn/core';
 
 /**
- * In-memory test client for @living-portfolio/web tests.
- * Implements the client data contract without importing @living-portfolio/db.
+ * In-memory test client for @limn/web tests.
+ * Implements the client data contract without importing @limn/db.
  */
 export function createTestClient(options?: { authenticated?: boolean; setupRequired?: boolean }) {
   const entries: any[] = [];

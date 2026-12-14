@@ -1,4 +1,4 @@
-import { resolveEntrySection, resolveRevisionAsOf } from "@living-portfolio/core";
+import { resolveEntrySection, resolveRevisionAsOf } from "@limn/core";
 import { adaptDataSource, type WebDataClient } from "../lib/data-source.js";
 import { escapeHtml, parseAsOfDate } from "../lib/html.js";
 import { formatMonthYear } from "../strings.js";

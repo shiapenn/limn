@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository } from '@limn/db';
 import { PortfolioWorker } from './worker.js';
 import { WorkerQueueManager, QUEUE_NAMES } from './queue.js';
 import { startWorkerProcess } from './index.js';

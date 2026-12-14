@@ -271,8 +271,8 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
     expect(footerInfo.legacyNav).toBe(0);
     expect(footerInfo.attrText).toContain('open-source knowledge portfolio runtime created by shiapenn');
     expect(footerInfo.attrLinks).toEqual([
-      { text: 'Living Portfolio', href: 'https://github.com/shiapenn/living-portfolio' },
-      { text: 'Apache-2.0', href: 'https://github.com/shiapenn/living-portfolio/blob/main/LICENSE' },
+      { text: 'Limn', href: 'https://github.com/shiapenn/limn' },
+      { text: 'Apache-2.0', href: 'https://github.com/shiapenn/limn/blob/main/LICENSE' },
     ]);
 
     // Test giant 40-character owner name containment at 320, 1280, 1920

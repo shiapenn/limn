@@ -1,4 +1,4 @@
-import { loadConfig } from "@living-portfolio/config";
+import { loadConfig } from "@limn/config";
 import { escapeHtml } from "../../lib/html.js";
 import { resolveOwnerDisplayName } from "../../lib/owner-name.js";
 import { renderLayout } from "../../layouts/public-shell.js";

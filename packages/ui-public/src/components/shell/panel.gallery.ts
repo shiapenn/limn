@@ -1,6 +1,6 @@
 export const PUBLIC_PANEL_GALLERY_ENTRY = {
   pack: 'public' as const,
-  package: '@living-portfolio/ui-public',
+  package: '@limn/ui-public',
   name: 'Panel',
   variants: ['timeline', 'ask'],
   gallerySampleId: 'gallery-pub-panel',

@@ -141,7 +141,7 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
     const downloadPromise = sharedPage.waitForEvent('download');
     await sharedPage.click('#btn-download-recovery-codes');
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toBe('living-portfolio-recovery-codes.txt');
+    expect(download.suggestedFilename()).toBe('limn-recovery-codes.txt');
     const downloadPath = await download.path();
     if (downloadPath) {
       sharedDownloadedFileContent = readFileSync(downloadPath, 'utf8');

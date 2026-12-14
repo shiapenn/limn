@@ -1,11 +1,11 @@
-# The Living Portfolio (Open Source)
+# Limn (Open Source)
 ### Product & Technical Specification for Self-Hosted Deployment
 
 ---
 
 ## 0. Summary
 
-The Living Portfolio is a self-hosted personal site that works as a tech blog, a design portfolio, and a showcase for things the owner has built. Underneath the pages is a time-aware knowledge graph of the owner's work. Visitors can read it like any site, ask questions that are answered from the owner's actual records with citations, scrub a timeline to see what the owner knew at a given date, and escalate to the owner when the records can't answer confidently.
+Limn is a self-hosted personal site that works as a tech blog, a design portfolio, and a showcase for things the owner has built. Underneath the pages is a time-aware knowledge graph of the owner's work. Visitors can read it like any site, ask questions that are answered from the owner's actual records with citations, scrub a timeline to see what the owner knew at a given date, and escalate to the owner when the records can't answer confidently.
 
 Anyone can deploy it from source (`git clone` or a release `code.zip`) on a laptop, a home server, a small VPS, a free cloud VM, or Kubernetes. It can run on free tiers for little more than the cost of a domain name, within the limits and trade-offs described in §13. There is no central platform: every instance has one owner, who holds the data, the keys, and the configuration.
 
@@ -995,12 +995,12 @@ services:
     volumes: ["pgdata:/var/lib/postgresql/data"]
     healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres"], interval: 10s, retries: 6 }
   api:
-    image: ghcr.io/<org>/living-portfolio-api:<tag>     # multi-arch: amd64 + arm64
+    image: ghcr.io/<org>/limn-api:<tag>     # multi-arch: amd64 + arm64
     restart: unless-stopped
     mem_limit: 512m
     depends_on: { db: { condition: service_healthy } }
   worker:
-    image: ghcr.io/<org>/living-portfolio-worker:<tag>
+    image: ghcr.io/<org>/limn-worker:<tag>
     restart: unless-stopped
     mem_limit: 768m
     depends_on: { db: { condition: service_healthy } }
@@ -1010,7 +1010,7 @@ services:
     command: tunnel --no-autoupdate run
     environment: { TUNNEL_TOKEN: "${TUNNEL_TOKEN}" }
   backup:
-    image: ghcr.io/<org>/living-portfolio-backup:<tag>
+    image: ghcr.io/<org>/limn-backup:<tag>
     restart: unless-stopped
 volumes: { pgdata: {} }
 ```
@@ -1105,8 +1105,8 @@ telemetry: false              # opt-in only
 ### 13.13 Quickstart
 
 ```bash
-git clone https://github.com/<org>/living-portfolio.git
-cd living-portfolio
+git clone https://github.com/<org>/limn.git
+cd limn
 cp .env.example .env
 docker compose -f docker/docker-compose.hobbyist.yml up -d
 ```
@@ -1164,7 +1164,7 @@ Monetization is a payment-provider plugin and is off by default. When enabled, T
 
 ## 17. Federation (Optional)
 
-An instance may publish a small manifest at `/.well-known/living-portfolio.json` describing its public domains, verified-credential summary, and discoverability preferences. An optional, community-run registry indexes only manifests that opt in; it does not crawl instances. Federation is out of scope for v1.0 and carries no data-sharing by default.
+An instance may publish a small manifest at `/.well-known/limn.json` describing its public domains, verified-credential summary, and discoverability preferences. An optional, community-run registry indexes only manifests that opt in; it does not crawl instances. Federation is out of scope for v1.0 and carries no data-sharing by default.
 
 ---
 

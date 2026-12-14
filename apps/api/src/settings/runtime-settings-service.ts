@@ -5,17 +5,17 @@
  * `runtime_settings` persistence (via IRuntimeSettingsStore). Seeds missing keys
  * from environment defaults on first hydration and persists every write immediately.
  */
-import type { AppConfig } from '@living-portfolio/config';
-import { DEFAULT_STRATA_THEME } from '@living-portfolio/core';
-import { getDefaultExclusions } from '@living-portfolio/ai';
+import type { AppConfig } from '@limn/config';
+import { DEFAULT_STRATA_THEME } from '@limn/core';
+import { getDefaultExclusions } from '@limn/ai';
 import {
   BUILTIN_THEME_PACKS_V2,
   DEFAULT_ADMIN_THEME_PACK,
   DEFAULT_PUBLIC_THEME_PACK,
   type ThemePackId,
   type ThemePackV2,
-} from '@living-portfolio/ui-core';
-import type { IRuntimeSettingsStore } from '@living-portfolio/db';
+} from '@limn/ui-core';
+import type { IRuntimeSettingsStore } from '@limn/db';
 import type { RuntimeSettingsState } from '../routes/settings.js';
 import { encryptSecret, tryDecryptSecret, SECRET_KEY_INVALID_STATUS } from './secrets.js';
 

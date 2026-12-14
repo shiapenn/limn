@@ -1,5 +1,5 @@
 {
-  "$schema": "living-portfolio.design-contract.vocabulary.v1",
+  "$schema": "limn.design-contract.vocabulary.v1",
   "version": "1.0.0",
   "sourceOfTruth": "docs/design/contract/vocabulary.json",
   "statusVocabulary": [

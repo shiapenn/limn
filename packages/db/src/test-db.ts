@@ -1,11 +1,11 @@
 import pg from 'pg';
-import { createDbPool, createDrizzleDb, closeDbPool, type LivingPortfolioDb } from './connection.js';
+import { createDbPool, createDrizzleDb, closeDbPool, type LimnDb } from './connection.js';
 
 export interface IsolatedTestDatabase {
   databaseName: string;
   databaseUrl: string;
   pool: pg.Pool;
-  db: LivingPortfolioDb;
+  db: LimnDb;
   cleanup: () => Promise<void>;
 }
 

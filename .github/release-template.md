@@ -16,6 +16,6 @@
 
 ## Container Image Digests & Provenance
 
-- **API Image Digest:** `ghcr.io/<org>/living-portfolio-api@sha256:...`
-- **Worker Image Digest:** `ghcr.io/<org>/living-portfolio-worker@sha256:...`
+- **API Image Digest:** `ghcr.io/<org>/limn-api@sha256:...`
+- **Worker Image Digest:** `ghcr.io/<org>/limn-worker@sha256:...`
 - **SBOM & Cosign Verification:** Attached to release assets.

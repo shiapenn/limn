@@ -2,7 +2,7 @@
 
 ## Supported Status
 
-The Living Portfolio is currently in **pre-`v0.1` active remediation** following the initial independent technical audit ([`AUD-2026-10-19`](./docs/audits/2026-10-19-independent-technical-audit/report.md)).
+Limn is currently in **pre-`v0.1` active remediation** following the initial independent technical audit ([`AUD-2026-10-19`](./docs/audits/2026-10-19-independent-technical-audit/report.md)).
 
 > **Warning:** Do not expose the current prototype directly to the public internet until all `P0` security findings (`S1`–`S6`) in [`docs/audits/register.yml`](./docs/audits/register.yml) are marked `fixed` with passing regression tests.
 

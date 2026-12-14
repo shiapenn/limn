@@ -105,7 +105,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgrespassword
-          POSTGRES_DB: living_portfolio_test
+          POSTGRES_DB: limn_test
         ports:
           - 5432:5432
         options: >-
@@ -115,7 +115,7 @@ jobs:
           --health-retries 5
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      DATABASE_URL: postgresql://postgres:postgrespassword@localhost:5432/living_portfolio_test
+      DATABASE_URL: postgresql://postgres:postgrespassword@localhost:5432/limn_test
     steps:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -152,7 +152,7 @@ jobs:
         if: steps.changes.outputs.docs_only != 'true'
         run: pnpm build
 
-      - name: Verify .env.example is in sync with @living-portfolio/config (OSR-03)
+      - name: Verify .env.example is in sync with @limn/config (OSR-03)
         if: steps.changes.outputs.docs_only != 'true'
         run: |
           node scripts/generate-env-example
@@ -207,13 +207,13 @@ jobs:
         run: |
           TMP_DATA=$(mktemp -d)
           chmod -R a-w apps/api/dist apps/web/dist
-          DATA_DIR="$TMP_DATA" pnpm --filter @living-portfolio/api test src/conformance/wp19-1f-ask-hardening.conformance.test.ts
+          DATA_DIR="$TMP_DATA" pnpm --filter @limn/api test src/conformance/wp19-1f-ask-hardening.conformance.test.ts
           chmod -R u+w apps/api/dist apps/web/dist
           rm -rf "$TMP_DATA"
 
       - name: Run Documentation Conformance Tests on Docs Changes
         if: steps.changes.outputs.docs_only == 'true'
-        run: pnpm --filter @living-portfolio/api test src/conformance/docs-identity.conformance.test.ts src/conformance/receipt-check.conformance.test.ts src/conformance/handover.conformance.test.ts src/conformance/changed-scope.conformance.test.ts
+        run: pnpm --filter @limn/api test src/conformance/docs-identity.conformance.test.ts src/conformance/receipt-check.conformance.test.ts src/conformance/handover.conformance.test.ts src/conformance/changed-scope.conformance.test.ts
 
   playwright-e2e-shard:
     name: Playwright E2E Shard ${{ matrix.shard }}/4
@@ -227,7 +227,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgrespassword
-          POSTGRES_DB: living_portfolio_test
+          POSTGRES_DB: limn_test
         ports:
           - 5432:5432
         options: >-
@@ -281,7 +281,7 @@ jobs:
         env:
           CENSUS_STATES: ${{ needs.detect-changes.outputs.census_states }}
           PW_JSON_OUTPUT: test-results/playwright-report-shard-${{ matrix.shard }}.json
-          K88_DATABASE_URL: postgresql://postgres:postgrespassword@localhost:5432/living_portfolio_test
+          K88_DATABASE_URL: postgresql://postgres:postgrespassword@localhost:5432/limn_test
         run: pnpm exec playwright test --shard=${{ matrix.shard }}/4
 
       - name: Check Playwright JSON Report for Flaky Tests in Touched Specs (V84 / K87)

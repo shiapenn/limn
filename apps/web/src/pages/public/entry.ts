@@ -5,9 +5,9 @@ import {
   getStructureLevelDetails,
   isTemporallyValid,
   type Revision,
-} from "@living-portfolio/core";
+} from "@limn/core";
 import { adaptDataSource, type WebDataClient } from "../../lib/data-source.js";
-import { loadConfig, parseEmbedAllowedHosts } from "@living-portfolio/config";
+import { loadConfig, parseEmbedAllowedHosts } from "@limn/config";
 import { escapeHtml, parseAsOfDate, renderMarkdownToHtml, sanitizeHttpUrl } from "../../lib/html.js";
 import { extractInternalMediaIds, type MediaDimension } from "../../markdown-media.js";
 import { renderLayout } from "../../layouts/public-shell.js";

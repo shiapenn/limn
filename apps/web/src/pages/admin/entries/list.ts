@@ -1,11 +1,11 @@
 import { renderAdminShell, renderPageTemplate } from '../../../layouts/admin-shell.js';
 import { renderButton, renderField, renderIcon, renderItem, renderList, renderText } from '../../../primitives/index.js';
 import { ENTRY_TYPES } from '../../../primitives/generated-vocab.js';
-import { resolveEntrySection } from '@living-portfolio/core';
+import { resolveEntrySection } from '@limn/core';
 import { renderDialog, renderEmptyState, renderPageNotice } from '../../../components/index.js';
 import { adaptDataSource, type WebDataClient } from '../../../lib/data-source.js';
 import { escapeHtml } from '../../../lib/html.js';
-import { formatAdminDate } from '@living-portfolio/ui-core';
+import { formatAdminDate } from '@limn/ui-core';
 import { ENTRIES_LIST_STRINGS } from '../../../strings/admin/entries-list.js';
 import { ENTRIES_LIST_SCRIPT } from './list-script.js';
 

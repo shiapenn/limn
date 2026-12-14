@@ -1,6 +1,6 @@
 import { serve } from '@hono/node-server';
-import { loadConfig } from '@living-portfolio/config';
-import { seedDemoPortfolio } from '@living-portfolio/db';
+import { loadConfig } from '@limn/config';
+import { seedDemoPortfolio } from '@limn/db';
 import { createApp } from './app.js';
 import { mountBundledWeb } from './adapter/bundled-web.js';
 
@@ -18,7 +18,7 @@ if (config.SEED_DEMO) {
 }
 
 console.log(
-  `Starting The Living Portfolio Server (${bundledWeb ? 'Web + Admin + API [bundled]' : 'Pure API /api/v1'}) on port ${port}...`
+  `Starting Limn Server (${bundledWeb ? 'Web + Admin + API [bundled]' : 'Pure API /api/v1'}) on port ${port}...`
 );
 
 serve(
@@ -27,6 +27,6 @@ serve(
     port,
   },
   (info) => {
-    console.log(`✓ Living Portfolio listening on http://localhost:${info.port}`);
+    console.log(`✓ Limn listening on http://localhost:${info.port}`);
   }
 );

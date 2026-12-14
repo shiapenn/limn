@@ -10,7 +10,7 @@ export { formatCount };
 
 export const EDITOR_STRINGS = {
   pageTitle: 'Entries',
-  brand: 'Living Portfolio Admin',
+  brand: 'Limn Admin',
   nav: {
     label: 'Admin navigation',
     entries: 'Entries',

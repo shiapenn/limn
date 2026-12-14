@@ -1,4 +1,4 @@
-import type { DegradationStep } from '@living-portfolio/core';
+import type { DegradationStep } from '@limn/core';
 
 export interface CachedAnswerPayload {
   tier: string;

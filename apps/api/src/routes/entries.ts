@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import type { IPortfolioRepository } from '@living-portfolio/db';
+import type { IPortfolioRepository } from '@limn/db';
 import {
   chunkMarkdown,
   computeStructureLevel,
@@ -13,9 +13,9 @@ import {
   EntryUpdateSchema,
   RevisionCreateSchema,
   type SectionId,
-} from '@living-portfolio/core';
-import { scanForConfidentialData, extractEntitiesMultiPass, type AnswerCache } from '@living-portfolio/ai';
-import type { PortfolioWorker } from '@living-portfolio/worker';
+} from '@limn/core';
+import { scanForConfidentialData, extractEntitiesMultiPass, type AnswerCache } from '@limn/ai';
+import type { PortfolioWorker } from '@limn/worker';
 import { AuthManager, sha256Hex } from '../auth/security.js';
 import type { RuntimeSettingsState } from './settings.js';
 

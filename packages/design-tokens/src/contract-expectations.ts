@@ -159,7 +159,7 @@ export const CONTRACT_TYPE_ROLES = {
 } as const;
 
 export const CONTRACT_BUTTONS = {
-  "$schema": "living-portfolio.design-contract.buttons.v1",
+  "$schema": "limn.design-contract.buttons.v1",
   "version": "1.0.0",
   "variants": {
     "primary": {
@@ -236,7 +236,7 @@ export const CONTRACT_BUTTONS = {
 } as const;
 
 export const CONTRACT_COMPONENTS = {
-  "$schema": "living-portfolio.design-contract.components.v1",
+  "$schema": "limn.design-contract.components.v1",
   "version": "1.0.0",
   "registryRef": "docs/design/components.json",
   "variantLedgerRef": "docs/design/variant-ledger.json",
@@ -562,7 +562,7 @@ export const CONTRACT_FEEDBACK = {
 } as const;
 
 export const CONTRACT_BREAKPOINTS = {
-  "$schema": "living-portfolio.design-contract.breakpoints.v1",
+  "$schema": "limn.design-contract.breakpoints.v1",
   "version": "1.0.0",
   "container": {
     "compact": 360,
@@ -610,7 +610,7 @@ export const CONTRACT_BREAKPOINTS = {
 } as const;
 
 export const CONTRACT_PUBLIC_ALLOWLIST = {
-  "$schema": "living-portfolio.design-contract.public-intake-allowlist.v1",
+  "$schema": "limn.design-contract.public-intake-allowlist.v1",
   "version": "1.0.0",
   "maxEntries": 10,
   "owner": "WP-19.1",

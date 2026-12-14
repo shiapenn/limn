@@ -60,8 +60,8 @@ Have the following ready before starting the setup wizard:
 ### Step 1: Clone the Repository & Install Dependencies
 
 ```bash
-git clone https://github.com/shiapenn/living-portfolio.git
-cd living-portfolio
+git clone https://github.com/shiapenn/limn.git
+cd limn
 pnpm install
 pnpm build
 
@@ -111,14 +111,14 @@ curl http://localhost:4000/healthz
 Because the Node.js development server does not automatically load `.env` into `process.env`, specify the environment variables inline:
 
 ```bash
-PORT=4000 ENABLE_BUNDLED_WEB=true pnpm --filter @living-portfolio/api dev
+PORT=4000 ENABLE_BUNDLED_WEB=true pnpm --filter @limn/api dev
 ```
 
 During startup in Path B, the server outputs:
 ```
 [DEPRECATION] InMemoryPortfolioRepository is deprecated for production deployments (§13.10, Fix 7, P1). Configure DATABASE_URL to use PostgresPortfolioRepository or DualWritePortfolioRepository.
-Starting The Living Portfolio Server (Web + Admin + API [bundled]) on port 4000...
-✓ Living Portfolio listening on http://localhost:4000
+Starting Limn Server (Web + Admin + API [bundled]) on port 4000...
+✓ Limn listening on http://localhost:4000
 ```
 
 Verify that the runtime is healthy:
@@ -210,7 +210,7 @@ To verify your credentials and session management:
   ```
   Or change the port by setting `PORT=4001` (or another port) in your command:
   ```bash
-  PORT=4001 ENABLE_BUNDLED_WEB=true pnpm --filter @living-portfolio/api dev
+  PORT=4001 ENABLE_BUNDLED_WEB=true pnpm --filter @limn/api dev
   ```
 - **Node.js or pnpm not found or too old:**
   Ensure Node.js is version 22 or higher (`node -v`). If Node.js is missing or v20 or older, install Node.js v22 via [nodejs.org](https://nodejs.org/) or `nvm install 22`. If `pnpm` is missing, run `corepack enable` or `npm install -g pnpm`.

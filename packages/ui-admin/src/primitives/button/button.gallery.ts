@@ -1,6 +1,6 @@
 export const BUTTON_GALLERY_ENTRY = {
   pack: 'admin' as const,
-  package: '@living-portfolio/ui-admin',
+  package: '@limn/ui-admin',
   name: 'Button',
   variants: ['primary', 'secondary', 'quiet', 'text', 'text-danger', 'danger', 'danger-confirm'],
   gallerySampleId: 'gallery-buttons-sample',

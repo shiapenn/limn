@@ -364,7 +364,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (update) {
     const res = evaluateCssArchitecture({ rootDir, baseline: { rules: {}, importantAllowlist: [] } });
     const baselineObj = {
-      $schema: 'living-portfolio.css-architecture-baseline.v1',
+      $schema: 'limn.css-architecture-baseline.v1',
       updated: new Date().toISOString().slice(0, 10),
       note: 'V83 ratchet baseline: per-rule counts may only decrease or stay equal; planting any new violation fails CI.',
       importantAllowlist: [],

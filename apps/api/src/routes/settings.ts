@@ -1,14 +1,14 @@
 import { Hono } from 'hono';
 import { existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
-import { resolveBackupDir, resolveDataDir } from '@living-portfolio/config';
+import { resolveBackupDir, resolveDataDir } from '@limn/config';
 import {
   type IPortfolioRepository,
   createDatabaseBackup,
   runRestoreDrill,
   checkBackupFreshness,
   InMemoryPortfolioRepository,
-} from '@living-portfolio/db';
+} from '@limn/db';
 import {
   DEFAULT_STRATA_THEME,
   verifyThemeConformance,
@@ -17,8 +17,8 @@ import {
   WebhookNotificationChannel,
   EmailNotificationChannel,
   type NotificationChannel,
-} from '@living-portfolio/core';
-import { getDefaultExclusions, type BudgetGovernor, type ModelProvider, runEvaluation } from '@living-portfolio/ai';
+} from '@limn/core';
+import { getDefaultExclusions, type BudgetGovernor, type ModelProvider, runEvaluation } from '@limn/ai';
 import { registerWp17SettingsRoutes } from './settings-wp17.js';
 import type { RuntimeSettingsService } from '../settings/runtime-settings-service.js';
 import { testProviderConnection, type ProviderTestFetch } from '../settings/provider-test-adapter.js';
@@ -436,7 +436,7 @@ export function createSettingsRoutes(
     let channel: NotificationChannel;
     if (channelType === 'ntfy') {
       channel = new NtfyNotificationChannel({
-        topic: body.topic || 'living-portfolio-alerts',
+        topic: body.topic || 'limn-alerts',
         serverUrl: body.serverUrl,
         fetchFn: async () => ({ ok: true } as any),
       });
@@ -591,7 +591,7 @@ export function createSettingsRoutes(
     }
 
     const dateStamp = new Date().toISOString().slice(0, 10);
-    c.header('Content-Disposition', `attachment; filename="living-portfolio-export-${dateStamp}.json"`);
+    c.header('Content-Disposition', `attachment; filename="limn-export-${dateStamp}.json"`);
     return c.json({
       exportedAt: new Date().toISOString(),
       schemaVersion: 'qrxp_v1.0.0',

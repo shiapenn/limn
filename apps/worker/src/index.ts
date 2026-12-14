@@ -7,7 +7,7 @@ import {
   PostgresPortfolioRepository,
   InMemoryPortfolioRepository,
   type IPortfolioRepository,
-} from '@living-portfolio/db';
+} from '@limn/db';
 import { PortfolioWorker } from './worker.js';
 import { WorkerQueueManager, QUEUE_NAMES } from './queue.js';
 
@@ -141,7 +141,7 @@ if (isMain) {
   startWorkerProcess()
     .then((instance) => {
       console.log(
-        `[Worker] Living Portfolio background daemon running. Mode: ${
+        `[Worker] Limn background daemon running. Mode: ${
           instance.boss ? 'Postgres pg-boss' : 'In-memory standalone'
         }`
       );

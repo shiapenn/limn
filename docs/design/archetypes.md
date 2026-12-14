@@ -1,6 +1,6 @@
 # Admin Page Archetypes (D1)
 
-> Authoritative page-archetype contract for `@living-portfolio/ui-admin`. Every admin route declares `data-archetype` on its page column container (`.lp-page-column`). The generic closed-world audit (`K23`) verifies slot order and relation gaps per archetype across 100% of the route manifest (`tests/e2e/wp17-manifest.ts`).
+> Authoritative page-archetype contract for `@limn/ui-admin`. Every admin route declares `data-archetype` on its page column container (`.lp-page-column`). The generic closed-world audit (`K23`) verifies slot order and relation gaps per archetype across 100% of the route manifest (`tests/e2e/wp17-manifest.ts`).
 
 ## Closed Set of Archetypes
 

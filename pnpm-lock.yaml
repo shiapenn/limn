@@ -195,25 +195,25 @@ importers:
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.23)
-      '@living-portfolio/ai':
+      '@limn/ai':
         specifier: workspace:*
         version: link:../../packages/ai
-      '@living-portfolio/config':
+      '@limn/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@living-portfolio/core':
+      '@limn/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@living-portfolio/db':
+      '@limn/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@living-portfolio/ui-core':
+      '@limn/ui-core':
         specifier: workspace:*
         version: link:../../packages/ui-core
-      '@living-portfolio/web':
+      '@limn/web':
         specifier: workspace:*
         version: link:../web
-      '@living-portfolio/worker':
+      '@limn/worker':
         specifier: workspace:*
         version: link:../worker
       hono:
@@ -226,7 +226,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@living-portfolio/client':
+      '@limn/client':
         specifier: workspace:*
         version: link:../../packages/client
       '@types/node':
@@ -250,25 +250,25 @@ importers:
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.23)
-      '@living-portfolio/client':
+      '@limn/client':
         specifier: workspace:*
         version: link:../../packages/client
-      '@living-portfolio/config':
+      '@limn/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@living-portfolio/core':
+      '@limn/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@living-portfolio/design-tokens':
+      '@limn/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
-      '@living-portfolio/ui-admin':
+      '@limn/ui-admin':
         specifier: workspace:*
         version: link:../../packages/ui-admin
-      '@living-portfolio/ui-core':
+      '@limn/ui-core':
         specifier: workspace:*
         version: link:../../packages/ui-core
-      '@living-portfolio/ui-public':
+      '@limn/ui-public':
         specifier: workspace:*
         version: link:../../packages/ui-public
       '@tiptap/core':
@@ -302,16 +302,16 @@ importers:
 
   apps/worker:
     dependencies:
-      '@living-portfolio/ai':
+      '@limn/ai':
         specifier: workspace:*
         version: link:../../packages/ai
-      '@living-portfolio/core':
+      '@limn/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@living-portfolio/db':
+      '@limn/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@living-portfolio/web':
+      '@limn/web':
         specifier: workspace:*
         version: link:../web
       pg-boss:
@@ -333,7 +333,7 @@ importers:
 
   packages/ai:
     dependencies:
-      '@living-portfolio/core':
+      '@limn/core':
         specifier: workspace:*
         version: link:../core
       zod:
@@ -352,7 +352,7 @@ importers:
 
   packages/client:
     dependencies:
-      '@living-portfolio/core':
+      '@limn/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -403,7 +403,7 @@ importers:
 
   packages/db:
     dependencies:
-      '@living-portfolio/core':
+      '@limn/core':
         specifier: workspace:*
         version: link:../core
       drizzle-orm:
@@ -443,10 +443,10 @@ importers:
 
   packages/ui-admin:
     dependencies:
-      '@living-portfolio/design-tokens':
+      '@limn/design-tokens':
         specifier: workspace:*
         version: link:../design-tokens
-      '@living-portfolio/ui-core':
+      '@limn/ui-core':
         specifier: workspace:*
         version: link:../ui-core
     devDependencies:
@@ -462,7 +462,7 @@ importers:
 
   packages/ui-core:
     dependencies:
-      '@living-portfolio/design-tokens':
+      '@limn/design-tokens':
         specifier: workspace:*
         version: link:../design-tokens
     devDependencies:
@@ -478,10 +478,10 @@ importers:
 
   packages/ui-public:
     dependencies:
-      '@living-portfolio/design-tokens':
+      '@limn/design-tokens':
         specifier: workspace:*
         version: link:../design-tokens
-      '@living-portfolio/ui-core':
+      '@limn/ui-core':
         specifier: workspace:*
         version: link:../ui-core
     devDependencies:

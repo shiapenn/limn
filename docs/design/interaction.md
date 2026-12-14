@@ -1,6 +1,6 @@
 # Admin Interaction Conventions (D5)
 
-> Authoritative interaction contract for `@living-portfolio/ui-admin`. Resolved hex, pixel, and duration values live in the generated token tables (`docs/design/tokens.md`). Enforced across both light and dark themes by `K25` (`tests/e2e/wp17-14-closed-world-audit.spec.ts`) on `#gallery-state-matrix` and live manifest routes.
+> Authoritative interaction contract for `@limn/ui-admin`. Resolved hex, pixel, and duration values live in the generated token tables (`docs/design/tokens.md`). Enforced across both light and dark themes by `K25` (`tests/e2e/wp17-14-closed-world-audit.spec.ts`) on `#gallery-state-matrix` and live manifest routes.
 
 ## 1. Tonal Ladder (`default -> hover -> active`)
 

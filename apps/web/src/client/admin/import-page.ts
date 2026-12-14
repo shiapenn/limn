@@ -1,4 +1,4 @@
-import { pluralize } from '@living-portfolio/ui-core/plural';
+import { pluralize } from '@limn/ui-core/plural';
 import { mountTiptapEditor } from './tiptap-editor.js';
 import { fetchWithCsrf } from './api-request.js';
 

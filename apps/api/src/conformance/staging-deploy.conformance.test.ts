@@ -12,8 +12,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { parseYaml } from '@living-portfolio/core';
-import { createWebApp } from '@living-portfolio/web';
+import { parseYaml } from '@limn/core';
+import { createWebApp } from '@limn/web';
 
 describe('Staging Deployment & Provider Configuration Conformance (OSR-18, Gate G3)', () => {
   const root = resolve(__dirname, '../../../../');
@@ -37,11 +37,11 @@ describe('Staging Deployment & Provider Configuration Conformance (OSR-18, Gate 
       expect(Array.isArray(doc.databases)).toBe(true);
     });
 
-    it('declares living-portfolio-web with health checks and environment contract', () => {
+    it('declares limn-web with health checks and environment contract', () => {
       const content = readFileSync(renderYamlPath, 'utf8');
       const doc = parseYaml(content) as any;
 
-      const webService = doc.services.find((s: any) => s.name === 'living-portfolio-web');
+      const webService = doc.services.find((s: any) => s.name === 'limn-web');
       expect(webService).toBeDefined();
       expect(webService.type).toBe('web');
       expect(webService.healthCheckPath).toBe('/healthz');
@@ -54,11 +54,11 @@ describe('Staging Deployment & Provider Configuration Conformance (OSR-18, Gate 
       expect(envVars.PUBLIC_API_BASE_URL).toBeDefined();
     });
 
-    it('declares living-portfolio-api with health checks and PostgreSQL connection', () => {
+    it('declares limn-api with health checks and PostgreSQL connection', () => {
       const content = readFileSync(renderYamlPath, 'utf8');
       const doc = parseYaml(content) as any;
 
-      const apiService = doc.services.find((s: any) => s.name === 'living-portfolio-api');
+      const apiService = doc.services.find((s: any) => s.name === 'limn-api');
       expect(apiService).toBeDefined();
       expect(apiService.type).toBe('web');
       expect(apiService.healthCheckPath).toBe('/healthz');
@@ -71,11 +71,11 @@ describe('Staging Deployment & Provider Configuration Conformance (OSR-18, Gate 
       expect(envKeys).toContain('PORT');
     });
 
-    it('declares living-portfolio-worker background daemon', () => {
+    it('declares limn-worker background daemon', () => {
       const content = readFileSync(renderYamlPath, 'utf8');
       const doc = parseYaml(content) as any;
 
-      const workerService = doc.services.find((s: any) => s.name === 'living-portfolio-worker');
+      const workerService = doc.services.find((s: any) => s.name === 'limn-worker');
       expect(workerService).toBeDefined();
       expect(workerService.type).toBe('worker');
       expect(workerService.dockerfilePath).toBe('docker/Dockerfile.worker');
@@ -85,11 +85,11 @@ describe('Staging Deployment & Provider Configuration Conformance (OSR-18, Gate 
       expect(envKeys).toContain('DEPLOYMENT_CLASS');
     });
 
-    it('declares living-portfolio-db with PostgreSQL 16', () => {
+    it('declares limn-db with PostgreSQL 16', () => {
       const content = readFileSync(renderYamlPath, 'utf8');
       const doc = parseYaml(content) as any;
 
-      const db = doc.databases.find((d: any) => d.name === 'living-portfolio-db');
+      const db = doc.databases.find((d: any) => d.name === 'limn-db');
       expect(db).toBeDefined();
       expect(db.postgresMajorVersion).toBe(16);
       expect(db.databaseName).toBe('portfolio_staging');

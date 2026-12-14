@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { resolve } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
-import { CONFIG_SETTINGS_METADATA, AppConfigSchema } from '@living-portfolio/config';
-import { renderAdminSetupPage } from '@living-portfolio/web';
+import { CONFIG_SETTINGS_METADATA, AppConfigSchema } from '@limn/config';
+import { renderAdminSetupPage } from '@limn/web';
 import { createApp } from '../app.js';
 import { computeTotpCode, hashPassword, sha256Hex } from '../auth/security.js';
 
@@ -354,7 +354,7 @@ describe('WP-13.3 Conformance: Credentials Screen & Recovery Codes', () => {
 
     // Simulate downloaded file content as produced by the UI export
     const downloadedFileContent = [
-      '# Living Portfolio Emergency Recovery Codes',
+      '# Limn Emergency Recovery Codes',
       `# Generated: ${new Date().toISOString()}`,
       '# Keep these safe. Each code can only be used once.',
       '',
@@ -758,7 +758,7 @@ describe('WP-13.4 Conformance: Persist Wizard Choices via Settings API', () => {
     expect(compose).toContain('ENABLE_BUNDLED_WEB: ${ENABLE_BUNDLED_WEB:-true}');
   });
 
-  it('WP-13.7: @living-portfolio/config schema defines ENABLE_BUNDLED_WEB with default true (UX-05, UX-32)', () => {
+  it('WP-13.7: @limn/config schema defines ENABLE_BUNDLED_WEB with default true (UX-05, UX-32)', () => {
     const meta = CONFIG_SETTINGS_METADATA.find((m) => m.key === 'ENABLE_BUNDLED_WEB');
     expect(meta).toBeDefined();
     expect(meta?.defaultValue).toBe(true);

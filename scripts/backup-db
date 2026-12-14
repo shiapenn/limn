@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Living Portfolio - Automated Database Backup CLI (§13.9, OSR-20, M8)
+ * Limn - Automated Database Backup CLI (§13.9, OSR-20, M8)
  * Performs pg_dump / repository export encrypted with age, outputs metadata sidecar,
  * and enforces retention policy.
  */
@@ -16,7 +16,7 @@ if (!existsSync(destDir)) {
 }
 
 async function main() {
-  console.log('=== Living Portfolio Database Backup ===');
+  console.log('=== Limn Database Backup ===');
   console.log(`Destination: ${destDir}`);
 
   const databaseUrl = process.env.DATABASE_URL;

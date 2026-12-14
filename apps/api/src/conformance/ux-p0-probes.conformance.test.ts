@@ -11,12 +11,12 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse as parseYaml } from '../../../../packages/core/node_modules/yaml/browser/index.js';
 import { createApp } from '../app.js';
-import { scanForConfidentialData } from '@living-portfolio/ai';
-import { renderAdminEntriesPage, renderAdminSettingsPage } from '@living-portfolio/web';
+import { scanForConfidentialData } from '@limn/ai';
+import { renderAdminEntriesPage, renderAdminSettingsPage } from '@limn/web';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { mountBundledWeb } from '../adapter/bundled-web.js';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository } from '@limn/db';
 
 const rootDir = resolve(import.meta.dirname, '../../../..');
 const registerEntries = parseYaml(readFileSync(resolve(rootDir, 'docs/audits/register.yml'), 'utf8')) as Array<{
@@ -70,7 +70,7 @@ describe('AUD-2026-10-20 UX P0 Regression Probes V1–V5 & P0-9 (Bound to docs/a
     '[V2] admin workspace script attaches CSRF/auth headers via apiClient, checks res.ok before reporting success, and never renders a green confidentiality message on 401/error',
     async () => {
       const repo = new InMemoryPortfolioRepository();
-      const { renderAdminSettingsModulePage } = await import('@living-portfolio/web');
+      const { renderAdminSettingsModulePage } = await import('@limn/web');
       const settingsHtml = (await renderAdminSettingsModulePage(repo as any, 'answering')) || '';
       const editorClient = readFileSync(resolve(process.cwd(), '../web/src/client/admin/editor-page.ts'), 'utf8');
 
@@ -146,7 +146,7 @@ describe('AUD-2026-10-20 UX P0 Regression Probes V1–V5 & P0-9 (Bound to docs/a
     async () => {
       const repo = new InMemoryPortfolioRepository();
       const html = await renderAdminEntriesPage(repo);
-      const { renderAdminSettingsModulePage } = await import('@living-portfolio/web');
+      const { renderAdminSettingsModulePage } = await import('@limn/web');
       const settingsHtml = (await renderAdminSettingsModulePage(repo as any, 'answering')) || '';
 
       // Must not render hard-coded fictional claim conflict card

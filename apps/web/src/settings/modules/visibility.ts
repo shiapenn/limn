@@ -1,4 +1,4 @@
-import { z } from '@living-portfolio/core';
+import { z } from '@limn/core';
 import {
   renderActionBar,
   renderChoiceGroup,

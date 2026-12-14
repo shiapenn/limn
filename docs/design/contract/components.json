@@ -1,5 +1,5 @@
 {
-  "$schema": "living-portfolio.design-contract.components.v1",
+  "$schema": "limn.design-contract.components.v1",
   "version": "1.0.0",
   "registryRef": "docs/design/components.json",
   "variantLedgerRef": "docs/design/variant-ledger.json",

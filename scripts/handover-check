@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Living Portfolio Handover Document Validator (`scripts/handover-check`)
+ * Limn Handover Document Validator (`scripts/handover-check`)
  * Implements IAHP (P001) Section 5, Section 7, and Section 11 Step 2.
  *
  * Usage:
@@ -225,8 +225,8 @@ export function validateHandover(filePathOrId, options = {}) {
   if (!content.includes('**Start prompt (give this to the new session):**')) {
     fail("Missing mandatory '**Start prompt (give this to the new session):**' header.");
   }
-  if (!content.includes('> You are taking over the Living Portfolio implementation.')) {
-    fail("Start prompt block missing '> You are taking over the Living Portfolio implementation.'");
+  if (!/> You are taking over the (?:Limn|Living\s+Portfolio) implementation\./.test(content)) {
+    fail("Start prompt block missing '> You are taking over the Limn implementation.'");
   }
   if (handoverId && !content.includes(`pnpm handover:verify ${handoverId}`)) {
     fail(`Start prompt must instruct to run 'pnpm handover:verify ${handoverId}'.`);
@@ -318,6 +318,10 @@ export function validateHandover(filePathOrId, options = {}) {
     }
     const resolvedCandidate = resolve(root, candidate);
     if (!existsSync(resolvedCandidate)) {
+      const normalizedAlias = candidate.replace(/The_Living\s*_Portfolio_Open_Source_Spec\.md$/, 'The_Limn_Open_Source_Spec.md');
+      if (normalizedAlias !== candidate && existsSync(resolve(root, normalizedAlias))) {
+        continue; // Pre-WP-21.0 historical spec filename alias
+      }
       fail(`Referenced repository path does not exist on disk: '${candidate}'.`);
     }
   }

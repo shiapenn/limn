@@ -1,5 +1,5 @@
 {
-  "$schema": "living-portfolio.css-architecture-baseline.v1",
+  "$schema": "limn.css-architecture-baseline.v1",
   "updated": "2026-12-02",
   "note": "V83 ratchet baseline: per-rule counts may only decrease or stay equal; planting any new violation fails CI.",
   "importantAllowlist": [],

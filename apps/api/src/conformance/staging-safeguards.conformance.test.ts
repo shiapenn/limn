@@ -11,9 +11,9 @@
 import { describe, it, expect } from 'vitest';
 import { resolve } from 'node:path';
 import { writeFileSync, unlinkSync, existsSync, mkdirSync } from 'node:fs';
-import { loadConfig, ConfigValidationError } from '@living-portfolio/config';
+import { loadConfig, ConfigValidationError } from '@limn/config';
 import { createApp } from '../app.js';
-import { createWebApp, createTestClient } from '@living-portfolio/web';
+import { createWebApp, createTestClient } from '@limn/web';
 
 describe('Staging Safeguards & DEPLOYMENT_CLASS Handling (OSR-19, Gate G3, Spec §6.4)', () => {
   const root = resolve(__dirname, '../../../../');

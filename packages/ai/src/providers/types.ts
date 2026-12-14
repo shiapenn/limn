@@ -1,4 +1,4 @@
-import type { DataClass } from '@living-portfolio/core';
+import type { DataClass } from '@limn/core';
 
 export interface DataPolicy {
   trainsOnInputs: boolean;

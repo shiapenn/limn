@@ -1,5 +1,5 @@
 {
-  "name": "@living-portfolio/db",
+  "name": "@limn/db",
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -18,7 +18,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@living-portfolio/core": "workspace:*",
+    "@limn/core": "workspace:*",
     "drizzle-orm": "^0.45.2",
     "pg": "^8.13.3",
     "pgvector": "^0.3.1"

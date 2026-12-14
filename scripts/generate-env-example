@@ -6,4 +6,4 @@ import { generateEnvExample } from '../packages/config/dist/index.js';
 const ROOT = resolve(import.meta.dirname, '..');
 const target = resolve(ROOT, '.env.example');
 writeFileSync(target, generateEnvExample(), 'utf8');
-console.log('✓ Updated .env.example from @living-portfolio/config schema.');
+console.log('✓ Updated .env.example from @limn/config schema.');

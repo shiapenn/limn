@@ -1,4 +1,4 @@
-import { z } from '@living-portfolio/core';
+import { z } from '@limn/core';
 import { DARK_PACK_TOKENS, LIGHT_PACK_TOKENS } from '../tokens/index.js';
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;

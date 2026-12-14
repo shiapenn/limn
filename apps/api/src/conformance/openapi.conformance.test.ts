@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { buildOpenApiDocument } from '@living-portfolio/core';
+import { buildOpenApiDocument } from '@limn/core';
 import { createApp } from '../app.js';
-import { createLivingPortfolioClient } from '@living-portfolio/client';
+import { createLimnClient } from '@limn/client';
 
 const ROOT = resolve(import.meta.dirname, '../../../..');
 const SPEC_PATH = resolve(ROOT, 'docs/spec/openapi.json');
@@ -16,10 +16,10 @@ describe('OpenAPI Specification & Versioned API Conformance (OSR-12, Spec ยง7, ย
     const parsed = JSON.parse(fileContent);
 
     expect(parsed.openapi).toBe('3.1.0');
-    expect(parsed.info.title).toBe('Living Portfolio API');
+    expect(parsed.info.title).toBe('Limn API');
     expect(parsed.info.version).toBe('1.0.0');
     expect(parsed.servers).toEqual([
-      { url: '/api/v1', description: 'Living Portfolio API v1 canonical endpoint' },
+      { url: '/api/v1', description: 'Limn API v1 canonical endpoint' },
     ]);
 
     // Zero-drift invariant: in-memory generator output must equal committed file
@@ -84,12 +84,12 @@ describe('OpenAPI Specification & Versioned API Conformance (OSR-12, Spec ยง7, ย
     expect(resV1.status).toBe(200);
     const bodyV1 = await resV1.json();
     expect(bodyV1.openapi).toBe('3.1.0');
-    expect(bodyV1.info.title).toBe('Living Portfolio API');
+    expect(bodyV1.info.title).toBe('Limn API');
 
     const resRoot = await app.request('/openapi.json');
     expect(resRoot.status).toBe(200);
     const bodyRoot = await resRoot.json();
-    expect(bodyRoot.info.title).toBe('Living Portfolio API');
+    expect(bodyRoot.info.title).toBe('Limn API');
   });
 
   it('5. Hono app mounts versioned /api/v1 endpoints and preserves backward compatibility', async () => {
@@ -119,10 +119,10 @@ describe('OpenAPI Specification & Versioned API Conformance (OSR-12, Spec ยง7, ย
     expect(timelineLegacy.status).toBe(200);
   });
 
-  it('6. @living-portfolio/client executes typed requests against versioned /api/v1 endpoints', async () => {
+  it('6. @limn/client executes typed requests against versioned /api/v1 endpoints', async () => {
     const { app } = createApp();
 
-    const client = createLivingPortfolioClient({
+    const client = createLimnClient({
       baseUrl: 'http://test-server',
       fetch: (url, init) => {
         // Adapt fetch to Hono app.request

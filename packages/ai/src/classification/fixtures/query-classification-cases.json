@@ -105,7 +105,7 @@
     },
     {
       "id": "about-04",
-      "query": "How does the Living Portfolio site architecture work?",
+      "query": "How does the Limn site architecture work?",
       "expectedClass": "about",
       "reason": "Questions about this software platform and hosting topology."
     },

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createApp } from '../app.js';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository } from '@limn/db';
 
 describe('Self-Calibration Layer & Routing Calibration Conformance (§11, Finding M5, Fix 16)', () => {
   let repo: InMemoryPortfolioRepository;

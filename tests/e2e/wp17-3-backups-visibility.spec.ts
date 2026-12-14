@@ -15,7 +15,7 @@ test.describe.serial('WP-17.3: Backups, Export & Visibility (/admin/settings/bac
     const exportRes = await page.request.get('/api/settings/export');
     expect(exportRes.status()).toBe(200);
     const cd = exportRes.headers()['content-disposition'] || '';
-    expect(cd).toMatch(/attachment;\s*filename="living-portfolio-export-\d{4}-\d{2}-\d{2}\.json"/);
+    expect(cd).toMatch(/attachment;\s*filename="limn-export-\d{4}-\d{2}-\d{2}\.json"/);
 
     // Clicking restore drill without destination shows honest plain-language message
     await page.click('#btn-run-backup-drill');

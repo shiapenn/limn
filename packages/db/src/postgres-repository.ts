@@ -16,8 +16,8 @@ import type {
   Span,
   TopologyReport,
   Visibility,
-} from '@living-portfolio/core';
-import { isTemporallyValid, resolveEntrySection, type SectionId } from '@living-portfolio/core';
+} from '@limn/core';
+import { isTemporallyValid, resolveEntrySection, type SectionId } from '@limn/core';
 import {
   pgSaveMedia,
   pgUpdateMedia,
@@ -30,7 +30,7 @@ import {
 } from './media-helpers.js';
 import { eq, inArray, desc, and, or, sql } from 'drizzle-orm';
 import type { IPortfolioRepository, SearchResult, TemporalExpandOptions, ChunkVectorRecord, GovernorLedgerEntry } from './repository.js';
-import { createDrizzleDb, getDefaultDb, type LivingPortfolioDb } from './connection.js';
+import { createDrizzleDb, getDefaultDb, type LimnDb } from './connection.js';
 import { PostgresRuntimeSettingsStore, type IRuntimeSettingsStore, type RuntimeSettingRow } from './settings-store.js';
 import * as schema from './schema/index.js';
 
@@ -286,9 +286,9 @@ function mapGovernorLedger(row: typeof schema.governorLedger.$inferSelect): Gove
  * PostgreSQL + pgvector persistence repository implementing IPortfolioRepository (§9, §10.4, OSR-14).
  */
 export class PostgresPortfolioRepository implements IPortfolioRepository {
-  private db: LivingPortfolioDb;
+  private db: LimnDb;
 
-  constructor(customDbOrUrl?: LivingPortfolioDb | string) {
+  constructor(customDbOrUrl?: LimnDb | string) {
     if (typeof customDbOrUrl === 'string') {
       this.db = createDrizzleDb(customDbOrUrl);
     } else {

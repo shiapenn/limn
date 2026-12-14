@@ -3,8 +3,8 @@ import {
   ADMIN_CSS_FILENAME,
   ADMIN_EDITOR_CSS_FILENAME,
   ADMIN_GALLERY_CSS_FILENAME,
-} from '@living-portfolio/ui-admin';
-import { CORE_CSS_FILENAME, DEFAULT_ACCENT_CSS_FILENAME } from '@living-portfolio/ui-core';
+} from '@limn/ui-admin';
+import { CORE_CSS_FILENAME, DEFAULT_ACCENT_CSS_FILENAME } from '@limn/ui-core';
 import {
   renderIconSprite,
   renderButton,

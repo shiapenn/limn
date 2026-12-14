@@ -1,5 +1,5 @@
 {
-  "name": "@living-portfolio/client",
+  "name": "@limn/client",
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -17,7 +17,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@living-portfolio/core": "workspace:*"
+    "@limn/core": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

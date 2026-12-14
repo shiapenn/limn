@@ -1,6 +1,6 @@
 export const CREDENTIAL_GALLERY_ENTRY = {
   pack: 'admin' as const,
-  package: '@living-portfolio/ui-admin',
+  package: '@limn/ui-admin',
   name: 'Credential',
   variants: ['single', 'list'],
   gallerySampleId: 'gallery-credential-sample',

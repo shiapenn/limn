@@ -17,7 +17,7 @@
 | Public CSS (core + public, gzip) | 7209 | 15360 | PASS |
 | Public WOFF2 Fonts (raw, 2 faces) | 73284 | 102400 | PASS |
 | Admin Entry CSS (core + admin, gzip) | 22727 | 30720 | PASS |
-| Admin Editor JS (gzip) | 147996 | 153600 | PASS |
+| Admin Editor JS (gzip) | 147988 | 153600 | PASS |
 
 ## Governance Coverage
 

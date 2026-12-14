@@ -530,10 +530,29 @@ export function loadConfig(options?: {
     }
   }
 
-  // 2. Environment variables and *_FILE mounted secrets
+  // 2. Environment variables, LIMN_* prefix, deprecated LIVING_PORTFOLIO_* aliases (WP-21.0 K180), and *_FILE mounted secrets
+  const deprecationLogged = new Set<string>();
+  const readEnvWithAliases = (key: string): string | undefined => {
+    const direct = env[key];
+    if (direct !== undefined && direct !== '') return direct;
+    const limnKey = `LIMN_${key}`;
+    if (env[limnKey] !== undefined && env[limnKey] !== '') return env[limnKey];
+    const legacyKey = `LIVING_PORTFOLIO_${key}`;
+    if (env[legacyKey] !== undefined && env[legacyKey] !== '') {
+      if (!deprecationLogged.has(legacyKey)) {
+        deprecationLogged.add(legacyKey);
+        console.warn(
+          `[DEPRECATION] Environment variable "${legacyKey}" is deprecated since WP-21.0; use "${limnKey}" or "${key}" instead.`
+        );
+      }
+      return env[legacyKey];
+    }
+    return undefined;
+  };
+
   for (const meta of CONFIG_SETTINGS_METADATA) {
     const fileEnvKey = `${meta.key}_FILE`;
-    const filePath = env[fileEnvKey];
+    const filePath = readEnvWithAliases(fileEnvKey);
     if (filePath && filePath.trim() !== '') {
       if (!existsSync(filePath)) {
         throw new ConfigValidationError([
@@ -541,8 +560,11 @@ export function loadConfig(options?: {
         ]);
       }
       mergedRaw[meta.key] = readFileSync(filePath, 'utf8').trim();
-    } else if (env[meta.key] !== undefined && env[meta.key] !== '') {
-      mergedRaw[meta.key] = env[meta.key];
+    } else {
+      const val = readEnvWithAliases(meta.key);
+      if (val !== undefined) {
+        mergedRaw[meta.key] = val;
+      }
     }
   }
 

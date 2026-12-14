@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
-import { chunkMarkdown } from '@living-portfolio/core';
+import { InMemoryPortfolioRepository } from '@limn/db';
+import { chunkMarkdown } from '@limn/core';
 import {
   buildStrataTimelineData,
   renderVerticalStrataRailHtml,
@@ -10,7 +10,7 @@ import {
   STRATA_DESIGN_SYSTEM_CSS,
   renderStrataDateGlyph,
   renderEntryRow,
-} from '@living-portfolio/web';
+} from '@limn/web';
 
 describe('WP-12.1 Conformance: Strata Timeline Visual Overhaul & Typography Craft', () => {
   let repo: InMemoryPortfolioRepository;

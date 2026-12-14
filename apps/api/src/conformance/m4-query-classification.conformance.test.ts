@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { InMemoryPortfolioRepository, seedDemoPortfolio } from '@living-portfolio/db';
-import { MockModelProvider } from '@living-portfolio/ai';
+import { InMemoryPortfolioRepository, seedDemoPortfolio } from '@limn/db';
+import { MockModelProvider } from '@limn/ai';
 import { createApp } from '../app.js';
 
 describe('M4 Query Classification, About Path & Needs-Context Conformance (§10.3, §12.6, Finding M4, Fix 4, Fix 15)', () => {

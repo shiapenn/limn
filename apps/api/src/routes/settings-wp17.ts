@@ -7,7 +7,7 @@ import {
   validateThemePackV2,
   type ThemePackV2,
   type ThemeScope,
-} from '@living-portfolio/ui-core';
+} from '@limn/ui-core';
 import type { RuntimeSettingsState } from './settings.js';
 import type { RuntimeSettingsService } from '../settings/runtime-settings-service.js';
 import { testProviderConnection, type ProviderTestFetch } from '../settings/provider-test-adapter.js';
@@ -231,7 +231,7 @@ export function registerWp17SettingsRoutes(
     const payload = JSON.stringify(scopes[scope], null, 2);
     return c.body(payload, 200, {
       'Content-Type': 'application/json; charset=utf-8',
-      'Content-Disposition': `attachment; filename="living-portfolio-theme-${scope}.json"`,
+      'Content-Disposition': `attachment; filename="limn-theme-${scope}.json"`,
     });
   });
 

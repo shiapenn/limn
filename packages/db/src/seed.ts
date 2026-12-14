@@ -1,4 +1,4 @@
-import { chunkMarkdown } from '@living-portfolio/core';
+import { chunkMarkdown } from '@limn/core';
 import type { IPortfolioRepository } from './repository.js';
 
 /**

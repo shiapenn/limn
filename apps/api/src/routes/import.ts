@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import type { IPortfolioRepository } from '@living-portfolio/db';
+import type { IPortfolioRepository } from '@limn/db';
 import {
   chunkMarkdown,
   planImport,
@@ -10,10 +10,10 @@ import {
   type ImportJobDocument,
   type ImportJobCheckpoint,
   type ImportDocumentInput,
-} from '@living-portfolio/core';
-import { scanForConfidentialData } from '@living-portfolio/ai';
+} from '@limn/core';
+import { scanForConfidentialData } from '@limn/ai';
 import { AuthManager, sha256Hex } from '../auth/security.js';
-import type { AppConfig } from '@living-portfolio/config';
+import type { AppConfig } from '@limn/config';
 import type { MediaStorageAdapter } from '../media/storage.js';
 import { registerImportFileRoutes } from './import-files.js';
 

@@ -12,8 +12,8 @@ import {
   renderTimelinePage,
   renderEntryDetailPage,
   renderBuildPage,
-} from '@living-portfolio/web';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
+} from '@limn/web';
+import { InMemoryPortfolioRepository } from '@limn/db';
 
 /**
  * Conformance test suite for WP-12.2: Actionable Error Messages & String Architecture

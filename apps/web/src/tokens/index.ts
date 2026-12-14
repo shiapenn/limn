@@ -1,5 +1,5 @@
 /**
- * §12 UI Design System — Multi-Tier Design Tokens (re-exported from @living-portfolio/design-tokens)
+ * §12 UI Design System — Multi-Tier Design Tokens (re-exported from @limn/design-tokens)
  *
  * Single source of truth: packages/design-tokens/packs/*.json
  */
@@ -25,4 +25,4 @@ export {
   THEME_CSS,
   PUBLIC_THEME_CSS,
   CORE_THEME_CSS,
-} from '@living-portfolio/design-tokens';
+} from '@limn/design-tokens';

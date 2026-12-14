@@ -23,7 +23,7 @@ export {
 export const WIZARD_STRINGS = {
   header: {
     chip: 'Step {step} of 6 · First-Run Wizard',
-    productName: 'The Living Portfolio',
+    productName: 'Limn',
     stepLabels: [
       '1. Account',
       '2. Hosting',
@@ -164,7 +164,7 @@ export const WIZARD_STRINGS = {
     },
     target: {
       label: 'Topic or Target Address',
-      placeholder: 'living-portfolio-alerts',
+      placeholder: 'limn-alerts',
       help: 'Topic name for ntfy, destination email address, or webhook endpoint URL.',
     },
     testButton: 'Test Delivery Notification',
@@ -221,7 +221,7 @@ export const WIZARD_STRINGS = {
     ],
     workedExample: {
       title: 'Worked Example: Case Study',
-      lead: 'In The Living Portfolio, writing is structured into actionable claims:',
+      lead: 'In Limn, writing is structured into actionable claims:',
       claims: [
         { label: 'Problem / Context', text: 'Scaling payment reconciliation under traffic spikes.' },
         { label: 'Intervention', text: 'Implemented idempotent bisimulation engine.' },

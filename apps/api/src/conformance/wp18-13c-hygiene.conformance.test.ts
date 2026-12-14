@@ -6,8 +6,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { loadConfig } from '@living-portfolio/config';
-import { InMemoryPortfolioRepository, InMemoryRuntimeSettingsStore } from '@living-portfolio/db';
+import { loadConfig } from '@limn/config';
+import { InMemoryPortfolioRepository, InMemoryRuntimeSettingsStore } from '@limn/db';
 import { createWebApp } from '../../../web/src/app.js';
 import { createApp } from '../app.js';
 import { encryptSecret, assertSecretsMasterKeyInProduction } from '../settings/secrets.js';

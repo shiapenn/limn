@@ -1,5 +1,5 @@
 /**
- * Shared ThemeToggle icon button primitive in @living-portfolio/ui-core (WP-19.1a / V49).
+ * Shared ThemeToggle icon button primitive in @limn/ui-core (WP-19.1a / V49).
  * Identical 44px hit target, Lucide sun/moon icon swap, aria-label, and aria-pressed
  * across both Admin and Public shells.
  */

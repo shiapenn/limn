@@ -1,5 +1,5 @@
 {
-  "$schema": "living-portfolio.design-contract.relations.v1",
+  "$schema": "limn.design-contract.relations.v1",
   "version": "1.0.0",
   "proximityTiers": {
     "S1": { "px": 4, "token": "--lp-space-proximity-1", "meaning": "Same unit (label->control, title->subtitle, title->excerpt)" },

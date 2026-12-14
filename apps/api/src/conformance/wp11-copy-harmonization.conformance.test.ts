@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
-import { createWebApp } from '@living-portfolio/web';
+import { InMemoryPortfolioRepository } from '@limn/db';
+import { createWebApp } from '@limn/web';
 
 describe('WP-11.5 Conformance: Copy Harmonization & Spec-Jargon Removal (20261020-CP-01, 20261020-CP-02, 20261020-CP-03)', () => {
   function createTestWeb(repo: InMemoryPortfolioRepository) {
@@ -244,7 +244,7 @@ describe('WP-11.5 Conformance: Copy Harmonization & Spec-Jargon Removal (2026102
     expect(nowHtml).toContain("What I'm focused on now");
     expect(nowHtml).toContain('Nothing here yet.');
     expect(nowHtml).not.toContain('Building a personal engine for high-agency work');
-    expect(nowHtml).not.toContain('Ship living-portfolio v0.1');
+    expect(nowHtml).not.toContain('Ship limn v0.1');
 
     // 2. /about: no unconditional verified badges without proof
     const aboutRes = await app.request('/about');

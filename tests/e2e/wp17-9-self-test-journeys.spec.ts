@@ -70,7 +70,7 @@ test.describe.serial('WP-17.9 / WP-17.10 Self-Test User Journeys (J1–J8)', () 
     expect(exportHref).toBe('/api/settings/export');
     const res = await page.request.get(exportHref!);
     expect(res.status()).toBe(200);
-    expect(res.headers()['content-disposition']).toMatch(/attachment; filename="living-portfolio-export-/);
+    expect(res.headers()['content-disposition']).toMatch(/attachment; filename="limn-export-/);
 
     // Clean up destination
     await page.fill('#setting-backup-destination', '');

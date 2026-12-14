@@ -118,7 +118,7 @@ export async function assertSchemaVersion(
     throw new Error(
       `Database schema version mismatch or uninitialized. Expected '${expectedVersion}', found '${
         currentVersion ?? 'none'
-      }'. Refusing to start. Run 'pnpm --filter @living-portfolio/db migrate' to apply pending migrations.`
+      }'. Refusing to start. Run 'pnpm --filter @limn/db migrate' to apply pending migrations.`
     );
   }
 }

@@ -206,7 +206,7 @@ export class AuthManager {
     const { salt, hash } = hashPassword(password);
     const totpSecret = customTotpSecretHex || randomBytes(20).toString('hex');
     const totpSecretBase32 = hexToBase32(totpSecret);
-    const issuer = siteName || process.env.PUBLIC_SITE_NAME || 'The Living Portfolio';
+    const issuer = siteName || process.env.PUBLIC_SITE_NAME || 'Limn';
     const otpauthUri = buildOtpAuthUri({
       issuer,
       accountName: username,
@@ -658,7 +658,7 @@ export function createAuthRoutes(auth: AuthManager) {
       return c.json({ error: 'Username and password (min 12 chars) are required' }, 400);
     }
 
-    const siteName = process.env.PUBLIC_SITE_NAME || 'The Living Portfolio';
+    const siteName = process.env.PUBLIC_SITE_NAME || 'Limn';
     const result = auth.setupAdminAccount(username, password, body.totpSecret, siteName, false);
     const qrCodeSvg = await generateQrCodeSvg(result.otpauthUri);
 

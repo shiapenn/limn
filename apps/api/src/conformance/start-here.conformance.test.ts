@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { CONFIG_SETTINGS_METADATA } from '@living-portfolio/config';
-import { renderAdminSetupPage, renderAdminLoginPage } from '@living-portfolio/web';
+import { CONFIG_SETTINGS_METADATA } from '@limn/config';
+import { renderAdminSetupPage, renderAdminLoginPage } from '@limn/web';
 import { WIZARD_STRINGS } from '../../../../apps/web/src/strings/en.js';
 import { createApp } from '../app.js';
 
@@ -45,18 +45,18 @@ describe('WP-13.13 Conformance: Honest START-HERE Runbook Verification (§13, UX
     }
 
     // pnpm package filter check
-    const filterRegex = /--filter\s+(@living-portfolio\/[a-z0-9-]+)/g;
+    const filterRegex = /--filter\s+(@limn\/[a-z0-9-]+)/g;
     const filterMatches = Array.from(docContent.matchAll(filterRegex)).map((m) => m[1]);
     expect(filterMatches.length).toBeGreaterThan(0);
     for (const pkgName of filterMatches) {
-      const pkgJsonPath = path.join(REPO_ROOT, 'apps', pkgName.replace('@living-portfolio/', ''), 'package.json');
-      const pkgJsonPackagesPath = path.join(REPO_ROOT, 'packages', pkgName.replace('@living-portfolio/', ''), 'package.json');
+      const pkgJsonPath = path.join(REPO_ROOT, 'apps', pkgName.replace('@limn/', ''), 'package.json');
+      const pkgJsonPackagesPath = path.join(REPO_ROOT, 'packages', pkgName.replace('@limn/', ''), 'package.json');
       const exists = fs.existsSync(pkgJsonPath) || fs.existsSync(pkgJsonPackagesPath);
       expect(exists, `Filtered package ${pkgName} must exist`).toBe(true);
     }
   });
 
-  it('3. Referenced environment variables exist in @living-portfolio/config or .env.example', () => {
+  it('3. Referenced environment variables exist in @limn/config or .env.example', () => {
     const validConfigKeys = new Set(CONFIG_SETTINGS_METADATA.map((m) => m.key));
     // Additional runtime env keys that are valid
     validConfigKeys.add('ENABLE_BUNDLED_WEB');

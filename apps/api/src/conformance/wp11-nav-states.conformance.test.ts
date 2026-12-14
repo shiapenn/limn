@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository } from '@limn/db';
 import { createApp } from '../app.js';
 import { mountBundledWeb } from '../adapter/bundled-web.js';
-import { createWebApp, renderNotFoundPage, renderBuildVenturePage, renderHomePage, renderWorkOrWritingPage, renderEntryDetailPage } from '@living-portfolio/web';
+import { createWebApp, renderNotFoundPage, renderBuildVenturePage, renderHomePage, renderWorkOrWritingPage, renderEntryDetailPage } from '@limn/web';
 
 describe('WP-11.2 Conformance: Navigation Redesign & System States (20261020-UX-13, 20261020-UX-14, 20261020-CP-05)', () => {
   function createTestWeb(repo: InMemoryPortfolioRepository) {

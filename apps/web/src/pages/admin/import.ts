@@ -1,4 +1,4 @@
-import { loadConfig } from '@living-portfolio/config';
+import { loadConfig } from '@limn/config';
 import { adaptDataSource, type WebDataClient } from '../../lib/data-source.js';
 import { renderAdminShell, renderPageTemplate } from '../../layouts/admin-shell.js';
 import {

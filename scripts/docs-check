@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Living Portfolio Documentation Identity & Registry Validator (`scripts/docs-check`)
+ * Limn Documentation Identity & Registry Validator (`scripts/docs-check`)
  * Implements IAHP Section 3 and Section 11 Step 1.
  */
 import { execFileSync } from 'node:child_process';
@@ -282,7 +282,7 @@ if (process.argv[1] && process.argv[1].endsWith('docs-check')) {
     docsDir = resolve(process.cwd(), args[docsIdx + 1]);
   }
 
-  console.log('=== Living Portfolio Documentation Identity Check (IAHP PROC-1) ===\n');
+  console.log('=== Limn Documentation Identity Check (IAHP PROC-1) ===\n');
   const result = validateDocs({ root, registryPath, indexPath, docsDir });
   if (result.ok) {
     console.log(`✓ All ${result.count} registered documents validated.`);

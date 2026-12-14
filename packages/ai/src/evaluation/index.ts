@@ -109,7 +109,7 @@ export interface EvaluationReport {
  */
 export const DEFAULT_EVALUATION_DATASET: EvaluationDataset = {
   version: '1.0.0',
-  name: 'living-portfolio-golden-eval-v1',
+  name: 'limn-golden-eval-v1',
   description: 'Golden reference benchmark dataset covering multi-role engineering entries, cross-scope claims, time-travel queries, and adversarial assertions.',
   documents: [
     {

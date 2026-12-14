@@ -289,7 +289,7 @@ export function defineRepositoryConformanceTests(
       const ev = await repo.saveEvidence({
         entry_id: entry.id,
         kind: 'url',
-        url: 'https://github.com/shiapenn/living-portfolio',
+        url: 'https://github.com/shiapenn/limn',
         verification: { verified: true },
         verified_at: '2026-01-01T00:00:00.000Z',
       });
