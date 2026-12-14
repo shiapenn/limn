@@ -5,10 +5,10 @@
 
 | Metric | Value |
 | --- | --- |
-| Accepted ADRs | 26 |
+| Accepted ADRs | 27 |
 | Superseded ADRs (excluded) | 1 |
-| Effective Rules | 43 |
-| Areas Covered | 14 |
+| Effective Rules | 45 |
+| Areas Covered | 15 |
 
 ## architecture
 
@@ -80,8 +80,15 @@
 
 | Rule | Requirement | Source ADR | Enforced By |
 | --- | --- | --- | --- |
-| `NAV-01` | Wizard flows (Setup, Import) push one history entry per step, preserve entered data on Back, replace history on completion, and never allow Back into a consumed or completed state (server 302 + Cache-Control no-store + bfcache pageshow). | [ADR-027-navigation-contract](../adr/ADR-027-navigation-contract.md) | `scripts/generate-navigation` |
-| `NAV-02` | Task and browse flows push forward on result next-actions so Back returns to the result screen; every launcher module has a JTBD specification block in docs/design/briefs/jtbd-admin-modules.md. | [ADR-027-navigation-contract](../adr/ADR-027-navigation-contract.md) | `scripts/docs-check` |
+| `NAV-01` | Wizard flows (Setup, Import) push one history entry per step, preserve entered data on Back, replace history on completion, and never allow Back into a consumed or completed state (server 302 + Cache-Control no-store + bfcache pageshow). | [ADR-028-navigation-contract](../adr/ADR-028-navigation-contract.md) | `scripts/generate-navigation` |
+| `NAV-02` | Task and browse flows push forward on result next-actions so Back returns to the result screen; every launcher module has a JTBD specification block in docs/design/briefs/jtbd-admin-modules.md. | [ADR-028-navigation-contract](../adr/ADR-028-navigation-contract.md) | `scripts/docs-check` |
+
+## public-appearance
+
+| Rule | Requirement | Source ADR | Enforced By |
+| --- | --- | --- | --- |
+| `R-027-1` | Optional appearance packs live in data/appearance/<name>/, validate against docs/design/contract/appearance-manifest.schema.json at upload and serve time, and keep the default 'none' pack at 0 bytes and 0 requests. | [ADR-027](../adr/ADR-027-appearance-extension-framework.md) | `apps/api/src/conformance/wp19-3a-appearance-spec.conformance.test.ts` |
+| `R-027-2` | Zero unsafe-eval or new Function anywhere: contract v1 ships data-only (shader + allow-listed ornaments), and contract v2 executes timeline-strand inside a dedicated Web Worker with OffscreenCanvas and CSP default-src 'none' behind an explicit owner toggle. | [ADR-027](../adr/ADR-027-appearance-extension-framework.md) | `apps/api/src/conformance/wp19-3a-appearance-spec.conformance.test.ts` |
 
 ## public-language
 

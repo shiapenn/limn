@@ -1,5 +1,5 @@
 ---
-doc_id: ADR-027
+doc_id: ADR-028
 title: Admin Navigation and Back-Button Contract
 status: accepted
 date: 2026-12-13
@@ -13,7 +13,7 @@ rules:
     enforced_by: scripts/docs-check
 ---
 
-# ADR-027 — Admin Navigation and Back-Button Contract
+# ADR-028 — Admin Navigation and Back-Button Contract
 
 ## Context
 

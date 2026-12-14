@@ -24,5 +24,5 @@
 | Metric | Value |
 | --- | --- |
 | Registered UI Components | 26 |
-| Architecture Decision Records | 27 |
+| Architecture Decision Records | 28 |
 | History Trend | Public CSS +0 B; Admin CSS +0 B |

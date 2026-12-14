@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://living-portfolio.dev/schemas/appearance-manifest.v1.json",
+  "title": "Appearance Pack Manifest",
+  "description": "Generated from docs/design/contract/extension-slots.json (WP-19.3a V138).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "version",
+    "contractVersion",
+    "overlay",
+    "palette"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,47}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "contractVersion": {
+      "type": "integer",
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 240
+    },
+    "resolution": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 0.5
+    },
+    "overlay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page",
+        "travelling",
+        "side"
+      ],
+      "properties": {
+        "page": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 100
+        },
+        "travelling": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 100
+        },
+        "side": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 100
+        }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "light",
+        "dark"
+      ],
+      "properties": {
+        "light": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        },
+        "dark": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "shader": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\.\\.)(?!.*://)[a-zA-Z0-9._/-]+$",
+          "maxLength": 120
+        },
+        "strand": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\.\\.)(?!.*://)[a-zA-Z0-9._/-]+$",
+          "maxLength": 120
+        }
+      }
+    },
+    "declaredBytes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "manifest": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "shader": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 51200
+        },
+        "strand": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20480
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        }
+      }
+    },
+    "runsCode": {
+      "type": "boolean"
+    },
+    "ornaments": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "asof-mark": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "background-color": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "background-image": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "border-radius": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "box-shadow": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "opacity": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "filter": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "transform": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "transition-timing-function": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            }
+          }
+        },
+        "choice-trace": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "background-color": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "background-image": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "border-radius": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "box-shadow": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "opacity": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "filter": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "transform": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            },
+            "transition-timing-function": {
+              "type": "string",
+              "pattern": "^((?!url\\s*\\(|@import|expression\\s*\\(|javascript:|data:).){1,200}$"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "label",
+          "min",
+          "max",
+          "default"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,31}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "step": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "default": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

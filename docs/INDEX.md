@@ -329,8 +329,11 @@
 | `L070` | CSS Architecture Contract (V83) | `active` | [css-architecture.md](design/css-architecture.md) | — |
 | `L071` | Screen Brief — Public Panels, Home, and Footer (WP-19.1c) | `active` | [public-panels-home-footer.md](design/briefs/public-panels-home-footer.md) | — |
 | `L072` | Abuse Protection, Performance and Runtime Storage Contract | `active` | [abuse-protection.md](ops/abuse-protection.md) | — |
-| `L073` | ADR-027 Admin Navigation and Back-Button Contract | `active` | [ADR-027-navigation-contract.md](adr/ADR-027-navigation-contract.md) | — |
-| `L074` | Admin Navigation Contract Table | `active` | [navigation.md](design/navigation.md) | — |
-| `L075` | Entries Toolbar and Creation Menu Brief | `active` | [entries-toolbar-brief.md](design/briefs/entries-toolbar-brief.md) | — |
-| `L076` | Admin Modules Jobs To Be Done | `active` | [jtbd-admin-modules.md](design/briefs/jtbd-admin-modules.md) | — |
+| `L073` | ADR-027: Appearance Extension Framework (WP-19.3a) | `active` | [ADR-027-appearance-extension-framework.md](adr/ADR-027-appearance-extension-framework.md) | — |
+| `L074` | Brief & Threat Model — Appearance Extension Framework (WP-19.3a) | `active` | [appearance-extension-framework.md](design/briefs/appearance-extension-framework.md) | — |
+| `L075` | Appearance Extension Slot Registry (Generated) | `active` | [extension-slots.md](design/extension-slots.md) | — |
+| `L076` | ADR-028 Admin Navigation and Back-Button Contract | `active` | [ADR-028-navigation-contract.md](adr/ADR-028-navigation-contract.md) | — |
+| `L077` | Admin Navigation Contract Table | `active` | [navigation.md](design/navigation.md) | — |
+| `L078` | Entries Toolbar and Creation Menu Brief | `active` | [entries-toolbar-brief.md](design/briefs/entries-toolbar-brief.md) | — |
+| `L079` | Admin Modules Jobs To Be Done | `active` | [jtbd-admin-modules.md](design/briefs/jtbd-admin-modules.md) | — |
 
