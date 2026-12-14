@@ -43,14 +43,17 @@ function extractMainTextNodes(html: string): string[] {
     }
   }
   if (!skipTag && textBuf.trim()) out.push(textBuf);
+  const ENTITY_MAP: Record<string, string> = {
+    '&amp;': '&',
+    '&lt;': '<',
+    '&gt;': '>',
+    '&#39;': "'",
+    '&quot;': '"',
+  };
   return out
     .map((s) =>
       s
-        .replace(/&amp;/g, '&')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&#39;/g, "'")
-        .replace(/&quot;/g, '"')
+        .replace(/&(amp|lt|gt|quot|#39);/g, (m) => ENTITY_MAP[m] ?? m)
         .replace(/\s+/g, ' ')
         .trim()
     )
