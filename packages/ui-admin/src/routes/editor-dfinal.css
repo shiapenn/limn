@@ -59,7 +59,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--lp-space-stack-field-to-field);
-  padding-bottom: calc(var(--lp-size-bar-top-height) + var(--lp-space-stack-section-to-section));
+  padding-bottom: var(--lp-space-inset-stage-y);
 }
 .lp-prose .ProseMirror > * { margin: 0; }
 .lp-prose .ProseMirror h1,
@@ -276,7 +276,7 @@
   line-height: var(--lp-font-line-20);
   color: var(--text-2);
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: var(--lp-line-clamp-2);
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -284,6 +284,5 @@
 .lp-btn[aria-pressed="true"],
 .lp-icon-btn[aria-pressed="true"] {
   background: var(--surface-l2);
-  color: var(--text-1);
-  border: var(--lp-border-hairline) solid var(--border-control);
+  color: var(--accent);
 }

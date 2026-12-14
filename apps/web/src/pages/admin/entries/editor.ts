@@ -268,11 +268,9 @@ export function renderReferenceEditorPage(options: ReferenceEditorOptions): stri
           title: 'Close history',
           icon: 'x',
           iconSize: 16,
-          variant: 'quiet',
-          size: 'sm',
         })}
       </div>
-      <div id="ref-history-list" data-c="List" data-variant="plain" class="lp-history-list"></div>
+      <div id="ref-history-list" data-c="List" data-variant="interactive" class="lp-list lp-history-list"></div>
     </aside>
     <section id="ref-editor-main" class="lp-editor-main-fullscreen" aria-label="Entry editor">
       ${mainContent}
