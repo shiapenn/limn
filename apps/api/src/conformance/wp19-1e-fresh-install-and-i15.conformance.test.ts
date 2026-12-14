@@ -12,14 +12,38 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '../../../..');
 
 function extractMainTextNodes(html: string): string[] {
-  const mainMatch = /<main[\s\S]*?>([\s\S]*?)<\/main>/i.exec(html);
-  const body = mainMatch ? mainMatch[1] : html;
-  const withoutScripts = body
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<svg[\s\S]*?<\/svg>/gi, '');
-  return withoutScripts
-    .split(/<[^>]+>/g)
+  const startIdx = html.search(/<main\b/i);
+  const endIdx = html.search(/<\/main>/i);
+  const body = startIdx >= 0 && endIdx > startIdx ? html.slice(startIdx, endIdx) : html;
+  const out: string[] = [];
+  let inTag = false;
+  let skipTag: string | null = null;
+  let tagBuf = '';
+  let textBuf = '';
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i];
+    if (ch === '<') {
+      if (!skipTag && textBuf.trim()) out.push(textBuf);
+      textBuf = '';
+      inTag = true;
+      tagBuf = '';
+    } else if (ch === '>' && inTag) {
+      inTag = false;
+      const lower = tagBuf.trim().toLowerCase();
+      if (skipTag) {
+        if (lower === `/${skipTag}`) skipTag = null;
+      } else if (lower.startsWith('script') || lower.startsWith('style') || lower.startsWith('svg')) {
+        const name = lower.split(/[\s/]/)[0];
+        if (!lower.endsWith('/')) skipTag = name;
+      }
+    } else if (inTag) {
+      tagBuf += ch;
+    } else if (!skipTag) {
+      textBuf += ch;
+    }
+  }
+  if (!skipTag && textBuf.trim()) out.push(textBuf);
+  return out
     .map((s) =>
       s
         .replace(/&amp;/g, '&')

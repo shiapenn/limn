@@ -43,12 +43,13 @@ test.describe.serial('WP-11.1 / WP-19.1b: Ask Panel Flow Repair (20261020-UX-10,
 
     const responsePromise = page.waitForResponse('**/api/ask');
     await submitBtn.click();
-    await expect(submitBtn).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('#pub-ask-thread [data-state="pending"][aria-busy="true"]')).toBeVisible();
+    await expect(submitBtn).toHaveAttribute('aria-disabled', 'true');
 
     await responsePromise;
     expect(routeResolved).toBe(true);
 
-    await expect(submitBtn).not.toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('#pub-ask-thread [data-state="pending"]')).toHaveCount(0);
     await expect(page.locator('#pub-ask-thread')).toContainText('Delayed response for testing lockout mechanics.');
   });
 

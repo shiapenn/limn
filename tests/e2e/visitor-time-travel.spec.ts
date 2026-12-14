@@ -59,10 +59,10 @@ test.describe.serial('WP-4.3: Time-Travel Correctness and Navigation Links (2026
 
     const emptyState = page.locator('.empty-state');
     await expect(emptyState).toBeVisible();
-    await expect(emptyState).toContainText('No public entries were recorded on or before this as-of date');
+    await expect(emptyState).toContainText('No work entries match these filters');
 
-    // Click Reset to present
-    const resetLink = emptyState.locator('a:has-text("Reset to present")');
+    // Click Clear filters
+    const resetLink = emptyState.locator('a:has-text("Clear filters")');
     await expect(resetLink).toBeVisible();
     await resetLink.click();
 

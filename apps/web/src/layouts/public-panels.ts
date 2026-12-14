@@ -124,9 +124,9 @@ export function renderAskPanelHtml(
       : chatCopy.placeholderAll;
 
   const initialThreadHtml = hasPublishedEntries
-    ? `<article data-c="ChatMessage" data-role="system" data-state="welcome" class="pub-chat-msg pub-chat-msg-system">
+    ? `<div data-c="ChatMessage" data-role="system" data-state="welcome" class="pub-chat-msg pub-chat-msg-system">
           <p class="pub-chat-msg-prose">${escapeHtml(chatCopy.welcome)}</p>
-        </article>`
+        </div>`
     : `<div data-c="EmptyState" data-empty-kind="empty" class="empty-state pub-empty">
           <p class="pub-empty-title pub-m-0">${escapeHtml(chatCopy.emptyPortfolioTitle)}</p>
           <p class="pub-muted pub-m-0">${escapeHtml(chatCopy.emptyPortfolioBody)}</p>
@@ -579,7 +579,7 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
       div.textContent = item.text;
       return div;
     }
-    var art = document.createElement('article');
+    var art = document.createElement('div');
     art.setAttribute('data-c', 'ChatMessage');
     art.setAttribute('data-role', item.role);
     if (item.state) art.setAttribute('data-state', item.state);
