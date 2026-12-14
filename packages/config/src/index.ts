@@ -624,8 +624,8 @@ export function assertNoSecretsInClientBundle(
  */
 export function generateEnvExample(): string {
   const lines: string[] = [
-    '# The Living Portfolio — Environment Configuration (§13.12, §13.13, OSR-03)',
-    '# Generated from @living-portfolio/config schema. Do not edit manually; run `pnpm config:generate-env`.',
+    '# Limn — Environment Configuration (§13.12, §13.13, OSR-03)',
+    '# Generated from @limn/config schema. Do not edit manually; run `pnpm config:generate-env`.',
     '',
   ];
 
