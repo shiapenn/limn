@@ -1,0 +1,160 @@
+{
+  "$schema": "living-portfolio.design-contract.extension-slots.v1",
+  "version": "1.0.0",
+  "contractVersionsSupported": [1, 2],
+  "sourceOfTruth": "docs/design/contract/extension-slots.json",
+  "storage": {
+    "packRoot": "data/appearance/<name>/",
+    "examplesRoot": "examples/appearance/",
+    "defaultPack": "none",
+    "defaultBytes": 0,
+    "defaultRequests": 0,
+    "examples": ["time-warp", "editorial-grain", "starter-template"]
+  },
+  "limits": {
+    "manifestMaxBytes": 8192,
+    "shaderMaxBytes": 51200,
+    "strandMaxBytes": 20480,
+    "packTotalMaxBytes": 262144,
+    "resolutionMax": 0.5,
+    "overlayMin": 30,
+    "overlayMax": 100,
+    "runtimeChunkMaxGzipBytes": 12288,
+    "watchdogFrameP95Ms": 24,
+    "watchdogWindowMs": 2000,
+    "minContrastRatio": 4.5
+  },
+  "ornamentAllowedProperties": [
+    "background",
+    "background-color",
+    "background-image",
+    "border-radius",
+    "box-shadow",
+    "color",
+    "opacity",
+    "filter",
+    "transform",
+    "transition-timing-function"
+  ],
+  "ornamentForbiddenPatterns": [
+    "url\\s*\\(",
+    "@import",
+    "expression\\s*\\(",
+    "javascript:",
+    "data:"
+  ],
+  "slots": [
+    {
+      "id": "background-scene",
+      "owner": "pack",
+      "contractVersion": 1,
+      "allowedTypes": ["glsl-fragment-shader"],
+      "constraints": "Single .frag file <= 50 KB, resolution <= 0.5, overlay clamped 30-100, zero network/DOM access, compiled via WebGL2 with compile-log surfaced in Settings preview.",
+      "fallback": "Solid --pub-color-surface-canvas (zero GPU work)"
+    },
+    {
+      "id": "timeline-strand",
+      "owner": "pack",
+      "contractVersion": 2,
+      "allowedTypes": ["worker-offscreen-canvas-js"],
+      "constraints": "Single strand.js <= 20 KB executed in a dedicated Web Worker with OffscreenCanvas served from owner origin with CSP default-src 'none', postMessage-only inputs, behind explicit owner switch 'This pack runs code'. Zero unsafe-eval / new Function.",
+      "fallback": "Platform default 1px hairline spine, dot per entry, and accent ring marker"
+    },
+    {
+      "id": "asof-mark",
+      "owner": "pack",
+      "contractVersion": 1,
+      "allowedTypes": ["ornament-css-tokens"],
+      "constraints": "Declared CSS properties strictly within ornamentAllowedProperties; zero url(), @import, or data: URIs.",
+      "fallback": "Platform default 8px accent dot on Time banner"
+    },
+    {
+      "id": "choice-trace",
+      "owner": "pack",
+      "contractVersion": 1,
+      "allowedTypes": ["ornament-css-tokens"],
+      "constraints": "Declared CSS properties strictly within ornamentAllowedProperties; zero url(), @import, or data: URIs.",
+      "fallback": "Platform default focus/active accent indicator"
+    },
+    {
+      "id": "layout-and-sheets",
+      "owner": "platform",
+      "contractVersion": 1,
+      "allowedTypes": ["fixed"],
+      "constraints": "Responsive 3-column frame (320px panels, 48px strips >=1024px, overlay sheets <1024px) owned exclusively by platform.",
+      "fallback": "Platform layout"
+    },
+    {
+      "id": "panel-toggles-and-geometry",
+      "owner": "platform",
+      "contractVersion": 1,
+      "allowedTypes": ["fixed"],
+      "constraints": "Panel toggle placement, 44px hit targets, aria-expanded/aria-controls, and Esc LIFO close owned by platform.",
+      "fallback": "Platform panel controls"
+    },
+    {
+      "id": "timeline-titles-and-interaction",
+      "owner": "platform",
+      "contractVersion": 1,
+      "allowedTypes": ["fixed"],
+      "constraints": "Semantic <ol> strata titles, dates, keyboard Up/Down/Home/End/Enter, and ?as_of= links owned by platform.",
+      "fallback": "Platform strata list"
+    },
+    {
+      "id": "time-banner",
+      "owner": "platform",
+      "contractVersion": 1,
+      "allowedTypes": ["fixed"],
+      "constraints": "Past-view banner text, accent wash, and Return to now link owned by platform.",
+      "fallback": "Platform Time banner"
+    },
+    {
+      "id": "core-components",
+      "owner": "platform",
+      "contractVersion": 1,
+      "allowedTypes": ["fixed"],
+      "constraints": "ChatThread, ChatMessage, Composer, EmptyState, MenuSheet, and EntryRow structure/tokens owned by platform.",
+      "fallback": "Platform components"
+    },
+    {
+      "id": "header-footer-typography",
+      "owner": "platform",
+      "contractVersion": 1,
+      "allowedTypes": ["fixed"],
+      "constraints": "Site header, navigation tabs, monumental footer wordmark, Apache-2.0 attribution, and 70 KB font pack owned by platform.",
+      "fallback": "Platform header/footer/type"
+    },
+    {
+      "id": "travel-date-and-blur",
+      "owner": "platform",
+      "contractVersion": 1,
+      "allowedTypes": ["fixed"],
+      "constraints": "Travel arrival date readout and reduced-motion-safe blur transition owned by platform.",
+      "fallback": "Instant date navigation"
+    },
+    {
+      "id": "nothing-after-chosen-month",
+      "owner": "platform",
+      "contractVersion": 1,
+      "allowedTypes": ["fixed"],
+      "constraints": "Temporal validity invariant hiding/dimming entries written after as_of owned by platform.",
+      "fallback": "Platform temporal filter"
+    },
+    {
+      "id": "animation-run-policy",
+      "owner": "platform",
+      "contractVersion": 1,
+      "allowedTypes": ["fixed"],
+      "constraints": "Lazy load after first paint, pause on hidden tab, prefers-reduced-motion, Save-Data, prefers-contrast: more (overlay=100), WebGL/context-loss fallback, 24ms p95 watchdog, and visitor Pause motion (WCAG 2.2.2).",
+      "fallback": "Motion paused (static default)"
+    },
+    {
+      "id": "wcag-contrast-and-pause",
+      "owner": "platform",
+      "contractVersion": 1,
+      "allowedTypes": ["fixed"],
+      "constraints": "Upload-time WCAG >= 4.5:1 contrast validation across overlay x palette stops + visitor-persisted Pause motion control + flashing disclosure.",
+      "fallback": "Reject pack upload below 4.5:1"
+    }
+  ]
+}
