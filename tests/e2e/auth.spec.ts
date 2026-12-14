@@ -553,7 +553,7 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
 
     // 4. Successful unintercepted request: success status renders only when res.ok is true
     await saveBtn.click();
-    await expect(statusLine).toContainText(/saved/i);
+    await expect(page.locator('[data-c="toast"]').last()).toContainText(/saved/i);
   });
 
   test('13. WP-13.3: Recovery code signs in once and is consumed', async ({ page }) => {

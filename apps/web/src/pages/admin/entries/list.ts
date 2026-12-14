@@ -89,8 +89,7 @@ ${renderButton({ id: 'btn-entries-delete-confirm', label: ENTRIES_LIST_STRINGS.d
       (t) =>
         `<a role="menuitem" data-c="Button" href="/admin/entries/new?type=${encodeURIComponent(t.value)}" class="lp-btn lp-btn-quiet lp-btn-sm lp-menu-item"><span>${escapeHtml(t.label)}</span></a>`
     ),
-    `<div class="lp-menu-divider" role="separator"></div>`,
-    `<a id="btn-entries-import" role="menuitem" data-c="Button" href="/admin/entries/import" class="lp-btn lp-btn-quiet lp-btn-sm lp-menu-item"><span>Import existing material</span></a>`,
+    `<a id="btn-entries-import" role="menuitem" data-c="Button" href="/admin/entries/import" class="lp-btn lp-btn-quiet lp-btn-sm lp-menu-item lp-menu-item-separated"><span>Import existing material</span></a>`,
   ].join('\n');
 
   const bodyHtml = `

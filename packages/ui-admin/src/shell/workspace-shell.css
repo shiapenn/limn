@@ -225,12 +225,10 @@
   z-index: var(--lp-z-popover);
 }
 
-.lp-menu-divider {
-  width: 100%;
-  height: var(--lp-border-hairline);
-  border: 0;
-  background: var(--border-subtle);
-  margin: var(--lp-space-proximity-1) 0;
+.lp-menu-item-separated {
+  border-top: var(--lp-border-hairline) solid var(--border-subtle);
+  margin-top: var(--lp-space-proximity-1);
+  padding-top: var(--lp-space-proximity-2);
 }
 
 @media (min-width: __LP_BP_SM__) {
