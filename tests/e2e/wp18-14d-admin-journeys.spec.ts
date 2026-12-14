@@ -70,8 +70,26 @@ test.describe('WP-18.14d Admin Journeys (V113-V124; K147-K160, I14)', () => {
     await expect(page.locator('#ref-btn-history')).toHaveCount(0);
     await expect(page.locator('#ref-sidebar-toggle')).toHaveCount(0);
 
+    // Create an isolated scratch draft entry so we never mutate seeded public work entries (e.g. redis-distributed-locks-2021)
+    const scratchId = await page.evaluate(async () => {
+      const csrf = document.cookie.match(/lp_csrf=([^;]+)/)?.[1] ?? '';
+      const res = await fetch('/api/entries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf },
+        body: JSON.stringify({
+          title: 'WP-18.14d Scratch Entry',
+          entryType: 'note',
+          state: 'draft',
+          bodyMarkdown: 'Scratch body for WP-18.14d editor save/history test.',
+        }),
+      });
+      const json = await res.json();
+      return String(json.id ?? json.entry?.id ?? '');
+    });
+    expect(scratchId).toBeTruthy();
+
     // Existing entry: clock on left, Save -> Toast with Undo, no inline #ref-status-line
-    await page.goto(`/admin/entries/${encodeURIComponent(ids.entryId)}`, { waitUntil: 'networkidle' });
+    await page.goto(`/admin/entries/${encodeURIComponent(scratchId)}`, { waitUntil: 'networkidle' });
     await expect(page.locator('#ref-status-line')).toHaveCount(0);
     await expect(page.locator('.lp-editor-toolbar-left #ref-btn-history')).toBeVisible();
 
