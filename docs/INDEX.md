@@ -343,4 +343,5 @@
 | `L-adr-029` | ADR-029: Reference Supersedes Prior Public Layout & Control Decisions (WP-19.4b) | `active` | [ADR-029-reference-supersedes.md](adr/ADR-029-reference-supersedes.md) | — |
 | `L-asof-bar-brief` | Brief — Single As-Of Bar & Historical Date Notice Placement (WP-19.4b) | `active` | [asof-bar-single-notice.md](design/briefs/asof-bar-single-notice.md) | — |
 | `L-public-ref-components` | Public Reference Component Specifications (WP-19.4b) | `active` | [public-reference-components.md](design/briefs/public-reference-components.md) | — |
+| `L-appearance-declarative-strand` | Proposal: Declarative Timeline Strand (ADR-027 Amendment 2) | `active` | [appearance-declarative-strand.md](design/briefs/appearance-declarative-strand.md) | — |
 

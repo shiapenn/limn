@@ -1,0 +1,59 @@
+{
+  "contract": 1,
+  "id": "time-warp",
+  "name": "Time warp",
+  "version": "1.0.0",
+  "type": "fragment-shader",
+  "entry": "scene.frag",
+  "resolution": 0.5,
+  "colors": {
+    "firstStop": { "offsetYears": 0 },
+    "light": {
+      "base": "#f4f4f8",
+      "stops": [
+        ["#f7cba2", "#e68e92"],
+        ["#f3bccb", "#d67fb0"],
+        ["#d5b9f2", "#a281dc"],
+        ["#bfbcf4", "#8887e2"],
+        ["#abdae0", "#66afc4"],
+        ["#b8c8f6", "#7e98e8"]
+      ]
+    },
+    "dark": {
+      "base": "#0a0a13",
+      "stops": [
+        ["#5e3518", "#c9784a"],
+        ["#58203f", "#c46a90"],
+        ["#3d2266", "#9a72dc"],
+        ["#2b2a6c", "#7d7ce0"],
+        ["#10424f", "#4aa9bc"],
+        ["#222e6a", "#6f8ae6"]
+      ]
+    }
+  },
+  "overlay": {
+    "light": { "page": 64, "travelling": 34, "side": 66 },
+    "dark": { "page": 74, "travelling": 62, "side": 66 }
+  },
+  "params": {
+    "swirl": { "default": 1, "min": 0, "max": 2 },
+    "ripple": { "default": 1, "min": 0, "max": 1.4 }
+  },
+  "ornaments": {
+    "asof-mark": {
+      "style": {
+        "width": "14px",
+        "height": "14px",
+        "border-radius": "48% 52% 60% 40%",
+        "filter": "blur(1.5px)"
+      }
+    },
+    "choice-trace": {
+      "style": {
+        "height": "4px",
+        "border-radius": "60% 40% 55% 45%",
+        "filter": "blur(0.8px)"
+      }
+    }
+  }
+}

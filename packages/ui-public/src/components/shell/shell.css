@@ -1375,6 +1375,25 @@
   .pub-menu-sheet[hidden] {
     display: none;
   }
+  .pub-appearance-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.45;
+  }
+  .pub-pause-motion-btn {
+    position: fixed;
+    bottom: var(--pub-space-stack-sm);
+    right: var(--pub-space-stack-sm);
+    z-index: var(--lp-core-z-overlay);
+    background: var(--pub-color-surface-canvas);
+    border: var(--pub-border-hairline) solid var(--pub-color-border-rule);
+    border-radius: var(--pub-radius-pill);
+    padding: var(--pub-space-stack-xs) var(--pub-space-stack-sm);
+    margin-inline-start: 0;
+  }
   .pub-menu-sheet-scrim {
     position: fixed;
     inset: 0;

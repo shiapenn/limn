@@ -2553,5 +2553,13 @@
     "path": "docs/design/briefs/public-reference-components.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L-appearance-declarative-strand",
+    "title": "Proposal: Declarative Timeline Strand (ADR-027 Amendment 2)",
+    "class": "L",
+    "path": "docs/design/briefs/appearance-declarative-strand.md",
+    "status": "active",
+    "supersedes": null
   }
 ]
