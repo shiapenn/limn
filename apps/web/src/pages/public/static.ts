@@ -22,10 +22,8 @@ export function renderStaticPage(
     return renderLayout(
       'Now',
       '/now',
-      `<div class="reading-column">
-        <h1>Now</h1>
-        ${renderPublicEmptyState('about', 'Now')}
-      </div>`
+      `<h1 class="pub-m-0">Now</h1>
+      ${renderPublicEmptyState('about', 'Now')}`
     );
   }
   if (page === 'about') {
@@ -33,10 +31,8 @@ export function renderStaticPage(
       return renderLayout(
         'About',
         '/about',
-        `<div class="reading-column">
-          <h1 class="pub-m-0">About</h1>
-          ${renderPublicEmptyState('about')}
-        </div>`
+        `<h1 class="pub-m-0">About</h1>
+        ${renderPublicEmptyState('about')}`
       );
     }
     const forkNoticeHtml = cfg.PUBLIC_UNOFFICIAL_FORK_NOTICE

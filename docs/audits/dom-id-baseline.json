@@ -193,6 +193,7 @@
       "data-dialog-step-heading",
       "data-id",
       "data-level",
+      "data-slot",
       "data-status",
       "data-theme-label",
       "data-vis"

@@ -242,8 +242,8 @@ export const CONFIG_SETTINGS_METADATA: readonly SettingMetadata[] = [
     key: 'PUBLIC_UNOFFICIAL_FORK_NOTICE',
     category: 'branding',
     description: 'Mandatory notice when running an unofficial fork offering a service to others (OSR-09 §1.2)',
-    defaultValue: 'This is an unofficial fork and is not affiliated with the official project.',
-    exampleValue: 'This is an unofficial fork and is not affiliated with the official project.',
+    defaultValue: '',
+    exampleValue: '',
     secret: false,
     public: true,
   },
@@ -379,7 +379,7 @@ export const AppConfigSchema = z
       .default('Powered by an open-source knowledge portfolio runtime (Apache-2.0).'),
     PUBLIC_UNOFFICIAL_FORK_NOTICE: z
       .string()
-      .default('This is an unofficial fork and is not affiliated with the official project.'),
+      .default(''),
     SESSION_SECRET: z.string().default(''),
     SECRETS_MASTER_KEY: z.string().default(''),
     ADMIN_API_TOKEN: z.string().default(''),

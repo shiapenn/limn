@@ -98,6 +98,24 @@ export function renderAskPanelHtml(
       </div>`
     : '';
 
+  const formatFacetGroupLabel = (rawKey: string): string => {
+    const MAP: Record<string, string> = {
+      team_size: 'Team size',
+      database: 'Database',
+      role: 'Role',
+      domain: 'Domain',
+      timeframe: 'Timeframe',
+      stack: 'Stack',
+      scale: 'Scale',
+      region: 'Region',
+      language: 'Language',
+      outcome: 'Outcome',
+    };
+    const k = String(rawKey || '').trim().toLowerCase();
+    if (MAP[k]) return MAP[k];
+    const spaced = k.replace(/[_-]+/g, ' ').trim();
+    return spaced ? spaced.charAt(0).toUpperCase() + spaced.slice(1) : 'Detail';
+  };
   const groupedFacets = splitFacetValues(effectiveEntry?.facets ?? []);
   const hasFacets = groupedFacets.length > 0 && hasPublishedEntries;
   const narrowingPopoverHtml = hasFacets
@@ -105,7 +123,7 @@ export function renderAskPanelHtml(
         ${groupedFacets
           .map(
             (group) => `<fieldset class="pub-narrow-group">
-          <legend class="pub-narrow-key">${escapeHtml(group.key)}</legend>
+          <legend class="pub-narrow-key">${escapeHtml(formatFacetGroupLabel(group.key))}</legend>
           ${group.values
             .map(
               (val, idx) => `<label class="pub-narrow-choice"><input type="checkbox" class="pub-narrow-checkbox" data-facet-key="${escapeHtml(group.key)}" data-facet-value="${escapeHtml(val)}" id="pub-narrow-${escapeHtml(group.key.replace(/[^a-z0-9]/gi, '_'))}-${idx}" /><span>${escapeHtml(val)}</span></label>`
@@ -118,7 +136,7 @@ export function renderAskPanelHtml(
     : '';
 
   const defaultPlaceholder = !hasPublishedEntries
-    ? chatCopy.composerDisabledEmpty
+    ? chatCopy.placeholderShort
     : isEntryPage
       ? chatCopy.placeholderEntry
       : chatCopy.placeholderAll;
@@ -142,12 +160,12 @@ export function renderAskPanelHtml(
         <button type="button" id="pub-ask-trigger" class="pub-icon-btn pub-panel-toggle" aria-label="Toggle conversation panel" aria-expanded="false" aria-controls="pub-ask-panel-content" title="Ask">${ICON_ASK}</button>
       </div>
     </div>
-    <div id="pub-ask-panel-content" class="pub-ask-panel-body" hidden>
+    <div id="pub-ask-panel-content" class="pub-ask-panel-body" hidden inert>
       <div class="pub-ask-context-bar">
         ${scopeControlHtml}
         <div class="pub-ask-asof-row">
           <div class="pub-ask-asof-meta">
-            <span class="pub-panel-label">As of</span>
+            <span class="pub-panel-label">${escapeHtml(chatCopy.asOfHeadingPrefix)}</span>
             <span id="pub-ask-date-badge" class="pub-ask-asof-value">${escapeHtml(asOfDisplay)}</span>
           </div>
           <button type="button" id="pub-ask-change-date" class="pub-text-btn">Change</button>
@@ -161,18 +179,21 @@ export function renderAskPanelHtml(
           <span id="pub-narrow-echo-text" class="pub-narrow-echo-text"></span>
           <button type="button" id="pub-narrow-clear" class="pub-text-btn">${escapeHtml(chatCopy.narrowClear)}</button>
         </div>
-        <div id="pub-composer-toolbar" class="pub-composer-toolbar"${hasFacets ? '' : ' hidden'}>
-          ${hasFacets ? `<button type="button" id="pub-narrow-toggle" class="pub-text-btn" aria-expanded="false" aria-controls="pub-narrow-popover">${escapeHtml(chatCopy.narrowLabel)}</button>` : ''}
-          <span id="pub-ask-char-count" class="pub-composer-counter" hidden></span>
-        </div>
         ${narrowingPopoverHtml}
         <form id="pub-ask-panel-form" action="/" method="get" class="pub-composer">
           <input type="hidden" name="ask" value="1" />
-          <label for="pub-ask-panel-q" class="visually-hidden">Your question</label>
-          <textarea id="pub-ask-panel-q" name="q" rows="1" maxlength="500" class="pub-composer-input" placeholder="${escapeHtml(defaultPlaceholder)}"${hasPublishedEntries ? '' : ' disabled'}></textarea>
-          <button type="submit" id="pub-ask-panel-submit" class="pub-send-btn" aria-label="${escapeHtml(chatCopy.sendAriaLabel)}" aria-disabled="true" aria-describedby="pub-ask-send-reason">${ICON_SEND}</button>
+          <div id="pub-composer-toolbar" class="pub-composer-toolbar"${hasFacets ? '' : ' hidden'}>
+            ${hasFacets ? `<button type="button" id="pub-narrow-toggle" class="pub-text-btn" aria-expanded="false" aria-controls="pub-narrow-popover">${escapeHtml(chatCopy.narrowLabel)}</button>` : ''}
+            <span id="pub-ask-char-count" class="pub-composer-counter" hidden></span>
+          </div>
+          <div class="pub-composer-input-row">
+            <label for="pub-ask-panel-q" class="visually-hidden">Your question</label>
+            <textarea id="pub-ask-panel-q" name="q" rows="1" maxlength="500" class="pub-composer-input" placeholder="${escapeHtml(defaultPlaceholder)}" aria-describedby="pub-ask-send-reason"${hasPublishedEntries ? '' : ' disabled'}></textarea>
+            <button type="submit" id="pub-ask-panel-submit" class="pub-send-btn" aria-label="${escapeHtml(chatCopy.sendAriaLabel)}" aria-disabled="true" aria-describedby="pub-ask-send-reason">${ICON_SEND}</button>
+          </div>
           <span id="pub-ask-send-reason" class="visually-hidden">${escapeHtml(initialSendReason)}</span>
         </form>
+        <p class="pub-composer-caption">${escapeHtml(chatCopy.composerCaption)}</p>
       </div>
     </div>
   </aside>`;
@@ -334,15 +355,15 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     if (timeRail) {
       timeRail.setAttribute('data-open', state.timeline ? 'true' : 'false');
       if (timeContent) {
-        if (state.timeline) timeContent.removeAttribute('hidden');
-        else timeContent.setAttribute('hidden', '');
+        if (state.timeline) { timeContent.removeAttribute('hidden'); timeContent.inert = false; }
+        else { timeContent.setAttribute('hidden', ''); timeContent.inert = true; }
       }
     }
     if (askPanel) {
       askPanel.setAttribute('data-open', state.ask ? 'true' : 'false');
       if (askContent) {
-        if (state.ask) askContent.removeAttribute('hidden');
-        else askContent.setAttribute('hidden', '');
+        if (state.ask) { askContent.removeAttribute('hidden'); askContent.inert = false; }
+        else { askContent.setAttribute('hidden', ''); askContent.inert = true; }
       }
     }
     if (timeTrigger) timeTrigger.setAttribute('aria-expanded', state.timeline ? 'true' : 'false');

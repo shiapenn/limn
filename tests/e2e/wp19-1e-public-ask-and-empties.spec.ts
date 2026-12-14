@@ -283,4 +283,90 @@ test.describe('WP-19.1e Public Ask Chat, Narrowing, Empty States & I15 (V126-V13
     const allowlist = JSON.parse(readFileSync(resolve(ROOT, 'docs/design/hardcode-allowlist.json'), 'utf8'));
     expect(Object.keys(allowlist).length).toBeLessThanOrEqual(20);
   });
+
+  test('Round 7 Rules 1–4 Census: Fill-and-centre, Container-driven layout, Closed means gone, Shapes by role & zero uppercase', async ({ page }) => {
+    // Rule 1: Fill-and-centre on no-results empty state (title & action share parent and centre within <= 2px of region)
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/work?outcome=unresolved', { waitUntil: 'load' });
+      const emptyMetrics = await page.evaluate(() => {
+        const empty = document.querySelector<HTMLElement>('[data-c="EmptyState"]');
+        if (!empty) return null;
+        const parent = empty.parentElement;
+        const title = empty.querySelector<HTMLElement>('.pub-empty-title');
+        const action = empty.querySelector<HTMLElement>('a, button');
+        const er = empty.getBoundingClientRect();
+        const pr = parent ? parent.getBoundingClientRect() : er;
+        const tr = title?.getBoundingClientRect();
+        const ar = action?.getBoundingClientRect();
+        const centerOf = (r: DOMRect) => r.left + r.width / 2;
+        return {
+          emptyToRegionCenterDiff: Math.abs(centerOf(er) - centerOf(pr)),
+          titleToActionCenterDiff: tr && ar ? Math.abs(centerOf(tr) - centerOf(ar)) : 0,
+        };
+      });
+      if (emptyMetrics) {
+        expect(emptyMetrics.emptyToRegionCenterDiff, `EmptyState centered in region at ${width}px`).toBeLessThanOrEqual(2);
+        expect(emptyMetrics.titleToActionCenterDiff, `EmptyState title & action centered within 1px at ${width}px`).toBeLessThanOrEqual(1.5);
+      }
+    }
+
+    // Rule 2 & 3 & 4: Entry page at 320, 1280, 1920 with Ask closed and open
+    for (const width of [320, 1280, 1920]) {
+      for (const askOpen of [false, true]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(`/work/advisory-locks-revisited${askOpen ? '?ask=1' : ''}`, { waitUntil: 'load' });
+        const audit = await page.evaluate(({ vw, isOpen }) => {
+          const uppercaseViolations: string[] = [];
+          const pillWrapViolations: string[] = [];
+          const outsideInkViolations: string[] = [];
+          const rawKeyViolations: string[] = [];
+
+          // Rule 3: closed panel content must be hidden & inert
+          const askBody = document.getElementById('pub-ask-panel-content') as (HTMLElement & { inert?: boolean }) | null;
+          const closedInertOk = isOpen ? true : Boolean(askBody?.hasAttribute('hidden') && askBody?.inert);
+
+          for (const el of Array.from(document.querySelectorAll<HTMLElement>('main *, aside *'))) {
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
+            if (el.closest('[hidden], .visually-hidden')) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width <= 0.5 || r.height <= 0.5) continue;
+
+            // Rule 4a: zero text-transform: uppercase on public
+            if (cs.textTransform === 'uppercase' && (el.textContent || '').trim().length > 0) {
+              uppercaseViolations.push(`${el.tagName}.${el.className}: "${(el.textContent || '').trim().slice(0, 30)}"`);
+            }
+            // Rule 4b: no pill (border-radius >= 999px) wrapping or holding multiple comma-separated values
+            const br = parseFloat(cs.borderTopLeftRadius) || 0;
+            const lh = parseFloat(cs.lineHeight) || 18;
+            if (br >= 999 && el.tagName !== 'BUTTON' && el.tagName !== 'INPUT' && el.getAttribute('role') !== 'group') {
+              const txt = (el.textContent || '').trim();
+              if (txt && (r.height > lh * 1.8 || txt.includes(','))) {
+                pillWrapViolations.push(`${el.className}: h=${Math.round(r.height)} "${txt.slice(0, 30)}"`);
+              }
+            }
+            // Rule 3b: no ink outside viewport [0, vw] at rest
+            if (!isOpen && (r.right > vw + 2 || r.left < -2)) {
+              outsideInkViolations.push(`${el.id || el.className}: [${Math.round(r.left)}..${Math.round(r.right)}] > ${vw}`);
+            }
+          }
+
+          // Rule 4c: no raw snake_case keys in metadata or narrowing legend
+          for (const lbl of Array.from(document.querySelectorAll<HTMLElement>('.pub-meta-label, .pub-narrow-key'))) {
+            const txt = (lbl.textContent || '').trim();
+            if (/\b[a-z]+_[a-z0-9_]+\b/.test(txt)) rawKeyViolations.push(txt);
+          }
+
+          return { closedInertOk, uppercaseViolations, pillWrapViolations, outsideInkViolations, rawKeyViolations };
+        }, { vw: width, isOpen: askOpen });
+
+        expect(audit.closedInertOk, `Closed Ask panel must be hidden & inert at ${width}px`).toBe(true);
+        expect(audit.uppercaseViolations, `Zero uppercase on public at ${width}px (ask=${askOpen})`).toEqual([]);
+        expect(audit.pillWrapViolations, `Zero wrapped/multi-value pills at ${width}px (ask=${askOpen})`).toEqual([]);
+        expect(audit.outsideInkViolations, `Zero ink outside page box at rest at ${width}px`).toEqual([]);
+        expect(audit.rawKeyViolations, `Zero raw snake_case keys at ${width}px`).toEqual([]);
+      }
+    }
+  });
 });

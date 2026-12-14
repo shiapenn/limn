@@ -139,18 +139,40 @@ describe('WP-19.1e: Fresh Install Empty States & Invariant I15 String Provenance
     ];
 
     const untraced: string[] = [];
+    const rawSnakeKeys: string[] = [];
     for (const [pageName, route] of routes) {
       const res = await app.request(route);
       const html = await res.text();
+      // Round 7 owner directive: canonical public footer must not carry unofficial fork notice
+      expect(html.toLowerCase(), `${pageName} footer must not contain unofficial fork notice`).not.toContain('unofficial fork');
       const nodes = extractMainTextNodes(html);
       for (const node of nodes) {
+        if (/\b[a-z]+_[a-z0-9_]+\b/.test(node)) {
+          rawSnakeKeys.push(`${pageName}: "${node}"`);
+        }
         if (!knownStrings.has(node)) {
           untraced.push(`${pageName}: "${node}"`);
         }
       }
     }
 
-    // I15: zero untraced text nodes on fresh install (allowlist = 0 <= 5)
+    // I15: zero untraced text nodes and zero raw snake_case keys on fresh install (allowlist = 0 <= 5)
+    expect(rawSnakeKeys, `Raw snake_case keys in public text: ${JSON.stringify(rawSnakeKeys)}`).toEqual([]);
     expect(untraced, `Untraced fresh-install text nodes: ${JSON.stringify(untraced)}`).toEqual([]);
+  });
+
+  it('Rule 5 (Test hooks never ship): production web/api bundles contain zero scenario trigger strings', () => {
+    const forbidden = ['Show no-answer state', 'Show rate-limit state'];
+    const targets = [
+      resolve(ROOT, 'apps/web/dist/layouts/public-panels.js'),
+      resolve(ROOT, 'apps/web/dist/pages/public/entry.js'),
+      resolve(ROOT, 'apps/api/dist/routes/ask.js'),
+    ];
+    for (const file of targets) {
+      const content = readFileSync(file, 'utf8');
+      for (const needle of forbidden) {
+        expect(content, `${file} must not ship test hook "${needle}"`).not.toContain(needle);
+      }
+    }
   });
 });

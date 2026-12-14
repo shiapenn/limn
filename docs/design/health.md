@@ -14,7 +14,7 @@
 
 | Asset | Measured (Bytes) | Budget (Bytes) | Status |
 | --- | --- | --- | --- |
-| Public CSS (core + public, gzip) | 7983 | 15360 | PASS |
+| Public CSS (core + public, gzip) | 8268 | 15360 | PASS |
 | Public WOFF2 Fonts (raw, 2 faces) | 73284 | 102400 | PASS |
 | Admin Entry CSS (core + admin, gzip) | 22727 | 30720 | PASS |
 | Admin Editor JS (gzip) | 147996 | 153600 | PASS |

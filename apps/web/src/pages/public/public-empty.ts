@@ -29,7 +29,7 @@ export function renderPublicNoResultsState(section: PublicSectionKey, clearHref:
   const title = STRINGS_EN.publicEmpty.noResultsTitleTemplate.replace('{plural}', sec.plural);
   return `<div data-c="EmptyState" data-empty-kind="no-results" class="empty-state pub-empty pub-mt-md">
     <p class="pub-empty-title pub-m-0">${escapeHtml(title)}</p>
-    <div class="pub-row">
+    <div class="pub-empty-actions">
       <a href="${escapeHtml(clearHref)}" class="pub-text-btn">${escapeHtml(STRINGS_EN.publicEmpty.clearFilters)}</a>
     </div>
   </div>`;
