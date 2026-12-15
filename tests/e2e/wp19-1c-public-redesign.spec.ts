@@ -193,29 +193,31 @@ test.describe('WP-19.1c Public Redesign (V99-V107; K126-K134, K137)', () => {
 
     const styleAudit = await page.evaluate(() => {
       const panel = document.getElementById('pub-ask-panel')!;
-      const answer = document.getElementById('pub-ask-panel-live')!;
+      const composer = panel.querySelector('.pub-composer')!;
       const ta = document.getElementById('pub-ask-panel-q')!;
       return {
         panelBg: getComputedStyle(panel).backgroundColor,
-        answerBg: getComputedStyle(answer).backgroundColor,
+        composerBg: getComputedStyle(composer).backgroundColor,
         resize: getComputedStyle(ta).resize,
       };
     });
     expect(styleAudit.resize).toBe('none');
-    expect(styleAudit.answerBg).not.toBe(styleAudit.panelBg);
+    expect(styleAudit.composerBg).not.toBe(styleAudit.panelBg);
 
-    // Toggle a facet chip and verify it changes the POST /api/ask request body
-    const firstChip = page.locator('#pub-ask-panel .pub-facet-chip').first();
-    await expect(firstChip).toBeVisible();
-    await expect(firstChip).toHaveAttribute('aria-pressed', 'false');
-    await firstChip.click();
-    await expect(firstChip).toHaveAttribute('aria-pressed', 'true');
+    // V126: Open Narrowing popover, check a value checkbox, and verify POST /api/ask carries selected facets
+    await page.locator('#pub-narrow-toggle').click();
+    const firstCheckbox = page.locator('#pub-narrow-popover .pub-narrow-checkbox').first();
+    await expect(firstCheckbox).toBeVisible();
+    await firstCheckbox.check();
+    await expect(page.locator('#pub-narrow-toggle')).toContainText('Narrow · 1');
+    await expect(page.locator('#pub-narrow-echo')).toBeVisible();
+    await page.locator('#pub-narrow-toggle').click();
 
     let capturedPayload: any = null;
     let sawBusy = false;
     await page.route('**/api/ask', async (route) => {
       capturedPayload = JSON.parse(route.request().postData() || '{}');
-      // Small delay so we can assert aria-busy on the submit button
+      // Small delay so we can assert aria-busy on the pending ChatMessage
       await new Promise((r) => setTimeout(r, 150));
       await route.fulfill({
         status: 200,
@@ -231,17 +233,16 @@ test.describe('WP-19.1c Public Redesign (V99-V107; K126-K134, K137)', () => {
     await page.fill('#pub-ask-panel-q', 'What replaced Redis locks?');
     const submitPromise = page.locator('#pub-ask-panel-submit').click();
     await page.waitForTimeout(40);
-    const busyAttr = await page.locator('#pub-ask-panel-submit').getAttribute('aria-busy');
-    const disabledAttr = await page.locator('#pub-ask-panel-submit').getAttribute('disabled');
-    if (busyAttr === 'true' && disabledAttr === null) sawBusy = true;
+    const pendingCount = await page.locator('#pub-ask-thread [data-c="ChatMessage"][data-state="pending"][aria-busy="true"]').count();
+    if (pendingCount > 0) sawBusy = true;
     await submitPromise;
 
     expect(sawBusy).toBe(true);
     expect(capturedPayload).toBeTruthy();
     expect(Object.keys(capturedPayload.facets || {}).length).toBeGreaterThan(0);
-    await expect(page.locator('#pub-ask-answer-body .pub-ask-source-link')).toHaveCount(1);
+    await expect(page.locator('#pub-ask-thread .pub-chat-source-link')).toHaveCount(1);
 
-    // No-answer state renders Book a conversation button
+    // No-answer state renders Book a conversation button inside the system message
     await page.unroute('**/api/ask');
     await page.route('**/api/ask', async (route) => {
       await route.fulfill({
@@ -257,7 +258,7 @@ test.describe('WP-19.1c Public Redesign (V99-V107; K126-K134, K137)', () => {
     });
     await page.fill('#pub-ask-panel-q', 'Unrelated question?');
     await page.locator('#pub-ask-panel-submit').click();
-    await expect(page.locator('#pub-ask-answer-body .pub-ask-book-btn')).toBeVisible();
+    await expect(page.locator('#pub-ask-thread .pub-chat-book-btn')).toBeVisible();
   });
 
   test('K132: Panel chrome — left-aligned titles, no panel header hairline, site header hairline only when scrolled, independent body scroll, reading position delta <= 1px', async ({
@@ -361,7 +362,6 @@ test.describe('WP-19.1c Public Redesign (V99-V107; K126-K134, K137)', () => {
     for (const s of homeAudit.sections) {
       expect(allowed.has(s || '')).toBe(true);
     }
-    expect(homeAudit.sections).toContain('statement');
     expect(homeAudit.sections).toContain('recent');
     expect(homeAudit.dateInputs).toBe(0);
     expect(homeAudit.strataEls).toBe(0);

@@ -578,6 +578,66 @@
         "pub-menu-sheet"
       ],
       "variantOf": null
+    },
+    {
+      "name": "ChatThread",
+      "dataC": "ChatThread",
+      "layer": "public",
+      "variants": [
+        "default",
+        "empty"
+      ],
+      "classFamilies": [
+        "pub-chat-thread",
+        "pub-chat-divider"
+      ],
+      "since": "WP-19.1e"
+    },
+    {
+      "name": "ChatMessage",
+      "dataC": "ChatMessage",
+      "layer": "public",
+      "variants": [
+        "visitor",
+        "system"
+      ],
+      "classFamilies": [
+        "pub-chat-msg",
+        "pub-chat-msg-visitor",
+        "pub-chat-msg-system",
+        "pub-chat-sources"
+      ],
+      "since": "WP-19.1e"
+    },
+    {
+      "name": "Composer",
+      "dataC": "Composer",
+      "layer": "public",
+      "variants": [
+        "active",
+        "disabled"
+      ],
+      "classFamilies": [
+        "pub-composer",
+        "pub-composer-wrap",
+        "pub-narrow-popover",
+        "pub-narrow-echo"
+      ],
+      "since": "WP-19.1e"
+    },
+    {
+      "name": "EmptyState",
+      "dataC": "EmptyState",
+      "layer": "public",
+      "variants": [
+        "empty",
+        "no-results"
+      ],
+      "classFamilies": [
+        "pub-empty",
+        "pub-empty-title"
+      ],
+      "since": "WP-19.1e"
     }
   ],
   "allowedClassFamilies": [
@@ -700,6 +760,10 @@
     "packages/ui-core/src/primitives/theme-toggle/theme-toggle.gallery.ts",
     "packages/ui-admin/src/components/credential/credential.gallery.ts",
     "packages/ui-admin/src/primitives/button/button.gallery.ts",
+    "packages/ui-public/src/components/shell/chat-message.gallery.ts",
+    "packages/ui-public/src/components/shell/chat-thread.gallery.ts",
+    "packages/ui-public/src/components/shell/composer.gallery.ts",
+    "packages/ui-public/src/components/shell/empty-state.gallery.ts",
     "packages/ui-public/src/components/shell/menu-sheet.gallery.ts",
     "packages/ui-public/src/components/shell/panel.gallery.ts",
     "packages/ui-public/src/components/shell/shell.gallery.ts"

@@ -76,13 +76,35 @@ export async function renderEntryDetailPage(
     claims,
   });
 
-  // §5.3 Confirmed facets only; machine-extracted unconfirmed facets are never shown as facts
+  // §5.3 Confirmed facets only; label/value columns between hairlines, vocabulary labels, never pills or raw snake_case keys
+  const formatFacetLabel = (rawKey: string): string => {
+    const MAP: Record<string, string> = {
+      team_size: 'Team size',
+      database: 'Database',
+      role: 'Role',
+      domain: 'Domain',
+      timeframe: 'Timeframe',
+      stack: 'Stack',
+      scale: 'Scale',
+      region: 'Region',
+      language: 'Language',
+      outcome: 'Outcome',
+    };
+    const k = String(rawKey || '').trim().toLowerCase();
+    if (MAP[k]) return MAP[k];
+    const spaced = k.replace(/[_-]+/g, ' ').trim();
+    return spaced ? spaced.charAt(0).toUpperCase() + spaced.slice(1) : 'Detail';
+  };
   const confirmedFacets = facets.filter((f) => f.status === 'confirmed');
   const contextStripHtml =
     confirmedFacets.length > 0
-      ? `<div class="pub-row" aria-label="Confirmed context conditions">
-          ${confirmedFacets.map((f) => `<span class="chip"><strong>${escapeHtml(f.key)}:</strong> ${escapeHtml(String(f.value))}</span>`).join('\n          ')}
-         </div>`
+      ? `<dl class="pub-meta-grid" aria-label="Confirmed context conditions">
+          ${confirmedFacets
+            .map(
+              (f) => `<div class="pub-meta-col"><dt class="pub-meta-label">${escapeHtml(formatFacetLabel(f.key))}</dt><dd class="pub-meta-value">${escapeHtml(String(f.value))}</dd></div>`
+            )
+            .join('\n          ')}
+         </dl>`
       : '';
 
   const asOfQueryPart = asOfInfo && asOfInfo.valid ? `?as_of=${encodeURIComponent(asOfInfo.raw)}` : '';
@@ -212,7 +234,7 @@ export async function renderEntryDetailPage(
               ${linkMarkup}
               ${
                 ev.verified_at
-                  ? `<div class="chip pub-mt-md" title="Verification proves the artifact exists and who authored it; it does not prove the surrounding narrative fits your situation.">✓ Verified (${escapeHtml(ev.verification?.label || 'artifact')})</div>`
+                  ? `<div class="pub-verified-line pub-mt-sm" title="Verification proves the artifact exists and who authored it; it does not prove the surrounding narrative fits your situation.">✓ Verified (${escapeHtml(ev.verification?.label || 'artifact')})</div>`
                   : ''
               }
             </div>`;
@@ -303,13 +325,7 @@ export async function renderEntryDetailPage(
           ${claimsHtml ? `<h3>Conclusions</h3>${claimsHtml}` : ''}
 
           <div class="pub-section pub-mt-md">
-            <h3 class="pub-m-0">Ask about this entry</h3>
-            <form action="${escapeHtml(`${activeSection}/${entry.slug}`)}" method="GET">
-              <input type="hidden" name="ask" value="1" />
-              ${asOfInfo && asOfInfo.valid ? `<input type="hidden" name="as_of" value="${escapeHtml(asOfInfo.raw)}" />` : ''}
-              <input type="text" name="q" class="ask-input pub-btn-full pub-mb-md" placeholder="What would you like to know?" aria-label="Ask about this entry" required />
-              <button type="submit" class="btn pub-btn-full">Ask</button>
-            </form>
+            <button type="button" class="pub-entry-ask-btn" data-pub-open-ask="entry">Ask about this entry</button>
           </div>
         </aside>
       </div>

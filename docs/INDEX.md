@@ -332,4 +332,6 @@
 | `L073` | ADR-027: Appearance Extension Framework (WP-19.3a) | `active` | [ADR-027-appearance-extension-framework.md](adr/ADR-027-appearance-extension-framework.md) | — |
 | `L074` | Brief & Threat Model — Appearance Extension Framework (WP-19.3a) | `active` | [appearance-extension-framework.md](design/briefs/appearance-extension-framework.md) | — |
 | `L075` | Appearance Extension Slot Registry (Generated) | `active` | [extension-slots.md](design/extension-slots.md) | — |
+| `L076` | Screen Brief — Public Ask Chat, Narrowing & Empty States (WP-19.1e) | `active` | [public-ask-chat.md](design/briefs/public-ask-chat.md) | — |
+| `L077` | Spacetime Reference Audit (WP-19.1e, V131) | `active` | [spacetime-audit.md](design/briefs/spacetime-audit.md) | — |
 

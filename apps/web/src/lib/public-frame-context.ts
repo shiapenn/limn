@@ -13,6 +13,7 @@ export interface PublicFrameContext {
   currentPath?: string;
   strataTimelineData?: StrataTimelineData;
   askEntryContext?: AskEntryContext;
+  hasPublishedEntries?: boolean;
 }
 
 const publicFrameStore = new AsyncLocalStorage<PublicFrameContext>();

@@ -5,7 +5,7 @@
 <!-- VARIANT-LEDGER:START -->
 ## Variant Ledger (Generated from `components.json` + `variant-ledger.json`)
 
-> Every variant must have at least 2 real production use sites or be removed. (13 variants across 26 registered components.)
+> Every variant must have at least 2 real production use sites or be removed. (19 variants across 30 registered components.)
 
 ### Button — text-danger (`button-text-danger`)
 - **Purpose:** Signal irreversible destructive actions inline or at item/section level while preserving quiet visual weight at rest.
@@ -108,24 +108,34 @@
 - **Use sites (Rule of Two):** /admin/entries/:id (Media dialog File field) · /admin/import (Upload files field)
 
 ### Panel — timeline | ask (`public-panel`)
-- **Purpose:** Retractable public side panel (Time rail on left, Conversation panel on right) that pushes Story at desktop (both open at wide desktop, one at a time at standard desktop) and overlays with scrim, focus trap, and Esc close below desktop.
-- **Anatomy:** `aside[data-c='Panel'][data-panel='timeline|ask'].pub-side-panel > .pub-side-panel-header(h2 + button.pub-icon-btn) + .pub-side-panel-body`
-- **Tokens:** `--pub-size-rail-open`, `--pub-size-panel-open`, `--pub-motion-duration-panel`, `--pub-color-surface-paper`, `--pub-color-border-rule`
-- **Relations:** push transition uses --pub-motion-duration-panel (zero under reduced motion); Conversation panel z-index above Time rail and Story in overlay mode
-- **Do:** Progressively enhance real <a href='/timeline'> / <a href='/ask'> header triggers; keep both collapsed by default on initial load.
-- **Don't:** Never shift layout on initial load or invent new Timeline/Ask features beyond the existing routes.
-- **Example state:** `public-timeline-open`
+- **Purpose:** Full-height equal-width public side panel (Time rail on left, Conversation panel on right) collapsing to a full-height edge strip at desktop breakpoints and opening as an overlay sheet with scrim, focus trap, and Esc close on narrow viewports (V64, V96).
+- **Anatomy:** `aside[data-c='Panel'][data-panel='timeline|ask'].pub-side-panel > .pub-side-panel-top(button.pub-panel-toggle + h2) + .pub-side-panel-body`
+- **Tokens:** `--pub-size-rail-open`, `--pub-size-panel-open`, `--pub-size-rail-strip`, `--pub-size-story-min`, `--pub-motion-duration-panel`, `--pub-color-surface-paper`, `--pub-color-surface-elevated`, `--pub-color-border-rule`
+- **Relations:** top=0 height=100dvh beside header; toggle icon stays inside closed edge strip and open panel top row (no internal close button); push transition uses --pub-motion-duration-panel (zero under reduced motion); Conversation panel z-index above Time rail in overlay mode
+- **Do:** Toggle each panel via its own icon in the edge strip / panel top row; render vertical strata timeline in Time rail and chat thread + composer in Ask.
+- **Don't:** Never add an internal close button or Open full timeline / Open full Ask page links, and never place panel icons in the desktop header.
+- **Example state:** `pub-timeline-panel-open`
 - **Use sites (Rule of Two):** Public shell — index pages (/, /work, /writing, /build) · Public shell — reading & detail pages (/work/:slug, /about)
 
 ### MenuSheet — default (`public-menu-sheet`)
-- **Purpose:** Compact public destination sheet listing About, Work, Writing, Build, Book, and RSS with focus trap, Esc dismissal, and focus return.
-- **Anatomy:** `div[data-c='MenuSheet'].pub-menu-sheet > .pub-menu-sheet-scrim + nav.pub-menu-sheet-panel`
-- **Tokens:** `--pub-color-surface-canvas`, `--pub-color-border-rule`, `--pub-space-page-margin-compact`, `--pub-size-icon-btn`
-- **Relations:** opens from compact header menu icon button; returns focus to menu trigger on Esc or backdrop close
-- **Do:** Use standard destination links (never tabs) inside the sheet.
-- **Don't:** Never include Timeline or Ask inside the compact menu sheet (they have dedicated leading/trailing icon triggers).
-- **Example state:** `public-menu-open`
-- **Use sites (Rule of Two):** Public shell compact index pages · Public shell compact entry detail pages
+- **Purpose:** Mobile bottom sheet sliding up from the bottom with three ordered sections: (1) Time rail entry, (2) vertical tab list (About, Work, Writing, Build, Book), (3) Ask entry, with focus trap, Esc dismissal, and focus return (V63).
+- **Anatomy:** `div[data-c='MenuSheet'].pub-menu-sheet > .pub-menu-sheet-scrim + div.pub-menu-sheet-panel[role='dialog'] > (.pub-menu-sheet-section[data-section='timeline'] + nav.pub-menu-sheet-nav[data-section='tabs'] + .pub-menu-sheet-section[data-section='ask'])`
+- **Tokens:** `--pub-color-surface-canvas`, `--pub-color-border-rule`, `--pub-space-page-margin-compact`, `--pub-size-icon-btn`, `--pub-radius-card`
+- **Relations:** opens from mobile header menu icon button below desktop breakpoint; returns focus to menu trigger on Esc or backdrop close
+- **Do:** Preserve the three-section order: Time rail entry, vertical tab list, Ask entry.
+- **Don't:** Never show the menu button at desktop breakpoint or omit Time rail / Ask entries on mobile.
+- **Example state:** `pub-menu-sheet-open`
+- **Use sites (Rule of Two):** Public shell mobile index pages · Public shell mobile entry detail pages
+
+### Text — footer-monument (`public-footer-monument`)
+- **Purpose:** Giant full-width editorial owner-name wordmark in the public footer between the top copyright/utility row and the horizontal divider + permanent Apache-2.0 attribution (V62).
+- **Anatomy:** `footer.pub-footer > .pub-footer-top + p.pub-footer-monument + hr.pub-footer-divider + p.pub-footer-attribution`
+- **Tokens:** `--pub-font-family-display`, `--pub-font-size-footer-monument`, `--pub-font-line-monument`, `--pub-font-weight-600`, `--pub-color-text-primary`, `--pub-color-border-rule`
+- **Relations:** 2 lines max, zero horizontal overflow across 320/1280/1920 even with a 40-character owner name; owner name resolved from owner-name resolver and non-removable by configuration
+- **Do:** Use --pub-font-size-footer-monument and --pub-font-line-monument strictly inside the public footer.
+- **Don't:** Never add legacy About/Now/Uses/Book/RSS text links to the footer or allow config to strip the owner name or attribution.
+- **Example state:** `pub-footer`
+- **Use sites (Rule of Two):** Public shell — index pages (/, /work, /writing, /build) · Public shell — reading & detail pages (/work/:slug, /about)
 
 ### toast — neutral | success | danger (`toast-feedback`)
 - **Purpose:** Transient action feedback (Inserted, No changes to save, Undo, Draft restored, and async action failures) in a stacked, de-duplicated viewport region without shifting page layout (V65, V88).
@@ -136,5 +146,55 @@
 - **Don't:** Never inject raw HTML into #ref-status-line or route field validation errors to a Toast.
 - **Example state:** `toast-stack`
 - **Use sites (Rule of Two):** /admin/entries/:id (No changes to save, Entry unlisted Undo, Image removed Undo, Media Inserted, Draft restored Discard) · /admin/settings/* & /admin/media (Async action failures)
+
+### Panel — strata-list (`public-strata-list`)
+- **Purpose:** Vertical editorial strata <ol> inside the Time rail encoding time via proportional vertical spacing, serif year gutter (--pub-size-strata-year-gutter), section-shape markers, and viewing indicator (--pub-border-indicator) (V99, V107).
+- **Anatomy:** `ol.pub-strata-list > li.pub-strata-node > a.pub-strata-link > span.pub-strata-year + span.pub-strata-spine(marker) + span.pub-strata-content(title + meta)`
+- **Tokens:** `--pub-size-strata-year-gutter`, `--pub-border-indicator`, `--pub-space-stack-xs`, `--pub-space-stack-md`, `--pub-color-accent-primary`, `--pub-color-accent-tint`, `--pub-font-family-display`, `--pub-font-size-caption`
+- **Relations:** proportional node spacing clamped to token range; >=6-month gaps show dashed spine + caption label; title -> meta S1; year gutter flush with panel content edge; semantic <ol> serves as the text-equivalent list (V107)
+- **Do:** Encode section with both shape (circle/diamond/square) and meta text; keep links progressive-enhancement (?as_of=) on the current page.
+- **Don't:** Never reintroduce date inputs, Apply buttons, bordered rows, or a separate list-view toggle.
+- **Example state:** `pub-timeline-panel-open`
+- **Use sites (Rule of Two):** Public shell Time rail — index & Home pages · Public shell Time rail — entry detail pages
+
+### Notice — time-banner (`public-time-banner`)
+- **Purpose:** Slim inline role=status notice at the top of Story when as_of != today, pairing active date text with a Return to now text button (V101).
+- **Anatomy:** `div#pub-time-banner[role='status'].pub-time-banner > span.pub-time-banner-text + a#pub-banner-return-now.pub-text-btn`
+- **Tokens:** `--pub-color-surface-paper`, `--pub-color-border-rule`, `--pub-color-accent-primary`, `--pub-space-stack-sm`, `--pub-space-stack-md`, `--pub-radius-card`, `--pub-font-size-caption`
+- **Relations:** rendered iff as_of != today; paired with accent dot on closed Time rail strip icon
+- **Do:** Keep the banner slim and inline at the top of Story; remove it completely at today.
+- **Don't:** Never render the time banner when viewing today.
+- **Example state:** `pub-time-banner`
+- **Use sites (Rule of Two):** Public shell Story — Home and index pages with ?as_of= · Public shell Story — entry detail pages with ?as_of=
+
+### ChatThread — ask-thread (`public-chat-thread`)
+- **Purpose:** Scrollable conversation log inside the public Ask panel (role=log, aria-live=polite), anchored to the bottom when short, with quiet mid-thread context dividers (V127, V128).
+- **Anatomy:** `div#pub-ask-thread[data-c='ChatThread'][role='log'][aria-live='polite'].pub-chat-thread > (ChatMessage | .pub-chat-divider)*`
+- **Tokens:** `--pub-space-thread-gap`, `--pub-space-stack-md`, `--pub-font-size-caption`, `--pub-color-text-secondary`, `--pub-color-border-rule`
+- **Relations:** scrolls independently inside Ask panel; context changes append divider without re-rendering prior answers
+- **Do:** Keep newest messages at the bottom and anchor short threads to the bottom above the composer.
+- **Don't:** Never retroactively re-render prior answers when scope or as-of changes.
+- **Example state:** `pub-ask-chat-answered`
+- **Use sites (Rule of Two):** Public shell Ask panel — entry detail pages · Public shell Ask panel — Home and index pages
+
+### ChatMessage — visitor-and-system (`public-chat-message`)
+- **Purpose:** Visitor (right-aligned, accent-tint, max-width 85%) and system (left-aligned, surface token, serif prose, Sources links + as-of inside) chat messages covering welcome, pending, answered, no-answer, error, rate-limited, and resting states (V127, V129).
+- **Anatomy:** `article[data-c='ChatMessage'][data-role='visitor'|'system'].pub-chat-msg > (.pub-chat-msg-meta? + .pub-chat-msg-body + .pub-chat-sources? + .pub-chat-msg-actions?)`
+- **Tokens:** `--pub-color-surface-message-visitor`, `--pub-color-surface-message-system`, `--pub-radius-panel-card`, `--pub-font-family-prose`, `--pub-font-size-body`, `--pub-font-size-caption`, `--pub-color-border-rule`
+- **Relations:** uses panel-card container radius token; pending sets aria-busy=true; no-answer includes secondary Book a conversation; error includes Text Retry
+- **Do:** Show distinct copy from strings for every state and keep Sources links inside the system message.
+- **Don't:** Never render a separate status line or suggested prompts.
+- **Example state:** `pub-ask-chat-answered`
+- **Use sites (Rule of Two):** Public shell Ask panel — entry detail pages · Public shell Ask panel — Home and index pages
+
+### Composer — ask-composer (`public-composer`)
+- **Purpose:** Pinned bottom composer using panel-card container radius with auto-growing 1–6 row textarea, Enter/Shift+Enter/IME handling, trailing icon-button Send control, character counter at 80% of 500, and Narrowing checkbox popover toolbar (V126, V127).
+- **Anatomy:** `div[data-c='Composer'].pub-composer-wrap > (.pub-narrow-echo? + .pub-composer-toolbar? + form.pub-composer(textarea + button.pub-send-btn))`
+- **Tokens:** `--pub-radius-panel-card`, `--pub-size-composer-max-height`, `--pub-size-icon-btn`, `--pub-color-surface-canvas`, `--pub-color-border-rule`, `--pub-color-accent-primary`
+- **Relations:** uses panel-card container radius (not pill); textarea grows 1..6 rows then scrolls; no resize handle; narrowing popover splits multi-value facets into individual checkboxes
+- **Do:** Use aria-disabled with explicit reason when empty, busy, or zero published entries exist.
+- **Don't:** Never render multi-value metadata inside pills or text below caption token floor.
+- **Example state:** `pub-ask-chat-narrowing`
+- **Use sites (Rule of Two):** Public shell Ask panel — entry detail pages · Public shell Ask panel — Home and index pages
 
 <!-- VARIANT-LEDGER:END -->

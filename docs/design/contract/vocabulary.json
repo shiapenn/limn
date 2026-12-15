@@ -81,6 +81,20 @@
     { "value": "writing", "label": "Writing", "defaultProfile": "freeform" },
     { "value": "build", "label": "Build", "defaultProfile": "build" }
   ],
+  "publicSections": [
+    { "id": "home", "label": "Home", "plural": "entries" },
+    { "id": "about", "label": "About", "plural": "about entries" },
+    { "id": "work", "label": "Work", "plural": "work entries" },
+    { "id": "writing", "label": "Writing", "plural": "writing entries" },
+    { "id": "build", "label": "Build", "plural": "builds" },
+    { "id": "book", "label": "Book", "plural": "booking options" }
+  ],
+  "outcomes": [
+    { "value": "worked", "label": "Worked" },
+    { "value": "partly", "label": "Partly worked" },
+    { "value": "failed", "label": "Didn't work" },
+    { "value": "unresolved", "label": "Unresolved" }
+  ],
   "verbVocabulary": {
     "canonical": [
       "Save",

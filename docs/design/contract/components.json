@@ -30,10 +30,13 @@
     "Notice": { "variants": ["info", "warn", "danger", "ok"], "requiredAttrs": ["data-c"] },
     "FormSection": { "variants": ["default"], "requiredAttrs": ["data-c"] },
     "BackLink": { "variants": ["default"], "requiredAttrs": ["data-c"] },
-    "EmptyState": { "variants": ["default"], "requiredAttrs": ["data-c"] },
+    "EmptyState": { "variants": ["default", "empty", "no-results"], "requiredAttrs": ["data-c"] },
     "Text": { "variants": ["body", "secondary", "caption", "quote", "code"], "requiredAttrs": ["data-c"] },
     "ThemeToggle": { "variants": ["default"], "requiredAttrs": ["data-c", "aria-label", "aria-pressed"] },
     "Panel": { "variants": ["timeline", "ask"], "requiredAttrs": ["data-c", "data-panel"] },
-    "MenuSheet": { "variants": ["default"], "requiredAttrs": ["data-c"] }
+    "MenuSheet": { "variants": ["default"], "requiredAttrs": ["data-c"] },
+    "ChatThread": { "variants": ["default", "empty"], "requiredAttrs": ["data-c", "role"] },
+    "ChatMessage": { "variants": ["visitor", "system"], "requiredAttrs": ["data-c", "data-role"] },
+    "Composer": { "variants": ["active", "disabled"], "requiredAttrs": ["data-c"] }
   }
 }

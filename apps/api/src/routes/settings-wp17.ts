@@ -23,7 +23,7 @@ const PAGE_TITLES: Record<StaticPageSlug, string> = {
 function ensureHomeState(state: RuntimeSettingsState) {
   if (!state.home) {
     state.home = {
-      statement: 'Independent builder documenting real engineering work, decisions, and outcomes.',
+      statement: '',
       featuredCount: 3,
       recentCount: 10,
       featuredSlugs: [],

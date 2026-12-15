@@ -2,6 +2,7 @@ import { loadConfig } from "@living-portfolio/config";
 import { escapeHtml } from "../../lib/html.js";
 import { resolveOwnerDisplayName } from "../../lib/owner-name.js";
 import { renderLayout } from "../../layouts/public-shell.js";
+import { renderPublicEmptyState } from "./public-empty.js";
 import { renderBookPage } from "./book.js";
 
 export function renderStaticPage(
@@ -11,30 +12,39 @@ export function renderStaticPage(
 ): string {
   const cfg = loadConfig();
   const ownerDisplayName = resolveOwnerDisplayName(settings, cfg.PUBLIC_OWNER_NAME);
+  const customBio =
+    settings && typeof (settings as any).about?.bio === 'string'
+      ? String((settings as any).about.bio).trim()
+      : '';
+  const effectiveBio = customBio || (cfg.PUBLIC_OWNER_BIO || '').trim();
+
   if (page === 'now') {
     return renderLayout(
       'Now',
       '/now',
-      `<div class="reading-column">
-        <h1>What I'm focused on now</h1>
-        <p class="neutral-empty-note"><em>Nothing here yet.</em></p>
-      </div>`
+      `<h1 class="pub-m-0">Now</h1>
+      ${renderPublicEmptyState('about', 'Now')}`
     );
   }
   if (page === 'about') {
+    if (!effectiveBio) {
+      return renderLayout(
+        'About',
+        '/about',
+        `<h1 class="pub-m-0">About</h1>
+        ${renderPublicEmptyState('about')}`
+      );
+    }
     const forkNoticeHtml = cfg.PUBLIC_UNOFFICIAL_FORK_NOTICE
       ? `<p class="unofficial-fork-slot" data-slot="unofficial-fork-notice"><em>${escapeHtml(cfg.PUBLIC_UNOFFICIAL_FORK_NOTICE)}</em></p>`
       : '';
     return renderLayout(
-      'About & Verified Credentials',
+      'About',
       '/about',
       `<div class="reading-column">
         <h1>About ${escapeHtml(ownerDisplayName)}</h1>
-        <p>${escapeHtml(cfg.PUBLIC_OWNER_BIO)}</p>
+        <p>${escapeHtml(effectiveBio)}</p>
         ${forkNoticeHtml}
-        <h2>Verified credentials</h2>
-        <p>A badge appears only when it can be proved: signed commits checked against GitHub, or ownership of this domain.</p>
-        <p class="neutral-empty-note"><em>Nothing has been verified yet.</em></p>
       </div>`
     );
   }
@@ -44,7 +54,7 @@ export function renderStaticPage(
       '/uses',
       `<div class="reading-column">
         <h1>Tools &amp; Stack</h1>
-        <p class="neutral-empty-note"><em>Instance stack information.</em></p>
+        ${renderPublicEmptyState('about', 'Uses')}
       </div>`
     );
   }

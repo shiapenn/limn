@@ -6,8 +6,8 @@
 | Naming | `--pub-<category>-<role>[-<variant>]` |
 | Version | `1.0.0` |
 | Primitive | 97 |
-| Semantic (per theme) | 19 |
-| Component | 48 |
+| Semantic (per theme) | 21 |
+| Component | 50 |
 
 ## Semantic Tokens (Theme-Switched)
 
@@ -16,6 +16,8 @@
 | `--pub-color-surface-canvas` | `#FFFFFF` | `#111111` |
 | `--pub-color-surface-paper` | `#FAFAFA` | `#171717` |
 | `--pub-color-surface-elevated` | `#F0F0F0` | `#222222` |
+| `--pub-color-surface-message-visitor` | `#EEF1FF` | `#1A244D` |
+| `--pub-color-surface-message-system` | `#FFFFFF` | `#111111` |
 | `--pub-color-text-primary` | `#141414` | `#F2F2F2` |
 | `--pub-color-text-secondary` | `#525252` | `#B3B3B3` |
 | `--pub-color-text-muted` | `#666666` | `#8C8C8C` |
@@ -48,6 +50,7 @@
 | `--pub-space-stack-sm` | `8px` |
 | `--pub-space-stack-md` | `16px` |
 | `--pub-space-stack-lg` | `32px` |
+| `--pub-space-thread-gap` | `12px` |
 | `--pub-size-layout-max` | `1200px` |
 | `--pub-size-reading-measure` | `68ch` |
 | `--pub-size-rail-open` | `320px` |
@@ -56,6 +59,7 @@
 | `--pub-size-story-min` | `640px` |
 | `--pub-size-icon-btn` | `44px` |
 | `--pub-size-strata-year-gutter` | `44px` |
+| `--pub-size-composer-max-height` | `144px` |
 | `--pub-radius-card` | `8px` |
 | `--pub-radius-panel-card` | `12px` |
 | `--pub-radius-pill` | `999px` |

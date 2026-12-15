@@ -440,7 +440,7 @@ describe('WP-18.13b Foundations Conformance (K75–K82)', () => {
     const homeDefault = await (await app.fetch(new Request('http://localhost/'))).text();
     const aboutDefault = await (await app.fetch(new Request('http://localhost/about'))).text();
     expect(homeDefault).toContain('Portfolio Owner');
-    expect(aboutDefault).toContain('About Portfolio Owner');
+    expect(aboutDefault).toContain('Portfolio Owner');
 
     // Set ownerDisplayName -> changes public header, About, and Home h1
     const patchRes = await app.fetch(
@@ -455,6 +455,6 @@ describe('WP-18.13b Foundations Conformance (K75–K82)', () => {
     const homeCustom = await (await app.fetch(new Request('http://localhost/'))).text();
     const aboutCustom = await (await app.fetch(new Request('http://localhost/about'))).text();
     expect(homeCustom).toContain('Ada Lovelace');
-    expect(aboutCustom).toContain('About Ada Lovelace');
+    expect(aboutCustom).toContain('Ada Lovelace');
   });
 });

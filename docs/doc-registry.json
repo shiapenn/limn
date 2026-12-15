@@ -2465,5 +2465,21 @@
     "path": "docs/design/extension-slots.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L076",
+    "title": "Screen Brief — Public Ask Chat, Narrowing & Empty States (WP-19.1e)",
+    "class": "L",
+    "path": "docs/design/briefs/public-ask-chat.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L077",
+    "title": "Spacetime Reference Audit (WP-19.1e, V131)",
+    "class": "L",
+    "path": "docs/design/briefs/spacetime-audit.md",
+    "status": "active",
+    "supersedes": null
   }
 ]
