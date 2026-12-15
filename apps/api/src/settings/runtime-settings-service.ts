@@ -36,7 +36,7 @@ interface StoredProvidersGroup {
 }
 
 export function buildEnvSeedState(cfg: AppConfig, setupCompleted: boolean): RuntimeSettingsState {
-  const defaultStatement = 'Independent builder documenting real engineering work, decisions, and outcomes.';
+  const defaultStatement = '';
   const backupDir = process.env.BACKUP_DIR || '';
   return {
     automatedAnsweringEnabled: true,

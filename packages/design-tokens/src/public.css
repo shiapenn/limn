@@ -4,6 +4,8 @@
   --pub-color-surface-canvas: #FFFFFF;
   --pub-color-surface-paper: #FAFAFA;
   --pub-color-surface-elevated: #F0F0F0;
+  --pub-color-surface-message-visitor: #EEF1FF;
+  --pub-color-surface-message-system: #FFFFFF;
   --pub-color-text-primary: #141414;
   --pub-color-text-secondary: #525252;
   --pub-color-text-muted: #666666;
@@ -31,6 +33,7 @@
   --pub-space-stack-sm: 8px;
   --pub-space-stack-md: 16px;
   --pub-space-stack-lg: 32px;
+  --pub-space-thread-gap: 12px;
   --pub-size-layout-max: 1200px;
   --pub-size-reading-measure: 68ch;
   --pub-size-rail-open: 320px;
@@ -39,6 +42,7 @@
   --pub-size-story-min: 640px;
   --pub-size-icon-btn: 44px;
   --pub-size-strata-year-gutter: 44px;
+  --pub-size-composer-max-height: 144px;
   --pub-radius-card: 8px;
   --pub-radius-panel-card: 12px;
   --pub-radius-pill: 999px;
@@ -75,6 +79,8 @@
   --pub-color-surface-canvas: #111111;
   --pub-color-surface-paper: #171717;
   --pub-color-surface-elevated: #222222;
+  --pub-color-surface-message-visitor: #1A244D;
+  --pub-color-surface-message-system: #111111;
   --pub-color-text-primary: #F2F2F2;
   --pub-color-text-secondary: #B3B3B3;
   --pub-color-text-muted: #8C8C8C;

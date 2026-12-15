@@ -346,6 +346,8 @@ export function evaluateCssArchitecture({ rootDir = DEFAULT_ROOT, baseline } = {
       const maxAllowed = loadedBaseline.rules?.[rule] ?? 0;
       if (count > maxAllowed) {
         errors.push(`[V83:${rule}] count ${count} exceeds baseline ${maxAllowed} (+${count - maxAllowed} regression).`);
+      } else if (!baseline && count < maxAllowed) {
+        errors.push(`[V83:${rule}] baseline ${maxAllowed} has slack above actual ${count} (-${maxAllowed - count}); tighten docs/design/css-baseline.json.`);
       }
     }
   } else {

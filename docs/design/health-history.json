@@ -1314,22 +1314,22 @@
         },
         "public": {
           "primitive": 97,
-          "semanticLight": 19,
-          "semanticDark": 19,
-          "component": 48,
+          "semanticLight": 21,
+          "semanticDark": 21,
+          "component": 50,
           "aliases": 6
         }
       },
       "budgets": {
-        "publicCssGzipBytes": 7209,
+        "publicCssGzipBytes": 7962,
         "publicFontsRawBytes": 73284,
         "publicFontFaces": 2,
-        "adminEntryCssGzipBytes": 22842,
-        "editorJsGzipBytes": 149186
+        "adminEntryCssGzipBytes": 22727,
+        "editorJsGzipBytes": 147996
       },
       "governance": {
         "registeredComponents": 26,
-        "adrCount": 27
+        "adrCount": 26
       }
     },
     {
@@ -1351,22 +1351,22 @@
         },
         "public": {
           "primitive": 97,
-          "semanticLight": 19,
-          "semanticDark": 19,
-          "component": 48,
+          "semanticLight": 21,
+          "semanticDark": 21,
+          "component": 50,
           "aliases": 6
         }
       },
       "budgets": {
-        "publicCssGzipBytes": 7209,
+        "publicCssGzipBytes": 7981,
         "publicFontsRawBytes": 73284,
         "publicFontFaces": 2,
-        "adminEntryCssGzipBytes": 22828,
-        "editorJsGzipBytes": 149186
+        "adminEntryCssGzipBytes": 22727,
+        "editorJsGzipBytes": 147996
       },
       "governance": {
-        "registeredComponents": 26,
-        "adrCount": 27
+        "registeredComponents": 30,
+        "adrCount": 26
       }
     },
     {
@@ -1388,59 +1388,22 @@
         },
         "public": {
           "primitive": 97,
-          "semanticLight": 19,
-          "semanticDark": 19,
-          "component": 48,
+          "semanticLight": 21,
+          "semanticDark": 21,
+          "component": 50,
           "aliases": 6
         }
       },
       "budgets": {
-        "publicCssGzipBytes": 7209,
+        "publicCssGzipBytes": 7983,
         "publicFontsRawBytes": 73284,
         "publicFontFaces": 2,
-        "adminEntryCssGzipBytes": 22852,
-        "editorJsGzipBytes": 149144
+        "adminEntryCssGzipBytes": 22727,
+        "editorJsGzipBytes": 147996
       },
       "governance": {
-        "registeredComponents": 26,
-        "adrCount": 27
-      }
-    },
-    {
-      "recordedAt": "2026-12-13",
-      "tokens": {
-        "core": {
-          "primitive": 35,
-          "semanticLight": 0,
-          "semanticDark": 0,
-          "component": 0,
-          "aliases": 0
-        },
-        "admin": {
-          "primitive": 206,
-          "semanticLight": 66,
-          "semanticDark": 66,
-          "component": 139,
-          "aliases": 49
-        },
-        "public": {
-          "primitive": 97,
-          "semanticLight": 19,
-          "semanticDark": 19,
-          "component": 48,
-          "aliases": 6
-        }
-      },
-      "budgets": {
-        "publicCssGzipBytes": 7209,
-        "publicFontsRawBytes": 73284,
-        "publicFontFaces": 2,
-        "adminEntryCssGzipBytes": 22852,
-        "editorJsGzipBytes": 149152
-      },
-      "governance": {
-        "registeredComponents": 26,
-        "adrCount": 27
+        "registeredComponents": 30,
+        "adrCount": 26
       }
     },
     {
@@ -1462,21 +1425,21 @@
         },
         "public": {
           "primitive": 97,
-          "semanticLight": 19,
-          "semanticDark": 19,
-          "component": 48,
+          "semanticLight": 21,
+          "semanticDark": 21,
+          "component": 50,
           "aliases": 6
         }
       },
       "budgets": {
-        "publicCssGzipBytes": 7209,
+        "publicCssGzipBytes": 8247,
         "publicFontsRawBytes": 73284,
         "publicFontFaces": 2,
-        "adminEntryCssGzipBytes": 22853,
-        "editorJsGzipBytes": 149157
+        "adminEntryCssGzipBytes": 22727,
+        "editorJsGzipBytes": 147996
       },
       "governance": {
-        "registeredComponents": 26,
+        "registeredComponents": 30,
         "adrCount": 27
       }
     },
@@ -1499,22 +1462,22 @@
         },
         "public": {
           "primitive": 97,
-          "semanticLight": 19,
-          "semanticDark": 19,
-          "component": 48,
+          "semanticLight": 21,
+          "semanticDark": 21,
+          "component": 50,
           "aliases": 6
         }
       },
       "budgets": {
-        "publicCssGzipBytes": 7209,
+        "publicCssGzipBytes": 8262,
         "publicFontsRawBytes": 73284,
         "publicFontFaces": 2,
-        "adminEntryCssGzipBytes": 22859,
-        "editorJsGzipBytes": 149157
+        "adminEntryCssGzipBytes": 22727,
+        "editorJsGzipBytes": 147996
       },
       "governance": {
-        "registeredComponents": 26,
-        "adrCount": 28
+        "registeredComponents": 30,
+        "adrCount": 27
       }
     },
     {
@@ -1536,26 +1499,26 @@
         },
         "public": {
           "primitive": 97,
-          "semanticLight": 19,
-          "semanticDark": 19,
-          "component": 48,
+          "semanticLight": 21,
+          "semanticDark": 21,
+          "component": 50,
           "aliases": 6
         }
       },
       "budgets": {
-        "publicCssGzipBytes": 7209,
+        "publicCssGzipBytes": 8268,
         "publicFontsRawBytes": 73284,
         "publicFontFaces": 2,
-        "adminEntryCssGzipBytes": 22917,
-        "editorJsGzipBytes": 149307
+        "adminEntryCssGzipBytes": 22727,
+        "editorJsGzipBytes": 147996
       },
       "governance": {
-        "registeredComponents": 26,
-        "adrCount": 28
+        "registeredComponents": 30,
+        "adrCount": 27
       }
     },
     {
-      "recordedAt": "2026-12-14",
+      "recordedAt": "2026-12-15",
       "tokens": {
         "core": {
           "primitive": 35,
@@ -1573,95 +1536,58 @@
         },
         "public": {
           "primitive": 97,
-          "semanticLight": 19,
-          "semanticDark": 19,
-          "component": 48,
+          "semanticLight": 21,
+          "semanticDark": 21,
+          "component": 50,
           "aliases": 6
         }
       },
       "budgets": {
-        "publicCssGzipBytes": 7209,
-        "publicFontsRawBytes": 73284,
-        "publicFontFaces": 2,
-        "adminEntryCssGzipBytes": 22913,
-        "editorJsGzipBytes": 149307
-      },
-      "governance": {
-        "registeredComponents": 26,
-        "adrCount": 28
-      }
-    },
-    {
-      "recordedAt": "2026-12-14",
-      "tokens": {
-        "core": {
-          "primitive": 35,
-          "semanticLight": 0,
-          "semanticDark": 0,
-          "component": 0,
-          "aliases": 0
-        },
-        "admin": {
-          "primitive": 206,
-          "semanticLight": 66,
-          "semanticDark": 66,
-          "component": 139,
-          "aliases": 49
-        },
-        "public": {
-          "primitive": 97,
-          "semanticLight": 19,
-          "semanticDark": 19,
-          "component": 48,
-          "aliases": 6
-        }
-      },
-      "budgets": {
-        "publicCssGzipBytes": 7209,
-        "publicFontsRawBytes": 73284,
-        "publicFontFaces": 2,
-        "adminEntryCssGzipBytes": 22916,
-        "editorJsGzipBytes": 149335
-      },
-      "governance": {
-        "registeredComponents": 26,
-        "adrCount": 28
-      }
-    },
-    {
-      "recordedAt": "2026-12-14",
-      "tokens": {
-        "core": {
-          "primitive": 35,
-          "semanticLight": 0,
-          "semanticDark": 0,
-          "component": 0,
-          "aliases": 0
-        },
-        "admin": {
-          "primitive": 206,
-          "semanticLight": 66,
-          "semanticDark": 66,
-          "component": 139,
-          "aliases": 49
-        },
-        "public": {
-          "primitive": 97,
-          "semanticLight": 19,
-          "semanticDark": 19,
-          "component": 48,
-          "aliases": 6
-        }
-      },
-      "budgets": {
-        "publicCssGzipBytes": 7209,
+        "publicCssGzipBytes": 8376,
         "publicFontsRawBytes": 73284,
         "publicFontFaces": 2,
         "adminEntryCssGzipBytes": 22940,
         "editorJsGzipBytes": 149335
       },
       "governance": {
-        "registeredComponents": 26,
+        "registeredComponents": 30,
+        "adrCount": 28
+      }
+    },
+    {
+      "recordedAt": "2026-12-15",
+      "tokens": {
+        "core": {
+          "primitive": 35,
+          "semanticLight": 0,
+          "semanticDark": 0,
+          "component": 0,
+          "aliases": 0
+        },
+        "admin": {
+          "primitive": 206,
+          "semanticLight": 66,
+          "semanticDark": 66,
+          "component": 139,
+          "aliases": 49
+        },
+        "public": {
+          "primitive": 97,
+          "semanticLight": 21,
+          "semanticDark": 21,
+          "component": 50,
+          "aliases": 6
+        }
+      },
+      "budgets": {
+        "publicCssGzipBytes": 8362,
+        "publicFontsRawBytes": 73284,
+        "publicFontFaces": 2,
+        "adminEntryCssGzipBytes": 22929,
+        "editorJsGzipBytes": 149335
+      },
+      "governance": {
+        "registeredComponents": 30,
         "adrCount": 28
       }
     }

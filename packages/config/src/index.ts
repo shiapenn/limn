@@ -206,7 +206,7 @@ export const CONFIG_SETTINGS_METADATA: readonly SettingMetadata[] = [
     key: 'PUBLIC_OWNER_STATEMENT',
     category: 'branding',
     description: 'Short positioning statement shown on the home page (OSR-09)',
-    defaultValue: 'I design and build fault-tolerant distributed storage systems, PostgreSQL infrastructure, and legible knowledge interfaces.',
+    defaultValue: '',
     exampleValue: 'Systems engineer and design technologist.',
     secret: false,
     public: true,
@@ -215,7 +215,7 @@ export const CONFIG_SETTINGS_METADATA: readonly SettingMetadata[] = [
     key: 'PUBLIC_OWNER_BIO',
     category: 'branding',
     description: 'About page biography paragraph (OSR-09)',
-    defaultValue: 'Systems engineer and design technologist building storage engines, developer tools, and accessible interfaces.',
+    defaultValue: '',
     exampleValue: 'Systems engineer and design technologist.',
     secret: false,
     public: true,
@@ -242,8 +242,8 @@ export const CONFIG_SETTINGS_METADATA: readonly SettingMetadata[] = [
     key: 'PUBLIC_UNOFFICIAL_FORK_NOTICE',
     category: 'branding',
     description: 'Mandatory notice when running an unofficial fork offering a service to others (OSR-09 §1.2)',
-    defaultValue: 'This is an unofficial fork and is not affiliated with the official project.',
-    exampleValue: 'This is an unofficial fork and is not affiliated with the official project.',
+    defaultValue: '',
+    exampleValue: '',
     secret: false,
     public: true,
   },
@@ -371,23 +371,15 @@ export const AppConfigSchema = z
     PUBLIC_API_BASE_URL: z.string().min(1).default('/api'),
     PUBLIC_SITE_NAME: z.string().min(1).default('Portfolio Sandbox'),
     PUBLIC_OWNER_NAME: z.string().min(1).default('Portfolio Owner'),
-    PUBLIC_OWNER_STATEMENT: z
-      .string()
-      .default(
-        'I design and build fault-tolerant distributed storage systems, PostgreSQL infrastructure, and legible knowledge interfaces.'
-      ),
-    PUBLIC_OWNER_BIO: z
-      .string()
-      .default(
-        'Systems engineer and design technologist building storage engines, developer tools, and accessible interfaces.'
-      ),
+    PUBLIC_OWNER_STATEMENT: z.string().default(''),
+    PUBLIC_OWNER_BIO: z.string().default(''),
     PUBLIC_SITE_LOGO_URL: z.string().default(''),
     PUBLIC_SITE_FOOTER_TEXT: z
       .string()
       .default('Powered by an open-source knowledge portfolio runtime (Apache-2.0).'),
     PUBLIC_UNOFFICIAL_FORK_NOTICE: z
       .string()
-      .default('This is an unofficial fork and is not affiliated with the official project.'),
+      .default(''),
     SESSION_SECRET: z.string().default(''),
     SECRETS_MASTER_KEY: z.string().default(''),
     ADMIN_API_TOKEN: z.string().default(''),

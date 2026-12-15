@@ -72,14 +72,13 @@ export function validateDocs(options = {}) {
       }
     }
 
-    // 2. ID validation
-    const idMatch = entry.id ? entry.id.match(/^([A-Z])(\d{3})$/) : null;
-    if (!idMatch) {
-      fail(`${prefix} Invalid ID '${entry.id}'. Must match [A-Z]\\d{3}.`);
+    // 2. ID validation (supports legacy sequential [A-Z]\d{3} AND WP-19.1g slug-based [A-Z]-[a-z0-9-]+)
+    const seqMatch = entry.id ? entry.id.match(/^([A-Z])(\d{3})$/) : null;
+    const slugMatch = !seqMatch && entry.id ? entry.id.match(/^([A-Z])-([a-z0-9][a-z0-9-]{2,48})$/) : null;
+    if (!seqMatch && !slugMatch) {
+      fail(`${prefix} Invalid ID '${entry.id}'. Must match [A-Z]\\d{3} or [A-Z]-<slug>.`);
     } else {
-      const cls = idMatch[1];
-      const num = parseInt(idMatch[2], 10);
-
+      const cls = (seqMatch || slugMatch)[1];
       if (entry.class !== cls) {
         fail(`${prefix} Class '${entry.class}' does not match ID prefix '${cls}'.`);
       }
@@ -88,9 +87,14 @@ export function validateDocs(options = {}) {
       }
       seenIds.add(entry.id);
 
-      if (classSequences[cls]) {
-        classSequences[cls].push(num);
-      } else {
+      if (seqMatch) {
+        const num = parseInt(seqMatch[2], 10);
+        if (classSequences[cls]) {
+          classSequences[cls].push(num);
+        } else {
+          fail(`${prefix} Unknown document class '${cls}'.`);
+        }
+      } else if (!classSequences[cls]) {
         fail(`${prefix} Unknown document class '${cls}'.`);
       }
     }

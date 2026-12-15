@@ -4,6 +4,7 @@ import { escapeHtml, sanitizeHttpUrl } from "../../lib/html.js";
 import { renderLayout } from "../../layouts/public-shell.js";
 import { renderNotFoundPage } from "./not-found.js";
 import { renderEntryDetailPage } from "./entry.js";
+import { renderPublicEmptyState } from "./public-empty.js";
 import { STRINGS_EN } from "../../strings.js";
 
 function renderBuildCtasHtml(buildMeta: any): string {
@@ -117,21 +118,12 @@ export async function renderBuildPage(repo: WebDataClient): Promise<string> {
   );
 
   const content = `
-    <h1 class="pub-m-0">Build</h1>
-    <p class="pub-muted pub-m-0">Things I've shipped and keep improving, with a log of how each one changed.</p>
+    <h1 class="pub-m-0">${escapeHtml(STRINGS_EN.publicSections.build.label)}</h1>
+    ${buildBlocks.length > 0 ? `<p class="pub-muted pub-m-0">Things I've shipped and keep improving, with a log of how each one changed.</p>` : ''}
     ${
       buildBlocks.length > 0
         ? buildBlocks.join('\n')
-        : `
-      <div class="empty-state pub-empty pub-mt-md">
-        <p class="pub-m-0">${escapeHtml(STRINGS_EN.build.emptyTitle)}</p>
-        <p class="pub-muted pub-m-0">${escapeHtml(STRINGS_EN.build.emptyBody)}</p>
-        <div class="pub-row">
-          <a href="/work" class="btn btn-secondary">Explore Technical Work</a>
-          <a href="/?ask=1" class="btn">Ask</a>
-        </div>
-      </div>
-    `
+        : renderPublicEmptyState('build')
     }
   `;
 

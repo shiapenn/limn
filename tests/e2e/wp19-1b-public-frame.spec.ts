@@ -333,8 +333,18 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
+    await page.route('**/api/ask', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ tier: 'direct_answer', answer: 'Advisory locks serialize concurrent workers.', citations: [] }),
+      })
+    );
     await page.goto('/work/redis-distributed-locks-2021?ask=1', { waitUntil: 'load' });
     await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
+    await page.fill('#pub-ask-panel-q', 'How did locks work?');
+    await page.click('#pub-ask-panel-submit');
+    await expect(page.locator('#pub-ask-thread [data-c="ChatMessage"][data-role="system"]').first()).toBeVisible();
 
     for (const theme of ['light', 'dark'] as const) {
       await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
@@ -342,22 +352,23 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
         const panel = document.getElementById('pub-ask-panel')!;
         const scopeEl = panel.querySelector('.pub-ask-scope')!;
         const asOfEl = panel.querySelector('.pub-ask-asof-row')!;
+        const thread = panel.querySelector('#pub-ask-thread')!;
+        const firstMsg = panel.querySelector('#pub-ask-thread [data-c="ChatMessage"][data-role="system"]')!;
         const textarea = panel.querySelector('textarea#pub-ask-panel-q')!;
-        const answer = panel.querySelector('#pub-ask-panel-live')!;
         return {
           scopeTop: scopeEl.getBoundingClientRect().top,
           asOfTop: asOfEl.getBoundingClientRect().top,
+          threadTop: thread.getBoundingClientRect().top,
           textareaTop: textarea.getBoundingClientRect().top,
-          answerTop: answer.getBoundingClientRect().top,
           scopeSlug: panel.getAttribute('data-scope-slug') || '',
           panelBg: getComputedStyle(panel).backgroundColor,
-          answerBg: getComputedStyle(answer).backgroundColor,
-          hasAnswerBody: Boolean(panel.querySelector('#pub-ask-answer-body')?.textContent?.trim()),
+          answerBg: getComputedStyle(firstMsg).backgroundColor,
+          hasAnswerBody: Boolean(firstMsg?.textContent?.trim()),
         };
       });
       expect(askCheck.scopeTop).toBeLessThan(askCheck.asOfTop);
-      expect(askCheck.asOfTop).toBeLessThan(askCheck.textareaTop);
-      expect(askCheck.textareaTop).toBeLessThan(askCheck.answerTop);
+      expect(askCheck.asOfTop).toBeLessThan(askCheck.threadTop);
+      expect(askCheck.threadTop).toBeLessThan(askCheck.textareaTop);
       expect(askCheck.scopeSlug).toBe('redis-distributed-locks-2021');
       expect(askCheck.answerBg, `distinct answer surface in ${theme}`).not.toBe(askCheck.panelBg);
       expect(askCheck.hasAnswerBody).toBe(true);

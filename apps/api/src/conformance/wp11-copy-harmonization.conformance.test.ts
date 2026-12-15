@@ -108,11 +108,8 @@ describe('WP-11.5 Conformance: Copy Harmonization & Spec-Jargon Removal (2026102
     expect(bookHtml).toContain('>Book a conversation</h1>');
     expect(bookHtml).not.toContain('Book office hours');
 
-    // 2. Standardized outcome chips
-    expect(workHtml).toContain('>Worked</a>');
-    expect(workHtml).toContain('>Partly worked</a>');
-    expect(workHtml).toContain(">Didn't work</a>");
-    expect(workHtml).toContain('>Unresolved</a>');
+    // 2. Standardized outcome chips (V132: data-derived with counts)
+    expect(workHtml).toMatch(/>Worked \(\d+\)<\/a>/);
     // Ensure retired labels are absent
     expect(workHtml).not.toContain('Worked partly');
     expect(workHtml).not.toContain("What didn't work (Failed)");
@@ -121,7 +118,7 @@ describe('WP-11.5 Conformance: Copy Harmonization & Spec-Jargon Removal (2026102
     const entryRes = await app.request('/work/case-worked');
     const entryHtml = await entryRes.text();
     expect(entryHtml).toContain('Ask about this entry');
-    expect(entryHtml).toContain('<button type="submit" class="btn pub-btn-full">Ask</button>');
+    expect(entryHtml).toContain('data-pub-open-ask="entry"');
   });
 
   it('[CP-02] Removal of spec & schema jargon: no section numbers, data-role attributes, neutral structured chips', async () => {
@@ -238,19 +235,18 @@ describe('WP-11.5 Conformance: Copy Harmonization & Spec-Jargon Removal (2026102
     const repo = new InMemoryPortfolioRepository();
     const app = createTestWeb(repo);
 
-    // 1. /now: neutral empty fallback
+    // 1. /now: unified empty template (V132)
     const nowRes = await app.request('/now');
     const nowHtml = await nowRes.text();
-    expect(nowHtml).toContain("What I'm focused on now");
-    expect(nowHtml).toContain('Nothing here yet.');
+    expect(nowHtml).toContain('Nothing published yet');
     expect(nowHtml).not.toContain('Building a personal engine for high-agency work');
     expect(nowHtml).not.toContain('Ship living-portfolio v0.1');
 
-    // 2. /about: no unconditional verified badges without proof
+    // 2. /about: fresh install uses unified empty template with zero fabricated credentials
     const aboutRes = await app.request('/about');
     const aboutHtml = await aboutRes.text();
-    expect(aboutHtml).toContain('Verified credentials');
-    expect(aboutHtml).toContain('Nothing has been verified yet.');
+    expect(aboutHtml).toContain('Nothing published yet');
+    expect(aboutHtml).not.toContain('Verified on GitHub');
     expect(aboutHtml).not.toContain('GitHub @shiapeng');
     expect(aboutHtml).not.toContain('keybase:shiapeng');
     expect(aboutHtml).not.toContain('(§6.1)');
@@ -259,7 +255,7 @@ describe('WP-11.5 Conformance: Copy Harmonization & Spec-Jargon Removal (2026102
     const usesRes = await app.request('/uses');
     const usesHtml = await usesRes.text();
     expect(usesHtml).toContain('Tools &amp; Stack');
-    expect(usesHtml).toContain('Instance stack information.');
+    expect(usesHtml).toContain('Nothing published yet');
     expect(usesHtml).not.toContain('M3 Max MacBook Pro 16"');
     expect(usesHtml).not.toContain('Helix + Neovim');
   });

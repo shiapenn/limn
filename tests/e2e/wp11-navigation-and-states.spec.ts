@@ -159,7 +159,7 @@ test.describe.serial('WP-11.2: Navigation Redesign & System States (20261020-UX-
     const emptyState = page.locator('.empty-state');
     await expect(emptyState).toBeVisible();
 
-    const resetBtn = emptyState.locator('a:has-text("Reset all filters")');
+    const resetBtn = emptyState.locator('a:has-text("Clear filters")');
     await expect(resetBtn).toBeVisible();
     await resetBtn.click();
 

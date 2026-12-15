@@ -4,7 +4,7 @@ import { renderStatusLine } from '../../components/index.js';
 import type { SettingsModuleManifest } from '../registry.js';
 
 export const HomeConfigSchema = z.object({
-  statement: z.string().default('Independent builder documenting real engineering work, decisions, and outcomes.'),
+  statement: z.string().default(''),
   featuredCount: z.number().int().min(0).max(20).default(3),
   recentCount: z.number().int().min(1).max(50).default(10),
   featuredSlugs: z.custom<string[]>((v) => Array.isArray(v)).default([]),
@@ -21,7 +21,7 @@ export const homeModule: SettingsModuleManifest<HomeConfig> = {
   route: '/admin/settings/home',
   version: 1,
   defaults: {
-    statement: 'Independent builder documenting real engineering work, decisions, and outcomes.',
+    statement: '',
     featuredCount: 3,
     recentCount: 10,
     featuredSlugs: [],

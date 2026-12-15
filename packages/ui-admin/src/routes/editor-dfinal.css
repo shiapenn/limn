@@ -66,9 +66,6 @@
 .lp-prose .ProseMirror h2,
 .lp-prose .ProseMirror h3 {
   padding-top: var(--lp-space-inset-item-x);
-  line-height: var(--lp-font-line-24);
-}
-.lp-prose .ProseMirror h1 {
   line-height: var(--lp-font-line-32);
 }
 .lp-history-banner {

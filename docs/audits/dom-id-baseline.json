@@ -126,6 +126,9 @@
       "panel-history",
       "panel-structure",
       "plan-paid-est",
+      "pub-ask-answer-body",
+      "pub-ask-facets",
+      "pub-ask-panel-live",
       "publish-dialog",
       "publish-dialog-alert",
       "publish-dialog-backdrop",
@@ -191,17 +194,19 @@
       "topology-conflicts-card",
       "topology-status-msg"
     ],
-    "removedDataTestIds": [],
+    "removedTestIds": [],
     "removedDataHooks": [
       "data-active",
+      "data-answer-state",
       "data-banner",
       "data-dialog-step-heading",
+      "data-entry-row",
       "data-id",
       "data-level",
+      "data-slot",
       "data-status",
       "data-theme-label",
-      "data-vis",
-      "data-entry-row"
+      "data-vis"
     ]
   },
   "allIds": [
