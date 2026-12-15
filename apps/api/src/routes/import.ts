@@ -313,10 +313,30 @@ export function createImportRoutes(
     return c.json({ paused: true, job: updated });
   });
 
-  // 8. Legacy / Bulk import items batch (Preserved for compatibility)
+  // 8. Legacy / Bulk import items batch (Preserved for compatibility; WP-18.14d V121 one-shot jobId + V119(c) H1 strip)
+  const consumedBatchJobs = new Map<string, { importedCount: number; completedAt: string }>();
+
+  router.get('/batch/:jobId', (c) => {
+    const jobId = c.req.param('jobId');
+    const rec = consumedBatchJobs.get(jobId);
+    if (!rec) return c.json({ consumed: false }, 200);
+    return c.json({ consumed: true, ...rec }, 200);
+  });
+
   router.post('/batch', async (c) => {
-    const { items, publishAsIs } = await c.req.json();
+    const { items, publishAsIs, jobId } = await c.req.json();
     if (!Array.isArray(items)) return c.json({ error: 'Items array required' }, 400);
+    const normalizedJobId = typeof jobId === 'string' && jobId.trim() ? jobId.trim() : null;
+    if (normalizedJobId && consumedBatchJobs.has(normalizedJobId)) {
+      return c.json(
+        {
+          error: 'Import batch already committed',
+          code: 'IMPORT_JOB_CONSUMED',
+          ...consumedBatchJobs.get(normalizedJobId),
+        },
+        409
+      );
+    }
 
     if (publishAsIs) {
       for (const item of items) {
@@ -340,14 +360,20 @@ export function createImportRoutes(
       }
     }
 
+    const normStr = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
     const imported = [];
     for (const item of items) {
       const slug = item.slug || `import-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-      const bodyMd = String(item.body_md || '');
+      const resolvedTitle = String(item.title || slug.replace(/-/g, ' '));
+      let bodyMd = String(item.body_md || '');
+      const h1Match = bodyMd.match(/^\s*#\s+([^\r\n]+)(?:\r?\n|$)/);
+      if (h1Match && normStr(h1Match[1]) === normStr(resolvedTitle)) {
+        bodyMd = bodyMd.slice(h1Match[0].length).replace(/^\r?\n+/, '');
+      }
       const { entry, revision } = await repo.createEntry(
         {
           slug,
-          title: item.title || slug.replace(/-/g, ' '),
+          title: resolvedTitle,
           profile: item.profile || 'case-study',
           view: 'article',
           visibility: publishAsIs ? 'public' : 'private',
@@ -369,7 +395,14 @@ export function createImportRoutes(
       imported.push({ entry, revision, chunksCount: chunks.length });
     }
 
-    return c.json({ importedCount: imported.length, entries: imported }, 201);
+    if (normalizedJobId) {
+      consumedBatchJobs.set(normalizedJobId, {
+        importedCount: imported.length,
+        completedAt: new Date().toISOString(),
+      });
+    }
+
+    return c.json({ importedCount: imported.length, entries: imported, jobId: normalizedJobId }, 201);
   });
 
   return router;

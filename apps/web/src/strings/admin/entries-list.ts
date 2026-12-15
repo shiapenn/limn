@@ -4,7 +4,7 @@
 export const ENTRIES_LIST_STRINGS = {
   pageTitle: 'Entries',
   heading: 'Entries',
-  lead: 'Browse, filter, and manage your portfolio entries across drafts, unlisted, and public records.',
+  lead: 'Manage drafts, unlisted, and public entries.',
   newEntryLabel: 'New entry',
   filters: {
     stateLabel: 'State',

@@ -43,7 +43,7 @@ const BUILTIN_DESTINATIONS: AdminNavDestination[] = [
   { id: 'today', group: 'Write', href: '/admin', label: 'Today', icon: 'sun', order: 1 },
   { id: 'entries', group: 'Write', href: '/admin/entries', label: 'Entries', icon: 'file-text', order: 2 },
   { id: 'media', group: 'Write', href: '/admin/media', label: 'Media', icon: 'image', order: 3 },
-  { id: 'import', group: 'Write', href: '/admin/import', label: 'Import', icon: 'upload', order: 4 },
+  { id: 'import', group: 'Write', href: '/admin/entries/import', label: 'Import', icon: 'upload', order: 4 },
   { id: 'pages', group: 'Write', href: '/admin/pages', label: 'Pages', icon: 'file-text', order: 4 },
   { id: 'inbox', group: 'Respond', href: '/admin/inbox', label: 'Inbox', icon: 'inbox', order: 5 },
   { id: 'bookings', group: 'Respond', href: '/admin/bookings', label: 'Bookings', icon: 'clock', order: 6 },
@@ -376,7 +376,7 @@ export function renderAdminShell(
   ${renderIconSprite()}
   ${stagingBanner}
   <a href="#main-content" class="skip-link">Skip to main content</a>
-  <header class="lp-admin-header" role="banner" data-shell-topbar="true">
+  <header class="lp-admin-header" role="banner" data-shell-topbar="true"${options?.template === 'editor' ? ' data-editor-header="true"' : ''}>
     <div class="lp-admin-header-start">
       ${launcherHtml}
       ${brandHtml}

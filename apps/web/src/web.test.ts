@@ -110,7 +110,7 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
     expect(askHtml).toContain('aria-live="polite"');
 
     const adminHtml = await renderAdminEntriesPage(repo, { isNew: true });
-    expect(adminHtml).toContain('id="ref-entry-list"');
+    expect(adminHtml).toContain('id="ref-history-list"');
     expect(adminHtml).toContain('id="ref-main"');
     expect(adminHtml).toContain('id="ref-field-title"');
     expect(adminHtml).toContain('id="ref-field-body"');
@@ -135,7 +135,8 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
 
   it('renders unified Reference Editor with entry fields, Structure guidance, and action controls (20261020-UX-07, WP-15.4)', async () => {
     const adminHtml = await renderAdminEntriesPage(repo, { isNew: true });
-    expect(adminHtml).toContain('id="ref-btn-new-entry"');
+    expect(adminHtml).toContain('id="ref-btn-save"');
+    expect(adminHtml).not.toContain('id="ref-btn-history"');
     expect(adminHtml).toContain('id="ref-field-title"');
     expect(adminHtml).toContain('id="ref-field-body"');
     expect(adminHtml).toContain('id="ref-btn-save"');
@@ -690,7 +691,7 @@ console.log(x);
     it('4. Admin entries page renders editor workspace with status line and editor controls (20261020-UI-01, 20261020-UI-06, WP-15.4)', async () => {
       const html = await renderAdminEntriesPage(repo, { isNew: true });
       expect(html).toContain('id="ref-main"');
-      expect(html).toContain('id="ref-status-line"');
+      expect(html).toContain('id="ref-history-banner"');
       expect(html).toContain('id="ref-field-title"');
       expect(html).toContain('id="ref-field-body"');
       expect(html).toContain('id="ref-btn-save"');

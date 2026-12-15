@@ -153,12 +153,6 @@ ${renderTabs({
     title: EDITOR_STRINGS.structureDrawer.title,
     bodyHtml: structureBody,
     position: 'right',
-  })}
-  ${renderDrawer({
-    id: 'ref-history-drawer',
-    title: EDITOR_STRINGS.historyDrawer.title,
-    bodyHtml: `<p id="ref-history-empty" class="lp-field-help">${escapeHtml(EDITOR_STRINGS.historyDrawer.empty)}</p><ul id="ref-history-list" class="lp-entry-list"></ul>`,
-    position: 'right',
   })}`;
 }
 

@@ -34,13 +34,12 @@ describe('WP-18.6 Import stepper polish canaries', () => {
     expect(IMPORT_SCRIPT).toContain('reviewed');
   });
 
-  it('[3-DONE-SCREEN-NEXT-STEPS] renders dedicated Done screen with StatusLine and What next? 3 items (no Back to Today)', async () => {
+  it('[3-DONE-SCREEN-NEXT-STEPS] renders dedicated Done screen with StatusLine and two next actions (WP-18.14d V121)', async () => {
     const html = await renderAdminImportPage(stubRepo);
     expect(html).toContain('id="import-step-done"');
-    expect(html).toContain('What next?');
     expect(html).toContain('/admin/entries');
-    expect(html).toContain('/admin/audit');
     expect(html).toContain('id="btn-import-another"');
+    expect(html).not.toContain('Check for contradictions');
     expect(html).not.toContain('Back to Today');
     expect(IMPORT_SCRIPT).toContain("setStep('done')");
   });

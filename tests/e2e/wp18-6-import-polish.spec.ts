@@ -33,16 +33,16 @@ test.describe('WP-18.6 Import stepper polish E2E', () => {
     expect(await page.locator('#triage-profile-0').inputValue()).toBe('decision-record');
     expect(await page.locator('#triage-date-0').inputValue()).toBe('2026-10-15');
 
-    // Commit -> dedicated Done screen with StatusLine and "What next?" 3 items (V22: no Back to Today)
+    // Commit -> dedicated Done screen with V121 2-action footer (View entries + Import more, no Contradictions)
     await page.click('#btn-commit-batch');
     await expect(page.locator('#import-step-done')).toBeVisible();
     await expect(page.locator('#import-step-triage')).toBeHidden();
     await expect(page.locator('#import-done-summary')).toContainText('Imported 1 entry as a private draft.');
 
-    const nextItems = page.locator('#import-done-next-steps [data-c="Item"]');
-    await expect(nextItems).toHaveCount(2);
     await expect(page.locator('#btn-import-view-entries')).toBeVisible();
+    await expect(page.locator('#btn-import-another')).toBeVisible();
     await expect(page.locator('#btn-import-return-today')).toHaveCount(0);
+    await expect(page.locator('#import-step-done a[href*="/admin/audit"]')).toHaveCount(0);
 
     // Clicking "Import more material" resets cleanly to Step 1
     await page.click('#btn-import-another');

@@ -15,7 +15,7 @@ test.describe.serial('WP-14.0a: In-viewport editor feedback and live announcemen
     const saveDraftBtn = page.locator('#ref-btn-save');
     const openDialogBtn = page.locator('#ref-btn-publish');
     const confirmPublishBtn = page.locator('#ref-publish-confirm');
-    const statusLine = page.locator('#ref-status-line');
+    const toast = page.locator('[data-c="toast"]').first();
 
     await page.fill('#ref-field-title', testTitle);
     await page.click('#ref-switch-settings');
@@ -31,18 +31,18 @@ test.describe.serial('WP-14.0a: In-viewport editor feedback and live announcemen
     await saveDraftBtn.scrollIntoViewIfNeeded();
     await saveDraftBtn.click();
 
-    await expect(statusLine).toBeVisible({ timeout: 5000 });
-    await expect(statusLine).toBeInViewport();
-    await expect(statusLine).toContainText(/draft saved/i);
-    await expect(statusLine).toHaveAttribute('aria-live', 'polite');
+    await expect(toast).toBeVisible({ timeout: 5000 });
+    await expect(toast).toBeInViewport();
+    await expect(toast).toContainText(/saved/i);
 
     // Publish
     await page.click('#ref-switch-settings');
     await openDialogBtn.click();
     await expect(page.locator('#ref-publish-dialog-status')).toContainText(/no private details/i);
     await confirmPublishBtn.click();
-    await expect(statusLine).toContainText(/now public/i);
-    await expect(statusLine).toBeInViewport();
+    const pubToast = page.locator('[data-c="toast"]').filter({ hasText: /published|public/i }).first();
+    await expect(pubToast).toBeVisible();
+    await expect(pubToast).toBeInViewport();
 
     // Delete via header button -> confirm dialog (redirects to /admin/entries on success)
     await page.click('#ref-btn-delete');

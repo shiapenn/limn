@@ -2481,5 +2481,37 @@
     "path": "docs/design/briefs/spacetime-audit.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L078",
+    "title": "ADR-028 Admin Navigation and Back-Button Contract",
+    "class": "L",
+    "path": "docs/adr/ADR-028-navigation-contract.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L079",
+    "title": "Admin Navigation Contract Table",
+    "class": "L",
+    "path": "docs/design/navigation.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L080",
+    "title": "Entries Toolbar and Creation Menu Brief",
+    "class": "L",
+    "path": "docs/design/briefs/entries-toolbar-brief.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L081",
+    "title": "Admin Modules Jobs To Be Done",
+    "class": "L",
+    "path": "docs/design/briefs/jtbd-admin-modules.md",
+    "status": "active",
+    "supersedes": null
   }
 ]

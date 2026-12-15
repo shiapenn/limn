@@ -33,7 +33,7 @@ test.describe.serial('WP-14.0: Client bundling and entry handler migration', () 
     await saveDraftBtn.scrollIntoViewIfNeeded();
     await saveDraftBtn.click();
 
-    const editorStatusLine = page.locator('#ref-status-line');
+    const editorStatusLine = page.locator('[data-c="toast"]').first();
     await expect(editorStatusLine).toBeVisible({ timeout: 5000 });
     await expect(editorStatusLine).toContainText(/draft saved/i);
   });

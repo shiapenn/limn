@@ -270,7 +270,7 @@ export const WP17_MANIFEST: ManifestEntry[] = [
   },
   {
     id: 'import-add',
-    route: '/admin/import',
+    route: '/admin/entries/import',
     archetype: 'form',
     stateLabel: 'Import entries (Step 1 of 2: Add material)',
     assertion: '2-step Import Add material with persistent supported-types hint above result and no Load sample button (V77/K112)',
@@ -283,7 +283,7 @@ export const WP17_MANIFEST: ManifestEntry[] = [
   },
   {
     id: 'import-review',
-    route: '/admin/import',
+    route: '/admin/entries/import',
     archetype: 'form',
     stateLabel: 'Import entries (Step 2 of 2: Review)',
     assertion: 'Review step shows N of M reviewed counter, Include all bulk action, no synthetic confidence labels (V77/K112/K113)',
@@ -297,7 +297,7 @@ export const WP17_MANIFEST: ManifestEntry[] = [
   },
   {
     id: 'import-done',
-    route: '/admin/import',
+    route: '/admin/entries/import',
     archetype: 'form',
     stateLabel: 'Import entries (Done screen)',
     assertion: 'Dedicated Done screen with View entries CTA and next steps (V77/K112)',
@@ -311,7 +311,7 @@ export const WP17_MANIFEST: ManifestEntry[] = [
   },
   {
     id: 'import-file-errors',
-    route: '/admin/import',
+    route: '/admin/entries/import',
     archetype: 'form',
     stateLabel: 'Import entries (Per-file upload errors)',
     assertion: 'Supported-types hint stacked above N documents parsed, M errors and per-file errors (V77/K112)',
@@ -906,16 +906,16 @@ export const WP17_MANIFEST: ManifestEntry[] = [
   },
   {
     id: 'entries-import-button',
-    route: '/admin/entries?state=draft',
+    route: '/admin/entries',
     archetype: 'list',
-    stateLabel: 'Entries list (Import secondary action)',
-    assertion: 'Entries header shows secondary Import button next to primary New entry (K114)',
-    checkIds: ['K114'],
+    stateLabel: 'Entries list (New entry menu with Import)',
+    assertion: 'Entries header shows primary New entry menu button with Import inside popover (V120, K114)',
+    checkIds: ['K114', 'K157'],
     action: 'entries-import-button',
-    markerSelector: '#btn-entries-import',
+    markerSelector: '#btn-entries-new',
     preconditions: [
-      { selector: '#btn-entries-import', description: 'Secondary Import button must be visible in header' },
-      { selector: '#btn-entries-new', description: 'Primary New entry button must be visible in header' },
+      { selector: '#btn-entries-new', description: 'Primary New entry menu button must be visible in header' },
+      { selector: '#entries-new-menu', description: 'New entry menu popover with Import action must be visible when opened' },
     ],
   },
   {
@@ -1456,8 +1456,8 @@ export async function navigateToManifestEntry(
     await page.locator('#wizard-step-6:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
     await page.locator('#wizard-step-6 .lp-choice').nth(2).click();
   } else if (entry.action === 'entries-import-button') {
-    await page.selectOption('#entries-filter-state', 'private');
-    await page.waitForTimeout(300);
+    await page.locator('#btn-entries-new').click();
+    await page.locator('#entries-new-menu:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'entries-empty') {
     await page.fill('#entries-search', '__no_matching_entry_wp18_13e__');
     await page.locator('#entries-empty-state:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
@@ -1482,7 +1482,7 @@ export async function navigateToManifestEntry(
     await page.selectOption('#entries-filter-type', 'build');
     await page.waitForTimeout(300);
   } else if (entry.action === 'editor-drawer-launcher') {
-    const drawerBtn = page.locator('#ref-sidebar-toggle').first();
+    const drawerBtn = page.locator('#ref-btn-history').first();
     await drawerBtn.waitFor({ state: 'visible', timeout: 5000 });
     await drawerBtn.click();
     await page.locator('#ref-entries-drawer:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });

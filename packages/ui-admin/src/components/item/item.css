@@ -242,6 +242,7 @@ a.lp-item:active::after,
   line-height: var(--lp-font-line-20);
   color: var(--text-2);
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .lp-item-body,
@@ -253,6 +254,7 @@ a.lp-item:active::after,
   font-size: var(--lp-font-size-14);
   line-height: var(--lp-size-icon-md);
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .lp-item-segments {

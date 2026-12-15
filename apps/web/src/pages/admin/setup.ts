@@ -25,6 +25,7 @@ export function renderAdminSetupPage(): string {
           <h1 class="lp-page-title" data-rel="title">${WIZARD_STRINGS.step1.title}</h1>
           <p class="lp-page-description" data-rel="description">${WIZARD_STRINGS.step1.subtitle}</p>
         </div>
+        ${renderStatusLine({ id: 'setup-step1-status', message: '', tone: 'ok' })}
 
         <form id="admin-setup-form" class="lp-stack lp-gap-group">
           <div class="lp-stack lp-gap-related">

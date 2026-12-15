@@ -143,7 +143,7 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
         await page.locator('#totp-enrolment-container').waitFor({ state: 'visible', timeout: 8000 });
         await page.fill('#confirm-totp-code', computeTotp(TEST_TOTP_SECRET));
         await page.click('#btn-confirm-totp');
-        await expect(page.locator('#setup-status')).toBeVisible();
+        await expect(page.locator('#setup-step1-status')).toBeVisible();
       } else if (page.url().includes('/admin/login')) {
         await page.fill('#login-username', TEST_USERNAME);
         await page.fill('#login-password', TEST_PASSWORD);

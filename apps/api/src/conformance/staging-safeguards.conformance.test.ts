@@ -146,7 +146,7 @@ describe('Staging Safeguards & DEPLOYMENT_CLASS Handling (OSR-19, Gate G3, Spec 
       process.env.DEPLOYMENT_CLASS = 'staging';
 
       const { app } = createWebApp({ client: createTestClient() });
-      const res = await app.request('/admin/import');
+      const res = await app.request('/admin/entries/import');
       expect(res.status).toBe(200);
       const html = await res.text();
 

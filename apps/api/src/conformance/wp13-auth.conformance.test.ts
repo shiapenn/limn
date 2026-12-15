@@ -5,6 +5,7 @@ import { CONFIG_SETTINGS_METADATA, AppConfigSchema } from '@living-portfolio/con
 import { renderAdminSetupPage } from '@living-portfolio/web';
 import { createApp } from '../app.js';
 import { computeTotpCode, hashPassword, sha256Hex } from '../auth/security.js';
+import { base32ToHex } from '../auth/totp.js';
 
 describe('WP-13.1 Conformance: Real Authenticator Enrolment', () => {
   it('Setup generates valid base32 TOTP secret and otpauth URI', async () => {
@@ -28,7 +29,7 @@ describe('WP-13.1 Conformance: Real Authenticator Enrolment', () => {
     expect(data.configured).toBe(true);
     expect(data.username).toBe('alice_owner');
     // Hex secret
-    expect(data.totpSecret).toMatch(/^[0-9a-f]{40}$/i);
+    expect(data.totpSecret).toBeUndefined();
     // Base32 secret (20 bytes = 32 chars in Base32)
     expect(data.totpSecretBase32).toMatch(/^[A-Z2-7]{32}$/);
     // OTPAuth URI
@@ -69,7 +70,7 @@ describe('WP-13.1 Conformance: Real Authenticator Enrolment', () => {
     expect(auth.isSetupCompleted()).toBe(false);
 
     // 2. Valid TOTP code completes setup
-    const validCode = computeTotpCode(setupData.totpSecret);
+    const validCode = computeTotpCode(base32ToHex(setupData.totpSecretBase32));
     const goodConfirmRes = await app.request('/api/auth/totp/confirm', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -105,7 +106,7 @@ describe('WP-13.2 Conformance: Session from Setup', () => {
     expect(setupRes.status).toBe(201);
     const setupData = await setupRes.json();
 
-    const validCode = computeTotpCode(setupData.totpSecret);
+    const validCode = computeTotpCode(base32ToHex(setupData.totpSecretBase32));
     const confirmRes = await app.request('/api/auth/totp/confirm', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -184,7 +185,7 @@ describe('WP-13.3 Conformance: Credentials Screen & Recovery Codes', () => {
     expect(account.recoveryCodeHashes).not.toContain(setupData.recoveryCodes[0]);
 
     // Confirm TOTP to mark setup completed
-    const validTotp = computeTotpCode(setupData.totpSecret);
+    const validTotp = computeTotpCode(base32ToHex(setupData.totpSecretBase32));
     const confirmRes = await app.request('/api/auth/totp/confirm', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -297,7 +298,7 @@ describe('WP-13.3 Conformance: Credentials Screen & Recovery Codes', () => {
     expect(setupRes.status).toBe(201);
     const setupData = await setupRes.json();
 
-    const validTotp = computeTotpCode(setupData.totpSecret);
+    const validTotp = computeTotpCode(base32ToHex(setupData.totpSecretBase32));
     await app.request('/api/auth/totp/confirm', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -345,7 +346,7 @@ describe('WP-13.3 Conformance: Credentials Screen & Recovery Codes', () => {
     });
     expect(setupRes.status).toBe(201);
     const setupData = await setupRes.json();
-    const validTotp = computeTotpCode(setupData.totpSecret);
+    const validTotp = computeTotpCode(base32ToHex(setupData.totpSecretBase32));
     await app.request('/api/auth/totp/confirm', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -464,7 +465,7 @@ describe('WP-13.3 Conformance: Credentials Screen & Recovery Codes', () => {
     const confirmRes = await app.request('/api/auth/totp/confirm', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: computeTotpCode(setupData.totpSecret) }),
+      body: JSON.stringify({ code: computeTotpCode(base32ToHex(setupData.totpSecretBase32)) }),
     });
     const confirmData = await confirmRes.json();
     expect(confirmData.authenticated).toBe(true);
@@ -511,7 +512,7 @@ describe('WP-13.3 Conformance: Credentials Screen & Recovery Codes', () => {
     const confirmRes = await app.request('/api/auth/totp/confirm', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: computeTotpCode(setupData.totpSecret) }),
+      body: JSON.stringify({ code: computeTotpCode(base32ToHex(setupData.totpSecretBase32)) }),
     });
     const confirmCookie = confirmRes.headers.get('set-cookie') || '';
     const csrfToken = (await confirmRes.json()).csrfToken;
@@ -590,7 +591,7 @@ describe('WP-13.4 Conformance: Persist Wizard Choices via Settings API', () => {
     expect(setupRes.status).toBe(201);
     const setupData = await setupRes.json();
 
-    const validTotp = computeTotpCode(setupData.totpSecret);
+    const validTotp = computeTotpCode(base32ToHex(setupData.totpSecretBase32));
     const confirmRes = await app.request('/api/auth/totp/confirm', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -681,7 +682,7 @@ describe('WP-13.4 Conformance: Persist Wizard Choices via Settings API', () => {
       }),
     });
     const setupData = await setupRes.json();
-    const totpCode = computeTotpCode(setupData.totpSecret);
+    const totpCode = computeTotpCode(base32ToHex(setupData.totpSecretBase32));
     const confirmRes = await app.request('/api/auth/totp/confirm', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -796,7 +797,7 @@ describe('WP-13.9 Conformance: Honest Wizard Controls in Default Install (UX-33,
     const confirmRes = await app.request('/api/auth/totp/confirm', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: computeTotpCode(setupData.totpSecret) }),
+      body: JSON.stringify({ code: computeTotpCode(base32ToHex(setupData.totpSecretBase32)) }),
     });
     const confirmData = await confirmRes.json();
     const setCookie = confirmRes.headers.get('set-cookie') || '';
@@ -836,7 +837,7 @@ describe('WP-13.9 Conformance: Honest Wizard Controls in Default Install (UX-33,
     const confirmRes = await app.request('/api/auth/totp/confirm', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: computeTotpCode(setupData.totpSecret) }),
+      body: JSON.stringify({ code: computeTotpCode(base32ToHex(setupData.totpSecretBase32)) }),
     });
     const confirmData = await confirmRes.json();
     const setCookie = confirmRes.headers.get('set-cookie') || '';

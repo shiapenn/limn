@@ -71,7 +71,7 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
   test('1. First-run setup wizard: Step 1 Owner Account Setup & Credentials (UX-26, UX-30)', async () => {
     // Navigating unauthenticated to /admin redirects to /admin/setup
     await sharedPage.goto('/admin');
-    await expect(sharedPage).toHaveURL(/\/admin\/setup$/);
+    await expect(sharedPage).toHaveURL(/\/admin\/setup(?:\?step=1)?$/);
     await expect(sharedPage.locator('#wizard-step-1 h1')).toContainText('Owner Account Setup');
 
     // Fill in setup form (leave TOTP secret blank to exercise server-side random generation)
@@ -97,26 +97,22 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
     const confirmError = sharedPage.locator('#totp-confirm-error');
     await expect(confirmError).toBeVisible();
     await expect(confirmError).toContainText('Check the 6-digit code');
-    await expect(sharedPage.locator('#setup-status')).toBeHidden();
+    await expect(sharedPage.locator('#setup-step1-status')).toBeHidden();
 
-    // Entering the correct TOTP code completes setup
+    // Entering the correct TOTP code completes Step 1 (V113: single Step-1 status line, no "Setup Completed!" banner, no raw hex secret)
     const validCode = computeTotp(hexFromBase32);
     await sharedPage.fill('#confirm-totp-code', validCode);
     await sharedPage.click('#btn-confirm-totp');
 
-    // Setup success banner appears with confirmation and generated TOTP secret
-    const statusBox = sharedPage.locator('#setup-status');
+    const statusBox = sharedPage.locator('#setup-step1-status');
     await expect(statusBox).toBeVisible();
-    await expect(statusBox).toContainText('Setup Completed!');
+    await expect(statusBox).not.toContainText('Setup Completed!');
 
-    const secretCode = statusBox.locator('code').first();
-    await expect(secretCode).toBeVisible();
-    sharedTotpSecret = (await secretCode.innerText()).trim();
+    sharedTotpSecret = hexFromBase32;
     saveSharedTotp(sharedTotpSecret);
     expect(sharedTotpSecret).toMatch(/^[a-f0-9]{40}$/i);
-    expect(sharedTotpSecret.toLowerCase()).toBe(hexFromBase32.toLowerCase());
-
-    // WP-13.2: Verify bearer token is not shown in the wizard (UX-30 part, D-12)
+    // V113: raw hex secret and bearer token are never printed in the wizard
+    expect(await statusBox.innerText()).not.toContain(hexFromBase32);
     expect(await statusBox.innerText()).not.toContain('Your initial API bearer token');
     expect(await statusBox.innerText()).not.toContain('lp_pat_');
 
@@ -341,7 +337,7 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
 
     // Finish setup
     await sharedPage.click('#btn-setup-finish-login');
-    await sharedPage.waitForURL((url) => url.pathname === '/admin');
+    await sharedPage.waitForURL((url) => url.pathname === '/admin' || url.pathname === '/admin/today');
     await expect(sharedPage.locator('main')).toBeVisible();
   });
 
@@ -504,7 +500,7 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
     }
     await page.goto('/admin/entries/new');
 
-    const statusLine = page.locator('#ref-status-line');
+    const statusLine = page.locator('[data-c="toast"]').first();
     const dangerToast = page.locator('[data-c="toast"][data-tone="danger"]');
     const titleInput = page.locator('#ref-field-title');
     const saveBtn = page.locator('#ref-btn-save');
@@ -557,7 +553,7 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
 
     // 4. Successful unintercepted request: success status renders only when res.ok is true
     await saveBtn.click();
-    await expect(statusLine).toContainText(/saved/i);
+    await expect(page.locator('[data-c="toast"]').last()).toContainText(/saved/i);
   });
 
   test('13. WP-13.3: Recovery code signs in once and is consumed', async ({ page }) => {

@@ -40,32 +40,23 @@ test.describe('WP-15.7 Reference Editor Page', () => {
     }
   });
 
-  test('UX-85 / UX-86 / D-FEEDBACK: single active message place per state and zero toast/top-banner in DOM', async ({ page }) => {
+  test('UX-85 / UX-86 / D-FEEDBACK (WP-18.14d V116): zero inline top-left status line; async results use V65/V88 Toast', async ({ page }) => {
     await ensureAdminLoggedIn(page);
     await page.setViewportSize({ width: 1280, height: 900 });
     for (const state of ['first-run', 'empty', 'draft', 'error', 'unlisted', 'public'] as const) {
       await page.goto(`/admin/entries/editor?fixture=${state}&theme=light`);
       const msgAudit = await page.evaluate(() => {
-        const hasToast = document.querySelectorAll('.lp-toast, .toast, [data-toast], #toast-region').length > 0;
         const noticeEl = document.getElementById('ref-page-notice');
         const noticeVisible = !!noticeEl && !noticeEl.hasAttribute('hidden') && noticeEl.innerText.trim().length > 0;
         const statusEl = document.getElementById('ref-status-line');
-        const statusVisible = !!statusEl && !statusEl.hasAttribute('hidden') && statusEl.innerText.trim().length > 0;
         const fieldErrEl = document.getElementById('ref-field-title-error');
         const fieldErrVisible = !!fieldErrEl && !fieldErrEl.hasAttribute('hidden') && fieldErrEl.innerText.trim().length > 0;
-        const dlgEl = document.getElementById('ref-publish-dialog');
-        const dlgStatusEl = document.getElementById('ref-publish-dialog-status');
-        const dlgStatusVisible = !!dlgEl && !dlgEl.hasAttribute('hidden') && !!dlgStatusEl && dlgStatusEl.innerText.trim().length > 0;
-        const activePlaces = [noticeVisible, statusVisible, fieldErrVisible, dlgStatusVisible].filter(Boolean).length;
-        return { hasToast, noticeVisible, statusVisible, fieldErrVisible, activePlaces };
+        return { noticeVisible, hasInlineStatusLine: Boolean(statusEl), fieldErrVisible };
       });
-      expect(msgAudit.hasToast).toBe(false);
       expect(msgAudit.noticeVisible).toBe(false);
+      expect(msgAudit.hasInlineStatusLine).toBe(false);
       if (state === 'error') {
-        expect(msgAudit.statusVisible).toBe(true);
         expect(msgAudit.fieldErrVisible).toBe(true);
-      } else {
-        expect(msgAudit.activePlaces).toBeLessThanOrEqual(1);
       }
     }
   });
@@ -237,7 +228,7 @@ test.describe('WP-15.7 Reference Editor Page', () => {
     await page.goto('/admin/entries/editor?fixture=error&theme=light');
     await expect(page.locator('#ref-field-title')).toHaveValue('');
     await expect(page.locator('#ref-field-title-error')).toHaveText('Add a title.');
-    await expect(page.locator('#ref-status-line')).toContainText('Enter a title to save this entry.');
+    await expect(page.locator('#ref-field-title-error')).toBeVisible();
     await expect(page.locator('#ref-page-notice')).toBeHidden();
   });
 
@@ -245,7 +236,7 @@ test.describe('WP-15.7 Reference Editor Page', () => {
     await ensureAdminLoggedIn(page);
     await page.setViewportSize({ width: 1280, height: 900 });
 
-    // Flow 1: First entry
+    // Flow 1: First entry -> Save -> Toast with Undo (V116)
     await page.goto('/admin/entries/editor?fixture=first-run&theme=light');
     await page.locator('#ref-empty-start-btn').click();
     await page.waitForURL(/fixture=new-draft/);
@@ -253,7 +244,7 @@ test.describe('WP-15.7 Reference Editor Page', () => {
     await page.click('#ref-btn-source-toggle');
     await page.fill('#ref-field-body', 'Recording why we chose deterministic migrations.');
     await page.locator('#ref-btn-save').click();
-    await expect(page.locator('#ref-status-line')).toContainText('Draft saved.');
+    await expect(page.locator('[data-c="toast"]').filter({ hasText: 'Draft saved' })).toBeVisible();
 
     // Flow 2: Publish with automatic private-details check (loading state -> clean result -> published)
     await page.locator('#ref-switch-settings').click();
@@ -265,7 +256,7 @@ test.describe('WP-15.7 Reference Editor Page', () => {
     await expect(page.locator('#ref-publish-confirm')).not.toHaveAttribute('data-loading', 'true');
     await page.locator('#ref-publish-confirm').click();
     await expect(page.locator('input[name="ref-visibility-choice"][value="public"]')).toBeChecked();
-    await expect(page.locator('#ref-status-line')).toContainText('Entry is now public.');
+    await expect(page.locator('[data-c="toast"]').filter({ hasText: 'Entry is now public.' })).toBeVisible();
 
     // Flow 3: Unpublish via Visibility choice -> Toast with Undo -> Undo restored (V65/V88)
     await page.check('input[name="ref-visibility-choice"][value="draft"]');
@@ -286,21 +277,21 @@ test.describe('WP-15.7 Reference Editor Page', () => {
     await expect(page.locator('#ref-publish-dialog')).toBeVisible();
     await page.locator('#ref-publish-cancel').click();
 
-    // Flow 5: Error on save with empty title (no page notice)
+    // Flow 5: Error on save with empty title (field error, no page notice)
     await page.locator('#ref-switch-edit').click();
     await page.fill('#ref-field-title', '');
     await page.locator('#ref-btn-save').click();
-    await expect(page.locator('#ref-status-line')).toContainText('Enter a title to save this entry.');
     await expect(page.locator('#ref-field-title-error')).toHaveText('Add a title.');
     await expect(page.locator('#ref-page-notice')).toBeHidden();
 
-    // Flow 6: Delete button with confirm dialog & Undo
+    // Flow 6: Delete button with confirm dialog & Undo Toast
     await page.locator('#ref-btn-delete').click();
     await expect(page.locator('#ref-delete-dialog')).toBeVisible();
     await page.locator('#ref-delete-confirm').click();
-    await expect(page.locator('#ref-status-line')).toContainText('Entry deleted.');
-    await page.locator('#ref-status-line .lp-status-undo-link').click();
-    await expect(page.locator('#ref-status-line')).toContainText('Restored.');
+    const delToast = page.locator('[data-c="toast"]').filter({ hasText: 'Entry deleted.' });
+    await expect(delToast).toBeVisible();
+    await delToast.locator('button:has-text("Undo")').click();
+    await expect(page.locator('[data-c="toast"]').filter({ hasText: 'Restored.' })).toBeVisible();
   });
 
   if (process.env.CAPTURE_SCREENSHOTS === '1') {

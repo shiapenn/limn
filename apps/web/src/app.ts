@@ -298,6 +298,8 @@ export function createWebApp(options?: WebAppOptions) {
     const html = await renderDedicatedEditorPage(client, { isNew: true, siteName: cfg.PUBLIC_SITE_NAME });
     return html ? c.html(html) : c.html(renderNotFoundPage(), 404);
   });
+  app.get('/admin/entries/import', async (c) => c.html(await renderAdminImportPage(client)));
+  app.get('/admin/entries/import/review', async (c) => c.html(await renderAdminImportPage(client)));
   app.get('/admin/entries/:id', async (c, next) => {
     const id = c.req.param('id');
     if (id === 'editor') {
@@ -309,9 +311,9 @@ export function createWebApp(options?: WebAppOptions) {
     const html = await renderDedicatedEditorPage(client, { selectedId: id, siteName: cfg.PUBLIC_SITE_NAME });
     return html ? c.html(html) : c.html(renderNotFoundPage(), 404);
   });
-  app.get('/admin/entries/:id/history', async (c) => {
-    const html = await renderEntryHistoryPage(client, c.req.param('id'), { siteName: cfg.PUBLIC_SITE_NAME });
-    return html ? c.html(html) : c.html(renderNotFoundPage(), 404);
+  app.get('/admin/entries/:id/history', (c) => {
+    const id = c.req.param('id') ?? '';
+    return c.redirect(`/admin/entries/${encodeURIComponent(id)}?panel=history`, 302);
   });
   app.get('/admin/inbox', async (c) =>
     c.html(await renderAdminInboxPage(client, { status: c.req.query('status'), siteName: cfg.PUBLIC_SITE_NAME }))
@@ -344,7 +346,7 @@ export function createWebApp(options?: WebAppOptions) {
   app.get('/admin/pages', async (c) =>
     c.html(await renderAdminPagesEditorPage(client, { section: c.req.query('section'), siteName: cfg.PUBLIC_SITE_NAME }))
   );
-  app.get('/admin/import', async (c) => c.html(await renderAdminImportPage(client)));
+  app.get('/admin/import', (c) => c.redirect('/admin/entries/import', 301));
   app.get('/admin/quick-log', async (c) => {
     const { renderAdminQuickLogPage } = await import('./pages/admin/quick-log.js');
     return c.html(await renderAdminQuickLogPage(client, { siteName: cfg.PUBLIC_SITE_NAME }));

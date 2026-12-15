@@ -1,0 +1,47 @@
+{
+  "$schema": "./providers.schema.json",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-13",
+  "providers": [
+    {
+      "id": "local",
+      "label": "Local only",
+      "description": "Quotes directly from your entries with no external AI calls.",
+      "privacyBoundary": "Data handling: stays on this server.",
+      "capabilities": ["extractive"],
+      "authType": "none",
+      "defaultBaseUrl": null,
+      "requiresKey": false
+    },
+    {
+      "id": "openai",
+      "label": "OpenAI Compatible",
+      "description": "Uses OpenAI or any compatible chat completions endpoint.",
+      "privacyBoundary": "Data handling: sends retrieved excerpts to your configured endpoint.",
+      "capabilities": ["chat", "embeddings", "list-models"],
+      "authType": "bearer",
+      "defaultBaseUrl": "https://api.openai.com/v1",
+      "requiresKey": true
+    },
+    {
+      "id": "anthropic",
+      "label": "Anthropic",
+      "description": "Uses Anthropic Claude models for grounded synthesis.",
+      "privacyBoundary": "Data handling: sends retrieved excerpts to Anthropic.",
+      "capabilities": ["chat", "list-models"],
+      "authType": "x-api-key",
+      "defaultBaseUrl": "https://api.anthropic.com/v1",
+      "requiresKey": true
+    },
+    {
+      "id": "ollama",
+      "label": "Ollama",
+      "description": "Connects to a self-hosted Ollama server.",
+      "privacyBoundary": "Data handling: stays on your Ollama host.",
+      "capabilities": ["chat", "embeddings", "list-models"],
+      "authType": "none",
+      "defaultBaseUrl": "http://localhost:11434",
+      "requiresKey": false
+    }
+  ]
+}

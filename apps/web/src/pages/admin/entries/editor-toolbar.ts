@@ -67,24 +67,24 @@ export function renderEditorFormattingBar(): string {
 
 export function renderEditorToolbar(
   entry: ReferenceEditorEntry,
-  statusMessage: string,
-  statusTone: 'info' | 'ok' | 'warn' | 'danger'
+  _statusMessage: string,
+  _statusTone: 'info' | 'ok' | 'warn' | 'danger'
 ): string {
   const saveLabel = 'Save';
-  const historyHref = entry.id && entry.id !== 'new' ? `/admin/entries/${encodeURIComponent(entry.id)}/history` : '#';
+  const hasHistory = Boolean(entry.id && entry.id !== 'new');
 
   return `<div class="lp-editor-toolbar-sticky"><div id="ref-editor-toolbar" class="lp-editor-toolbar lp-editor-header-row" role="toolbar" aria-label="Editor toolbar">
   <div class="lp-editor-toolbar-left">
-    ${renderIconButton({
-      id: 'ref-sidebar-toggle',
-      ariaLabel: 'Toggle entries list',
-      title: 'Entries',
-      icon: 'sidebar',
+    ${hasHistory ? renderIconButton({
+      id: 'ref-btn-history',
+      ariaLabel: 'History',
+      title: 'History',
+      icon: 'clock',
       iconSize: 16,
       variant: 'quiet',
       size: 'sm',
-      dataAttrs: { 'aria-expanded': 'false', 'aria-controls': 'ref-entries-drawer' },
-    })}
+      dataAttrs: { 'aria-expanded': 'false', 'aria-pressed': 'false', 'aria-controls': 'ref-entries-drawer' },
+    }) : ''}
   </div>
   <div class="lp-editor-toolbar-center-slot">
     ${renderSegmentedControl({
@@ -99,7 +99,6 @@ export function renderEditorToolbar(
     })}
   </div>
   <div class="lp-editor-toolbar-right">
-    <a id="ref-btn-history" href="${escapeHtml(historyHref)}" class="lp-icon-btn lp-icon-btn-quiet lp-icon-btn-sm lp-editor-desktop-only" aria-label="History" title="History">${renderIcon('clock', 16)}</a>
     ${renderIconButton({
       id: 'ref-btn-delete',
       ariaLabel: EDITOR_STRINGS.actions.deleteEntry,
@@ -122,12 +121,5 @@ export function renderEditorToolbar(
     })}
     ${renderButton({ id: 'ref-btn-save', label: saveLabel, variant: 'primary', size: 'sm' })}
   </div>
-</div>
-<div class="lp-editor-toolbar-status">
-  ${renderStatusLine({
-    id: 'ref-status-line',
-    message: statusMessage,
-    tone: statusTone,
-  })}
 </div></div>`;
 }

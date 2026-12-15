@@ -31,6 +31,7 @@ WP-19.0 (V34 / V36) replaces piecemeal per-WP checks with six generic invariants
 | **I11** | Admin + Public | `scripts/verify-no-form-literals`, `docs/design/i11-literals-baseline.json` | No literals injected as form values or data in page/pattern modules (ratchet mode in `WP-18.13c`) |
 | **I12** | Admin + Public | `docs/design/contract/tokens*.json`, `tests/e2e/wp18-13d-design-carryover.spec.ts` | Overlay / dialog z-ladder (`V72`, `K95`): all fixed/sticky/absolute layers use ladder tokens, no shared overlay values, every focusable control in open overlays passes `elementFromPoint` |
 | **I13** | Admin + Public | `tests/e2e/wp18-13d-design-carryover.spec.ts` (`K98`), `WP-19.1b` | Stacked status left edge == title left edge across all review cards (`V81`, `K98`); extended in `WP-19.1b` for public frame panel geometry |
+| **I14** | Admin | `tests/e2e/wp18-14d-admin-journeys.spec.ts` (`K159`) | Ink containment (`V124`): every text node's painted `Range.getClientRects()` lies inside its nearest Item/Container content box (`+/-1px`) at `320`/`1280`/`1920` (does not cover images/canvas) |
 
 ## Complete K-Check to Invariant Mapping
 
@@ -63,7 +64,8 @@ WP-19.0 (V34 / V36) replaces piecemeal per-WP checks with six generic invariants
 | `K126`–`K137` | WP-19.1c | `wp19-1c-admin-fix.spec.ts`, `wp19-1c-public-redesign.spec.ts`, `I1`/`I2`/`I7`/`I7b`/`I12` | Delivered in WP-19.1c (public panels, Home, footer redesign + admin fix-forward) |
 | `K138`–`K144` | WP-18.14a | `wp18-14a-unified-entries.spec.ts`, `packages/db/src/postgres.test.ts` (`K139`), `I1`/`I7b`/`I11` | Delivered in WP-18.14a (Unified Entries: Build type, `build_meta`, migration `0007`, Ventures retired) |
 | `K145`–`K146` | WP-19.1d | `scripts/docs-check`, `scripts/changed-states`, `tests/e2e/census-helpers.ts`, `tests/e2e/baselines-linux.spec.ts` | Delivered in WP-19.1d (CI repair: `rules.md` drift gate, V110 census ink-edge/consequence alignment, V111 wall-clock date normalization, V112 full-census scope gate) |
-| `K147`+ | WP-18.14d..WP-21.0 | *planned (`WP-18.14d`..`WP-21.0`)* | Planned: Admin journeys, Ask hardening, Public Ask/empties, Appearance spec, Limn rename |
+| `K147`–`K160` | WP-18.14d | `wp18-14d-admin-journeys.spec.ts`, `wp18-14d-admin-journeys.conformance.test.ts`, `I14` | Delivered in WP-18.14d (Admin journeys: Setup V113–V115, Editor V116–V119, Entries menu V120, Import/Navigation/JTBD/Contradictions/I14 V121–V124) |
+| `K161`+ | WP-19.1f..WP-21.0 | *planned (`WP-19.1f`..`WP-21.0`)* | Planned: Ask hardening, Public Ask/empties, Appearance spec, Limn rename |
 
 ## Legacy WP-16 / WP-15 Assertion Disposition (WP-19.1d V110)
 
@@ -74,7 +76,7 @@ WP-19.0 (V34 / V36) replaces piecemeal per-WP checks with six generic invariants
 | `c1-containment` on `[data-c="ActionBar"]` child `.lp-btn-text` | `tests/e2e/wp16-h-census.spec.ts` (`checkContainmentAndOverlap`) | Superseded by `I2` / `V66` | Kept active; `ActionBar` allows declared text-button bleed (`<= S2 = 8px`) and rejects any overflow beyond it |
 | `l1-item-single-must-be-secondary` on `"Revoke"` | `tests/e2e/wp16-l-census.spec.ts` (`checkItemButtonGrammarL1`) | Superseded by consequence rule (`V29`) / `I3` | Kept active; single irreversible item actions use `Text-danger` (`lp-btn-text lp-btn-text-danger`) + confirmation dialog |
 | `l2-plain-button-edge` & `l2-plain-page-multiple-edges` on `.lp-btn-text` box (`296` vs `304`) | `tests/e2e/wp16-l-census.spec.ts` (`checkListVariantsAndTextEdgesL2`) | Superseded by `I2` / `V66` | Kept active using ink left edge (`br.left + min(paddingLeft, 8)`) so bleeding text buttons align with column ink edge |
-| `WP-15.7 UX-85/86 D-FEEDBACK: zero toast/top-banner in DOM` | `tests/e2e/wp15-7-editor-reference-page.spec.ts` | Kept until WP-18.14d (`V116`) | Enforces legacy inline "Draft saved. Undo"; scheduled for rewrite to V65/V88 Toast in WP-18.14d |
+| `WP-15.7 UX-85/86 D-FEEDBACK: zero toast/top-banner in DOM` | `tests/e2e/wp15-7-editor-reference-page.spec.ts` | Rewritten in WP-18.14d (`V116`) | Rewritten to enforce V65/V88 Toast with Undo on Save/Publish/Delete and zero inline `#ref-status-line` at top-left |
 
 ## Public Intake Allowlist (`docs/design/contract/public-intake-allowlist.json`)
 

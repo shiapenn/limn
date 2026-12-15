@@ -334,4 +334,8 @@
 | `L075` | Appearance Extension Slot Registry (Generated) | `active` | [extension-slots.md](design/extension-slots.md) | — |
 | `L076` | Screen Brief — Public Ask Chat, Narrowing & Empty States (WP-19.1e) | `active` | [public-ask-chat.md](design/briefs/public-ask-chat.md) | — |
 | `L077` | Spacetime Reference Audit (WP-19.1e, V131) | `active` | [spacetime-audit.md](design/briefs/spacetime-audit.md) | — |
+| `L078` | ADR-028 Admin Navigation and Back-Button Contract | `active` | [ADR-028-navigation-contract.md](adr/ADR-028-navigation-contract.md) | — |
+| `L079` | Admin Navigation Contract Table | `active` | [navigation.md](design/navigation.md) | — |
+| `L080` | Entries Toolbar and Creation Menu Brief | `active` | [entries-toolbar-brief.md](design/briefs/entries-toolbar-brief.md) | — |
+| `L081` | Admin Modules Jobs To Be Done | `active` | [jtbd-admin-modules.md](design/briefs/jtbd-admin-modules.md) | — |
 

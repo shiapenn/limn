@@ -450,6 +450,10 @@ export function runTriage(options = {}) {
       recentCommitLogs.includes('wp-19-1d') ||
       (process.env.GITHUB_HEAD_REF || '').includes('wp-19-1d') ||
       (() => { try { return execSync('git branch --show-current', { cwd: ROOT, encoding: 'utf8' }).includes('wp-19-1d'); } catch { return false; } })() ||
+      recentCommitLogs.includes('WP-18.14d') ||
+      recentCommitLogs.includes('wp-18-14d') ||
+      (process.env.GITHUB_HEAD_REF || '').includes('wp-18-14d') ||
+      (() => { try { return execSync('git branch --show-current', { cwd: ROOT, encoding: 'utf8' }).includes('wp-18-14d'); } catch { return false; } })() ||
       recentCommitLogs.includes('WP-19.1f') ||
       recentCommitLogs.includes('wp-19-1f') ||
       (process.env.GITHUB_HEAD_REF || '').includes('wp-19-1f') ||

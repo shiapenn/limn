@@ -24,9 +24,9 @@ test.describe.serial('WP-14.2: State badge and date correctness (UX-10, UX-11, U
     await page.click('#ref-btn-source-toggle');
     await page.fill('#ref-field-body', 'Testing state badge visibility across lifecycle states.');
 
-    // Save as draft
+    // Save as draft (V116: Toast confirmation)
     await page.click('#ref-btn-save');
-    await expect(page.locator('#ref-status-line')).toContainText(/draft saved/i);
+    await expect(page.locator('[data-c="toast"]').filter({ hasText: /saved/i }).first()).toBeVisible();
     await expect(visRadio('draft')).toBeChecked();
 
     // Publish to public
@@ -34,7 +34,7 @@ test.describe.serial('WP-14.2: State badge and date correctness (UX-10, UX-11, U
     await page.click('#ref-btn-publish');
     await expect(page.locator('#ref-publish-dialog-status')).toContainText(/no private details/i);
     await page.click('#ref-publish-confirm');
-    await expect(page.locator('#ref-status-line')).toContainText(/now public/i);
+    await expect(page.locator('[data-c="toast"]').filter({ hasText: /published|public/i }).first()).toBeVisible();
     await expect(visRadio('public')).toBeChecked();
 
     // Unlist via Visibility choice (D-EDITOR-4, V65/V88 Toast)

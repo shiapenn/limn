@@ -16,6 +16,9 @@
   z-index: var(--lp-z-sticky);
   background: var(--surface-l0);
 }
+.lp-editor-toolbar-sticky[data-scrolled="true"] {
+  border-bottom: var(--lp-border-hairline) solid var(--border-subtle);
+}
 .lp-editor-toolbar-left { justify-self: start; display: flex; align-items: center; gap: var(--lp-space-stack-label-to-control); }
 .lp-editor-toolbar-center-slot { justify-self: center; display: flex; align-items: center; }
 .lp-editor-toolbar-right { justify-self: end; display: flex; align-items: center; gap: var(--lp-space-proximity-1); }
@@ -33,6 +36,7 @@
   overflow: hidden;
   white-space: pre-wrap;
   overflow-wrap: break-word;
+  text-wrap: balance;
   background: transparent;
   color: var(--text-1);
   border: 0;
@@ -55,12 +59,25 @@
   display: flex;
   flex-direction: column;
   gap: var(--lp-space-stack-field-to-field);
+  padding-bottom: var(--lp-space-inset-stage-y);
 }
 .lp-prose .ProseMirror > * { margin: 0; }
 .lp-prose .ProseMirror h1,
 .lp-prose .ProseMirror h2,
 .lp-prose .ProseMirror h3 {
   padding-top: var(--lp-space-inset-item-x);
+  line-height: var(--lp-font-line-32);
+}
+.lp-history-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lp-space-proximity-2);
+  padding: var(--lp-space-inset-item-y) var(--lp-space-inset-section);
+  background: var(--surface-subtle);
+  border-bottom: var(--lp-border-hairline) solid var(--border-subtle);
+  font-size: var(--lp-font-size-13);
+  color: var(--text-2);
 }
 .lp-format-bar {
   position: fixed;
@@ -205,4 +222,81 @@
   .lp-editor-columns[data-cols="4"] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+/* WP-18.14d Round 7: History drawer cards (S3 padding, S2 gap, unified drawer inset), line-clamp excerpt, pressed button */
+.lp-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-proximity-2);
+  margin: 0;
+  padding: 0;
+}
+
+.lp-history-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-proximity-1);
+  padding: var(--lp-space-inset-panel) 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.lp-history-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--lp-space-inset-panel) * -1);
+  border-radius: var(--lp-radius-r2);
+  background: transparent;
+  pointer-events: none;
+}
+
+.lp-history-card > * {
+  position: relative;
+}
+
+.lp-history-card:hover::before {
+  background: var(--surface-l1);
+}
+
+.lp-history-card[aria-current="true"]::before {
+  background: var(--surface-l2);
+}
+
+.lp-history-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lp-space-proximity-2);
+  min-width: 0;
+}
+
+.lp-history-current-label {
+  font-size: var(--lp-font-size-13);
+  line-height: var(--lp-font-line-16);
+  font-weight: var(--lp-font-weight-600);
+  color: var(--status-ok);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.lp-history-excerpt {
+  font-size: var(--lp-font-size-13);
+  line-height: var(--lp-font-line-20);
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: var(--lp-line-clamp-2);
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lp-btn[aria-pressed="true"],
+.lp-icon-btn[aria-pressed="true"] {
+  background: var(--surface-l2);
+  color: var(--accent);
 }

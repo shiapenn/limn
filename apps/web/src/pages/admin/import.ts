@@ -32,26 +32,6 @@ export async function renderAdminImportPage(repo: WebDataClient, options: { nonc
     stepTitle: 'Add material',
   });
 
-  const doneNextStepsHtml = renderList({
-    id: 'import-done-next-steps',
-    variant: 'interactive',
-    itemsHtml: [
-      renderItem({
-        href: '/admin/audit',
-        title: 'Check for contradictions',
-        subtitle: 'Scan newly imported claims against existing entries.',
-        showChevron: true,
-      }),
-      renderItem({
-        id: 'btn-import-another',
-        href: '#import-again',
-        title: 'Import more material',
-        subtitle: 'Start a fresh import batch.',
-        showChevron: true,
-      }),
-    ].join(''),
-  });
-
   const bodyHtml = `
     ${stagingNoticeHtml}
     <div class="lp-stack lp-gap-related">
@@ -113,19 +93,13 @@ export async function renderAdminImportPage(repo: WebDataClient, options: { nonc
         </section>
       </div>
 
-      <!-- Done Screen -->
+      <!-- Done Screen (WP-18.14d V121: status + exactly two next actions, inline content-width on desktop) -->
       <div id="import-step-done" class="lp-stack lp-gap-group lp-is-hidden">
         ${renderStatusLine({ id: 'import-done-summary', message: 'Imported 1 entry as a private draft.', tone: 'ok' })}
-        ${renderActionBar({
-          level: 'page',
-          primary: { id: 'btn-import-view-entries', href: '/admin/entries', label: 'View entries', variant: 'primary' },
-        })}
-        <section data-c="FormSection" data-rel="section" class="lp-form-section lp-stack lp-gap-group">
-          <div class="lp-stack lp-gap-related">
-            ${renderSectionHeader({ title: 'What next?' })}
-            ${doneNextStepsHtml}
-          </div>
-        </section>
+        <div data-c="ActionBar" data-level="section" class="lp-action-bar lp-action-bar-section">
+          ${renderButton({ id: 'btn-import-view-entries', href: '/admin/entries', label: 'View entries', variant: 'primary' })}
+          ${renderButton({ id: 'btn-import-another', label: 'Import more', variant: 'secondary', type: 'button' })}
+        </div>
       </div>
     </div>
 
@@ -138,5 +112,5 @@ ${options.nonce ? `<script type="module" src="/assets/client/import-page.js" non
     archetype: 'form',
     bodyHtml,
   });
-  return renderAdminShell('Import', '/admin/import', content, { nonce: options.nonce });
+  return renderAdminShell('Import', '/admin/entries/import', content, { nonce: options.nonce });
 }

@@ -14,15 +14,15 @@
 
 | Asset | Measured (Bytes) | Budget (Bytes) | Status |
 | --- | --- | --- | --- |
-| Public CSS (core + public, gzip) | 8268 | 15360 | PASS |
+| Public CSS (core + public, gzip) | 8362 | 15360 | PASS |
 | Public WOFF2 Fonts (raw, 2 faces) | 73284 | 102400 | PASS |
-| Admin Entry CSS (core + admin, gzip) | 22727 | 30720 | PASS |
-| Admin Editor JS (gzip) | 147996 | 153600 | PASS |
+| Admin Entry CSS (core + admin, gzip) | 22929 | 30720 | PASS |
+| Admin Editor JS (gzip) | 149335 | 153600 | PASS |
 
 ## Governance Coverage
 
 | Metric | Value |
 | --- | --- |
 | Registered UI Components | 30 |
-| Architecture Decision Records | 27 |
-| History Trend | Public CSS +0 B; Admin CSS +0 B |
+| Architecture Decision Records | 28 |
+| History Trend | Public CSS -14 B; Admin CSS -11 B |

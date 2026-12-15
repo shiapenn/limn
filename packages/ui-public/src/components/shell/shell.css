@@ -1180,7 +1180,7 @@
     color: var(--pub-color-text-primary);
     cursor: pointer;
   }
-  .pub-narrow-choice input[type="checkbox"] {
+  .pub-narrow-checkbox {
     width: 18px;
     height: 18px;
     flex: none;

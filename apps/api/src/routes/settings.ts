@@ -381,6 +381,10 @@ export function createSettingsRoutes(
       state.ownerDisplayName = ownerName.trim();
       await persist('site');
     }
+    if (typeof body.setupWizardCompleted === 'boolean') {
+      state.setupWizardCompleted = body.setupWizardCompleted;
+      await persist('setup');
+    }
     return c.json({
       updated: true,
       hosting: { preset: state.hostingPreset, publicAddress: state.publicAddress },

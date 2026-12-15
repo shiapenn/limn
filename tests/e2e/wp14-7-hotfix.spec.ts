@@ -30,7 +30,7 @@ test.describe.serial('WP-14.7 Hotfix: Single Publish Path and Server Gate Refusa
 
     // Save as draft first, then verify server refuses direct PUT visibility=public without redactionPreviewToken
     await page.click('#ref-btn-save');
-    await expect(page.locator('#ref-status-line')).toContainText(/draft saved/i);
+    await expect(page.locator('[data-c="toast"]').first()).toContainText(/draft saved/i);
     await page.waitForURL((url) => url.pathname.startsWith('/admin/entries/') && url.pathname !== '/admin/entries/new');
     const entryId = new URL(page.url()).pathname.split('/').pop();
     expect(entryId).toBeTruthy();
@@ -72,6 +72,6 @@ test.describe.serial('WP-14.7 Hotfix: Single Publish Path and Server Gate Refusa
     await page.check('#ref-publish-nda-check');
     await page.click('#ref-publish-confirm');
     await expect(dialog).toBeHidden();
-    await expect(page.locator('#ref-status-line')).toContainText(/now public/i);
+    await expect(page.locator('[data-c="toast"]').first()).toContainText(/now public/i);
   });
 });

@@ -592,35 +592,226 @@ function bootEditorPage(): void {
     }
   });
 
-  // Left entries drawer (push panel, closed by default)
+  // Left History drawer (WP-18.14d V118: replaces entry list with current entry revision history)
   const entriesDrawer = document.getElementById('ref-entries-drawer');
-  const entriesToggleBtn = document.getElementById('ref-sidebar-toggle');
-  const entriesSearchInput = document.getElementById('ref-entries-search') as HTMLInputElement | null;
+  const historyToggleBtn = document.getElementById('ref-btn-history');
+  if (historyToggleBtn) {
+    historyToggleBtn.setAttribute('aria-pressed', 'false');
+    historyToggleBtn.setAttribute('aria-expanded', 'false');
+    historyToggleBtn.setAttribute('aria-controls', 'ref-entries-drawer');
+  }
+  const historyCloseBtn = document.getElementById('ref-btn-history-close');
+  const historyListEl = document.getElementById('ref-history-list');
+  const historyBannerEl = document.getElementById('ref-history-banner');
+  const historyBannerTextEl = document.getElementById('ref-history-banner-text');
+  const historyRestoreBtn = document.getElementById('ref-history-restore-btn');
+  const historyBackBtn = document.getElementById('ref-history-back-btn');
+
+  // Keep ISO date tokens unbreakable in the title textarea using non-breaking hyphens (U+2011)
+  const protectDateTokens = (s: string): string => s.replace(/(\d{4})-(\d{2})-(\d{2})/g, '$1\u2011$2\u2011$3');
+  if (titleInput && titleInput.value) {
+    titleInput.value = protectDateTokens(titleInput.value);
+  }
+
+  let liveBodySnapshot = bodyInput?.value ?? '';
+  let viewingRevision: { id: string; body_md: string; valid_from?: string; temporal_level?: string; dateLabel: string } | null = null;
+
+  const formatRevisionDate = (raw: string): string => {
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return raw || 'Revision';
+    const day = d.getUTCDate();
+    const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()];
+    const yr = d.getUTCFullYear();
+    const hh = String(d.getUTCHours()).padStart(2, '0');
+    const mm = String(d.getUTCMinutes()).padStart(2, '0');
+    return `${day} ${mon} ${yr}, ${hh}:${mm}`;
+  };
+
+  const exitRevisionPreview = () => {
+    if (!viewingRevision) return;
+    viewingRevision = null;
+    if (historyBannerEl) {
+      historyBannerEl.setAttribute('hidden', '');
+      historyBannerEl.classList.add('lp-is-hidden');
+    }
+    if (bodyInput) {
+      bodyInput.value = liveBodySnapshot;
+      bodyInput.readOnly = false;
+    }
+    const pm = document.querySelector<HTMLElement>('#ref-tiptap-editor .ProseMirror');
+    if (pm) pm.setAttribute('contenteditable', 'true');
+    if (titleInput) titleInput.readOnly = false;
+    (window as any).__lp_set_editor_markdown?.(liveBodySnapshot);
+  };
+
+  const loadHistoryDrawer = async () => {
+    if (!historyListEl || !activeEntryId || activeEntryId === 'new') return;
+    try {
+      const res = await apiRequest(`/api/entries/${encodeURIComponent(activeEntryId)}`, { method: 'GET' });
+      if (!res.ok) return;
+      const data = res.data;
+      let revs: any[] = Array.isArray(data?.revisions) ? data.revisions : [];
+      if (revs.length > 1) {
+        const firstTs = String(revs[0]?.written_at ?? revs[0]?.created_at ?? revs[0]?.valid_from ?? '');
+        const lastTs = String(revs[revs.length - 1]?.written_at ?? revs[revs.length - 1]?.created_at ?? revs[revs.length - 1]?.valid_from ?? '');
+        if (firstTs <= lastTs) revs = [...revs].reverse();
+      }
+      if (revs.length === 0) {
+        historyListEl.innerHTML = '<div data-c="Item" class="lp-history-card"><div class="lp-history-card-head"><span class="lp-item-title">No revisions yet</span></div></div>';
+        return;
+      }
+      const buildHistoryExcerpt = (md: string): string => {
+        const lines = String(md ?? '')
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        // Strip leading markdown headings so excerpt starts with body copy, not concatenated heading+body
+        const nonHeadingLines = lines.filter((l) => !/^#{1,6}\s+/.test(l));
+        const source = (nonHeadingLines.length > 0 ? nonHeadingLines : lines.map((l) => l.replace(/^#{1,6}\s+/, ''))).join(' ');
+        const cleaned = source
+          .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+          .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+          .replace(/[*_`>~]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        return cleaned || '(Empty body)';
+      };
+      historyListEl.innerHTML = revs
+        .map((rev, idx) => {
+          const revId = String(rev.id ?? idx);
+          const rawDate = String(rev.written_at ?? rev.created_at ?? rev.valid_from ?? '');
+          const label = formatRevisionDate(rawDate);
+          const excerpt = buildHistoryExcerpt(String(rev.body_md ?? ''));
+          const statusHtml = idx === 0 ? '<span class="lp-history-current-label">Current</span>' : '';
+          return `<a href="#rev-${revId}" data-c="Item" data-rev-index="${idx}" data-rev-id="${revId}" class="lp-history-card"${idx === 0 ? ' aria-current="true"' : ''}><div class="lp-history-card-head"><span class="lp-item-title">${label}</span>${statusHtml}</div><div class="lp-history-excerpt">${excerpt.replace(/</g, '&lt;')}</div></a>`;
+        })
+        .join('');
+      historyListEl.querySelectorAll<HTMLAnchorElement>('[data-rev-index]').forEach((btn) => {
+        btn.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          const idx = Number(btn.getAttribute('data-rev-index'));
+          const rev = revs[idx];
+          if (!rev) return;
+          historyListEl.querySelectorAll('[data-rev-index]').forEach((el) => el.removeAttribute('aria-current'));
+          btn.setAttribute('aria-current', 'true');
+          if (idx === 0) {
+            exitRevisionPreview();
+            return;
+          }
+          if (!viewingRevision) liveBodySnapshot = bodyInput?.value ?? '';
+          const dateLabel = formatRevisionDate(String(rev.written_at ?? rev.created_at ?? rev.valid_from ?? ''));
+          viewingRevision = {
+            id: String(rev.id ?? idx),
+            body_md: String(rev.body_md ?? ''),
+            valid_from: rev.valid_from,
+            temporal_level: rev.temporal_level,
+            dateLabel,
+          };
+          if (bodyInput) {
+            bodyInput.value = viewingRevision.body_md;
+            bodyInput.readOnly = true;
+          }
+          if (titleInput) titleInput.readOnly = true;
+          const pm = document.querySelector<HTMLElement>('#ref-tiptap-editor .ProseMirror');
+          if (pm) pm.setAttribute('contenteditable', 'false');
+          (window as any).__lp_set_editor_markdown?.(viewingRevision.body_md);
+          if (historyBannerTextEl) historyBannerTextEl.textContent = `Viewing the version of ${dateLabel}`;
+          if (historyBannerEl) {
+            historyBannerEl.removeAttribute('hidden');
+            historyBannerEl.classList.remove('lp-is-hidden');
+          }
+        });
+      });
+    } catch {
+      // ignore
+    }
+  };
+
+  historyBackBtn?.addEventListener('click', () => exitRevisionPreview());
+  historyRestoreBtn?.addEventListener('click', async () => {
+    if (!viewingRevision || !activeEntryId) return;
+    const prevSnapshot = liveBodySnapshot;
+    const targetRev = viewingRevision;
+    try {
+      const res = await apiRequest(`/api/entries/${encodeURIComponent(activeEntryId)}/revisions`, {
+        method: 'POST',
+        body: JSON.stringify({
+          entry_id: activeEntryId,
+          body_md: targetRev.body_md,
+          valid_from: targetRev.valid_from || undefined,
+          temporal_level: targetRev.temporal_level || 'exact',
+        }),
+      });
+      if (!res.ok) {
+        showToast({ message: 'Could not restore revision.', tone: 'danger' });
+        return;
+      }
+      liveBodySnapshot = targetRev.body_md;
+      exitRevisionPreview();
+      await loadHistoryDrawer();
+      showToast({
+        message: 'Version restored',
+        tone: 'success',
+        durationMs: 6000,
+        actionLabel: EDITOR_STRINGS.actions.undo,
+        onAction: async () => {
+          await apiRequest(`/api/entries/${encodeURIComponent(activeEntryId)}/revisions`, {
+            method: 'POST',
+            body: JSON.stringify({ entry_id: activeEntryId, body_md: prevSnapshot }),
+          });
+          liveBodySnapshot = prevSnapshot;
+          if (bodyInput) bodyInput.value = prevSnapshot;
+          (window as any).__lp_set_editor_markdown?.(prevSnapshot);
+          await loadHistoryDrawer();
+          showToast({ message: EDITOR_STRINGS.feedback.restored, tone: 'neutral' });
+        },
+      });
+    } catch {
+      showToast({ message: 'Could not restore revision.', tone: 'danger' });
+    }
+  });
 
   const toggleDrawer = (drawer: HTMLElement | null, btn: HTMLElement | null, open: boolean) => {
     if (!drawer) return;
-    if (open) drawer.removeAttribute('hidden');
-    else drawer.setAttribute('hidden', '');
+    if (open) {
+      drawer.removeAttribute('hidden');
+      void loadHistoryDrawer();
+    } else {
+      drawer.setAttribute('hidden', '');
+    }
     btn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn?.setAttribute('aria-pressed', open ? 'true' : 'false');
   };
 
-  entriesToggleBtn?.addEventListener('click', () => {
+  historyToggleBtn?.addEventListener('click', () => {
     const isOpen = entriesDrawer ? !entriesDrawer.hasAttribute('hidden') : false;
-    toggleDrawer(entriesDrawer, entriesToggleBtn, !isOpen);
+    toggleDrawer(entriesDrawer, historyToggleBtn, !isOpen);
   });
 
-  entriesSearchInput?.addEventListener('input', () => {
-    const q = entriesSearchInput.value.trim().toLowerCase();
-    document.querySelectorAll<HTMLElement>('#ref-entry-list [data-entry-row]').forEach((row) => {
-      const txt = (row.textContent || '').toLowerCase();
-      row.hidden = Boolean(q && !txt.includes(q));
-    });
+  historyCloseBtn?.addEventListener('click', () => {
+    toggleDrawer(entriesDrawer, historyToggleBtn, false);
+    historyToggleBtn?.focus();
   });
+
+  if (new URLSearchParams(window.location.search).get('panel') === 'history' && historyToggleBtn) {
+    toggleDrawer(entriesDrawer, historyToggleBtn, true);
+  }
+
+  // V117: Single 1px hairline under sticky stack only while content is scrolled beneath it
+  const stickyToolbarEl = document.querySelector<HTMLElement>('.lp-editor-toolbar-sticky');
+  const syncStickyHairline = () => {
+    if (!stickyToolbarEl) return;
+    if (window.scrollY > 4) stickyToolbarEl.setAttribute('data-scrolled', 'true');
+    else stickyToolbarEl.removeAttribute('data-scrolled');
+  };
+  window.addEventListener('scroll', syncStickyHairline, { passive: true });
+  syncStickyHairline();
+
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (entriesDrawer && !entriesDrawer.hasAttribute('hidden')) {
-      toggleDrawer(entriesDrawer, entriesToggleBtn, false);
-      entriesToggleBtn?.focus();
+      toggleDrawer(entriesDrawer, historyToggleBtn, false);
+      historyToggleBtn?.focus();
     }
   });
   let isDirty = isNewEntry || (titleInput ? titleInput.value.trim().length === 0 : false);
@@ -884,7 +1075,7 @@ function bootEditorPage(): void {
   profileInput?.addEventListener('change', updateDetailsSummary);
 
   const buildPayload = (vis: Visibility) => {
-    const title = titleInput?.value.trim() ?? '';
+    const title = titleInput?.value.replace(/\u2011/g, '-').trim() ?? '';
     const slug = slugInput?.value.trim() || slugifyTitle(title);
     if (slugInput && !slugInput.value.trim()) slugInput.value = slug;
     const rawDate = dateInput?.value || new Date().toISOString().slice(0, 10);
@@ -970,7 +1161,7 @@ function bootEditorPage(): void {
       });
       return;
     }
-    const title = titleInput?.value.trim() ?? '';
+    const title = titleInput?.value.replace(/\u2011/g, '-').trim() ?? '';
     if (!title) {
       setFieldError(titleInput, EDITOR_STRINGS.fields.titleError);
       if (statusLineEl) {
@@ -1000,29 +1191,32 @@ function bootEditorPage(): void {
     previousBody = bodyInput?.value ?? '';
     syncDirtyFlag(false);
     clearDraftBuffer();
-    if (statusLineEl) {
-      updateStatusLine(statusLineEl, {
-        message: vis === 'draft' ? EDITOR_STRINGS.feedback.savedDraft : EDITOR_STRINGS.feedback.savedChanges,
-        tone: 'ok',
-        undoLabel: EDITOR_STRINGS.actions.undo,
-        undoSeconds: 8,
-        onUndo: async () => {
-          if (bodyInput) {
-            bodyInput.value = snapshot;
-            autoGrowTextarea(bodyInput);
-          }
-          if (!isFixtureMode && activeEntryId) {
-            await persistEntry(vis);
-          }
-          if (statusLineEl) {
-            updateStatusLine(statusLineEl, {
-              message: EDITOR_STRINGS.feedback.restored,
-              tone: 'info',
-            });
-          }
-        },
-      });
+    const detailsLineEl = document.getElementById('ref-details-line');
+    if (detailsLineEl) {
+      const nowTime = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      const baseMeta = (detailsLineEl.textContent || '').replace(/\s*·\s*(?:Unsaved changes|Saved \d{2}:\d{2})$/, '');
+      detailsLineEl.textContent = `${baseMeta} · Saved ${nowTime}`;
     }
+    showToast({
+      message: vis === 'draft' ? 'Draft saved' : EDITOR_STRINGS.feedback.savedChanges,
+      tone: 'success',
+      durationMs: 6000,
+      actionLabel: EDITOR_STRINGS.actions.undo,
+      onAction: async () => {
+        if (bodyInput) {
+          bodyInput.value = snapshot;
+          autoGrowTextarea(bodyInput);
+        }
+        (window as any).__lp_set_editor_markdown?.(snapshot);
+        if (!isFixtureMode && activeEntryId) {
+          await persistEntry(vis);
+        }
+        showToast({
+          message: EDITOR_STRINGS.feedback.restored,
+          tone: 'neutral',
+        });
+      },
+    });
   });
 
   // Hide status line while a modal dialog is open so only one message place is active (UX-98)
@@ -1240,24 +1434,22 @@ function bootEditorPage(): void {
     statusHiddenByModal = false;
     publishCtrl?.close();
     applyVisibility('public');
-    if (statusLineEl) {
-      updateStatusLine(statusLineEl, {
-        message: EDITOR_STRINGS.feedback.published,
-        tone: 'ok',
-        undoLabel: EDITOR_STRINGS.actions.undo,
-        undoSeconds: 8,
-        onUndo: async () => {
-          if (!isFixtureMode && activeEntryId) {
-            await persistEntry(priorVis);
-          }
-          applyVisibility(priorVis);
-          updateStatusLine(statusLineEl, {
-            message: EDITOR_STRINGS.feedback.restored,
-            tone: 'info',
-          });
-        },
-      });
-    }
+    showToast({
+      message: EDITOR_STRINGS.feedback.published,
+      tone: 'success',
+      durationMs: 6000,
+      actionLabel: EDITOR_STRINGS.actions.undo,
+      onAction: async () => {
+        if (!isFixtureMode && activeEntryId) {
+          await persistEntry(priorVis);
+        }
+        applyVisibility(priorVis);
+        showToast({
+          message: EDITOR_STRINGS.feedback.restored,
+          tone: 'neutral',
+        });
+      },
+    });
   });
 
   // Visibility choice radios (D-EDITOR-4: Public, Unlisted, Private; Public opens Publish dialog)
@@ -1352,22 +1544,20 @@ function bootEditorPage(): void {
     const prevCount = parseInt(countBadge?.textContent ?? '1', 10) || 1;
     if (activeRow) activeRow.setAttribute('hidden', '');
     if (countBadge) countBadge.textContent = String(Math.max(0, prevCount - 1));
-    if (statusLineEl) {
-      updateStatusLine(statusLineEl, {
-        message: EDITOR_STRINGS.feedback.deleted,
-        tone: 'warn',
-        undoLabel: EDITOR_STRINGS.actions.undo,
-        undoSeconds: 8,
-        onUndo: () => {
-          if (activeRow) activeRow.removeAttribute('hidden');
-          if (countBadge) countBadge.textContent = String(prevCount);
-          updateStatusLine(statusLineEl, {
-            message: EDITOR_STRINGS.feedback.restored,
-            tone: 'info',
-          });
-        },
-      });
-    }
+    showToast({
+      message: EDITOR_STRINGS.feedback.deleted,
+      tone: 'neutral',
+      durationMs: 6000,
+      actionLabel: EDITOR_STRINGS.actions.undo,
+      onAction: () => {
+        if (activeRow) activeRow.removeAttribute('hidden');
+        if (countBadge) countBadge.textContent = String(prevCount);
+        showToast({
+          message: EDITOR_STRINGS.feedback.restored,
+          tone: 'neutral',
+        });
+      },
+    });
   });
 
 }

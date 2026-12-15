@@ -25,18 +25,11 @@ export const IMPORT_SCRIPT = `
         }
 
         function mapImportStatusError(status, data) {
-          if (status === 401) {
-            return 'Your session has expired. Sign in again.';
-          }
+          if (status === 401) return 'Your session has expired. Sign in again.';
           if (status === 403) {
             const code = String((data && data.code) || '');
             const errStr = String((data && (data.error || data.message)) || '').toLowerCase();
-            if (code === 'STAGING_IMPORT_DISABLED' || errStr.indexOf('staging') !== -1) {
-              return 'Import is disabled on staging.';
-            }
-            if (code === 'CSRF_INVALID' || errStr.indexOf('csrf') !== -1) {
-              return 'Reload and try again.';
-            }
+            if (code === 'STAGING_IMPORT_DISABLED' || errStr.indexOf('staging') !== -1) return 'Import is disabled on staging.';
             return 'Reload and try again.';
           }
           if (data && data.message) return String(data.message);
@@ -45,12 +38,28 @@ export const IMPORT_SCRIPT = `
         }
 
         let currentStep = 'add';
+        let currentJobId = '';
         let documents = [];
         let triageItems = [];
         let selectedIndex = 0;
 
-        function setStep(step) {
+        function isJobConsumed(jobId) {
+          if (!jobId) return false;
+          try { return sessionStorage.getItem('lp_import_consumed_' + jobId) === '1'; } catch (_) { return false; }
+        }
+        function markJobConsumed(jobId) {
+          if (!jobId) return;
+          try { sessionStorage.setItem('lp_import_consumed_' + jobId, '1'); } catch (_) {}
+        }
+
+        function setStep(step, opts) {
           currentStep = step;
+          const descEl = document.querySelector('.lp-page-description, .lp-page-lead');
+          if (descEl) {
+            if (!descEl.dataset.defaultDesc) descEl.dataset.defaultDesc = descEl.textContent || '';
+            const doneText = (document.querySelector('#import-done-summary .lp-status-line-text') || document.getElementById('import-done-summary'))?.textContent?.trim();
+            descEl.textContent = step === 'done' ? (doneText || 'Import complete. Entries saved as private drafts.') : descEl.dataset.defaultDesc;
+          }
           const stepperEl = document.getElementById('import-stepper');
           if (stepperEl) {
             if (step === 'done') {
@@ -74,7 +83,26 @@ export const IMPORT_SCRIPT = `
             const panel = document.getElementById('import-step-' + s);
             if (panel) panel.classList.toggle('lp-is-hidden', s !== step);
           });
+          if (!(opts && opts.skipHistory) && window.history) {
+            if (step === 'triage') {
+              window.history.pushState({ step: 'triage', jobId: currentJobId }, '', '/admin/entries/import/review');
+            } else if (step === 'done') {
+              window.history.replaceState({ step: 'done', jobId: currentJobId }, '', '/admin/entries/import?result=' + encodeURIComponent(currentJobId));
+            } else if (step === 'add' && window.location.pathname !== '/admin/entries/import') {
+              window.history.pushState({ step: 'add' }, '', '/admin/entries/import');
+            }
+          }
         }
+
+        window.addEventListener('popstate', function(ev) {
+          const st = (ev.state && ev.state.step) || (window.location.pathname.endsWith('/review') ? 'triage' : 'add');
+          const jid = (ev.state && ev.state.jobId) || currentJobId;
+          if (st === 'triage' && isJobConsumed(jid)) {
+            setStep('done', { skipHistory: true });
+            return;
+          }
+          setStep(st, { skipHistory: true });
+        });
 
         const reviewBtn = document.getElementById('btn-import-review');
         if (reviewBtn) {
@@ -87,9 +115,11 @@ export const IMPORT_SCRIPT = `
             }
 
             const batchSuffix = Date.now().toString(36).slice(-5);
+            currentJobId = 'imp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
             const rawDocs = rawText.split(/\\n\\s*---\\s*\\n/).map(function(t) { return t.trim(); }).filter(Boolean);
             documents = rawDocs.map(function(text, idx) {
-              const firstLine = text.split('\\n')[0].replace(/^#+\\s*/, '').trim();
+              const normText = text.replace(/[\\u00A0\\u2007\\u202F]+/g, ' ');
+              const firstLine = normText.split('\\n')[0].replace(/^#+\\s*/, '').trim();
               const title = firstLine || 'Imported Entry ' + (idx + 1);
               const baseSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || ('imported-' + idx);
               const slug = baseSlug + '-' + batchSuffix + '-' + idx;
@@ -303,10 +333,16 @@ export const IMPORT_SCRIPT = `
               return;
             }
 
+            if (isJobConsumed(currentJobId)) {
+              setStep('done', { skipHistory: true });
+              return;
+            }
+            commitBatchBtn.setAttribute('aria-busy', 'true');
             try {
               const res = await apiClient('/api/import/batch', {
                 method: 'POST',
                 body: JSON.stringify({
+                  jobId: currentJobId,
                   items: accepted.map(function(item) {
                     return {
                       slug: item.slug,
@@ -322,6 +358,7 @@ export const IMPORT_SCRIPT = `
               });
               const data = await res.json().catch(function() { return {}; });
               if (res.ok) {
+                markJobConsumed(currentJobId);
                 const summaryEl = document.getElementById('import-done-summary');
                 if (summaryEl) {
                   const n = Number(data.importedCount || 0);
@@ -330,11 +367,16 @@ export const IMPORT_SCRIPT = `
                 }
                 setBanner('');
                 setStep('done');
+              } else if (res.status === 409) {
+                markJobConsumed(currentJobId);
+                setStep('done');
               } else {
                 setBanner(mapImportStatusError(res.status, data));
               }
             } catch (err) {
               setBanner('Could not reach the server. Try again.');
+            } finally {
+              commitBatchBtn.removeAttribute('aria-busy');
             }
           });
         }

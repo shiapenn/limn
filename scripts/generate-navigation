@@ -1,0 +1,51 @@
+#!/usr/bin/env node
+/**
+ * Navigation Contract Table Generator (`scripts/generate-navigation`, WP-18.14d V122).
+ * Reads docs/design/contract/navigation.json and emits docs/design/navigation.md.
+ */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const ROOT = resolve(import.meta.dirname, '..');
+const CONTRACT_PATH = resolve(ROOT, 'docs/design/contract/navigation.json');
+const OUT_PATH = resolve(ROOT, 'docs/design/navigation.md');
+
+export function renderNavigationDoc(contract) {
+  const rows = (contract.flows || [])
+    .map(
+      (f) =>
+        `| \`${f.id}\` | \`${f.kind}\` | \`${f.route}\` | \`${f.historyMode}\` | \`${f.completionHistory}\` | \`${f.consumedBackTarget}\` |`
+    )
+    .join('\n');
+  const rules = (contract.rules || []).map((r, i) => `${i + 1}. ${r}`).join('\n');
+  return `# Admin Navigation Contract (Generated)
+
+> Auto-generated from \`docs/design/contract/navigation.json\` via \`node scripts/generate-navigation\`. Do not edit by hand.
+
+## Flows
+
+| Flow | Kind | Route | History Mode | Completion | Consumed Back Target |
+| --- | --- | --- | --- | --- | --- |
+${rows}
+
+## Invariants
+
+${rules}
+`;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename)) {
+  const contract = JSON.parse(readFileSync(CONTRACT_PATH, 'utf8'));
+  const expected = renderNavigationDoc(contract);
+  if (process.argv.includes('--check')) {
+    const actual = existsSync(OUT_PATH) ? readFileSync(OUT_PATH, 'utf8') : '';
+    if (actual !== expected) {
+      console.error('✗ [NAV-DRIFT] docs/design/navigation.md is out of sync with docs/design/contract/navigation.json. Run: node scripts/generate-navigation');
+      process.exit(1);
+    }
+    console.log(`✓ docs/design/navigation.md matches contract (${contract.flows.length} flows).`);
+    process.exit(0);
+  }
+  writeFileSync(OUT_PATH, expected, 'utf8');
+  console.log(`✓ Generated docs/design/navigation.md (${contract.flows.length} flows).`);
+}

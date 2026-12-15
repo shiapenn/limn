@@ -145,7 +145,7 @@ test.describe('WP-16.H H0 Failing-First Defect Tests (20261106-UX-182..UX-193)',
     const ids = await getSeededIds(page);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`/admin/entries/${encodeURIComponent(ids.entryId)}`);
-    await page.click('#ref-sidebar-toggle');
+    await page.click('#ref-btn-history');
     const shadow = await page.locator('#ref-entries-drawer').evaluate((el) => getComputedStyle(el).boxShadow);
     expect(shadow).toBe('none');
     const c4 = await checkCenteringAndBars(page);

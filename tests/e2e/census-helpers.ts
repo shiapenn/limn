@@ -176,7 +176,8 @@ export async function navigateToState(
       break;
     }
     case 'open-entries-panel': {
-      await page.click('#ref-sidebar-toggle');
+      await page.click('#ref-btn-history');
+      await page.locator('#ref-history-list [data-c="Item"]').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
       break;
     }
     case 'open-delete-dialog': {
@@ -610,7 +611,7 @@ export async function checkEditorEdgeAlignment(page: Page): Promise<string[]> {
     const issues: string[] = [];
     const topLeftIcon = document.querySelector('#lp-launcher-btn');
     const topRightIcon = document.querySelector('#lp-account-menu-btn');
-    const panelToggle = document.querySelector('#ref-sidebar-toggle');
+    const panelToggle = document.querySelector('#ref-btn-history');
     const saveBtn = document.querySelector('#ref-btn-save');
     const segSwitch = document.querySelector('#ref-view-switch, .lp-segmented-control');
     const headerRow = document.querySelector('.lp-editor-header-row, #ref-editor-toolbar');

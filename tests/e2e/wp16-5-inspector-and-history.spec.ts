@@ -29,11 +29,11 @@ test.describe('WP-16.5 Inspector Module & History Restore (UX-37, CP-13)', () =>
     await expect(page.locator('#ref-claims-list')).toBeVisible();
     await expect(page.locator('#ref-evidence-list')).toBeAttached();
 
-    const historyLink = page.locator(`#ref-btn-history[href="/admin/entries/${entryId}/history"]`);
-    await expect(historyLink).toBeVisible();
+    const historyBtn = page.locator('#ref-btn-history');
+    await expect(historyBtn).toBeVisible();
   });
 
-  test('/admin/entries/:id/history lists revisions and restores an earlier revision as a new revision', async ({ page }) => {
+  test('/admin/entries/:id/history redirects to ?panel=history and restores an earlier revision as a new revision', async ({ page }) => {
     await ensureAdminLoggedIn(page);
 
     await page.goto('/admin/entries/new');
@@ -42,7 +42,7 @@ test.describe('WP-16.5 Inspector Module & History Restore (UX-37, CP-13)', () =>
     await page.fill('#ref-field-body', 'Revision one body content.');
     await page.click('#ref-btn-save');
     await page.waitForURL((url) => /\/admin\/entries\/[^/]+$/.test(url.pathname) && !url.pathname.endsWith('/new'));
-    await expect(page.locator('#ref-status-line')).toContainText(/saved/i);
+    await expect(page.locator('[data-c="toast"]').filter({ hasText: /saved/i }).first()).toBeVisible();
 
     const entryId = page.url().split('/').pop()!;
     await page.fill('#ref-field-body', 'Revision two body content.');
@@ -52,17 +52,17 @@ test.describe('WP-16.5 Inspector Module & History Restore (UX-37, CP-13)', () =>
     ]);
 
     await page.goto(`/admin/entries/${encodeURIComponent(entryId)}/history`);
-    await expect(page.locator('h1')).toContainText('History');
+    await expect(page).toHaveURL(new RegExp(`/admin/entries/${entryId}\\?panel=history$`));
+    await expect(page.locator('#ref-entries-drawer')).toBeVisible();
 
-    const rows = page.locator('[data-revision-row]');
+    const rows = page.locator('#ref-history-list [data-rev-id]');
     await expect(rows).toHaveCount(2);
 
-    // Restore the older revision (containing "Revision one body content.")
-    const olderRow = rows.filter({ hasText: 'Revision one body content.' }).first();
-    await olderRow.locator('button[data-restore-rev]').click();
-    await expect(page.locator('#history-restore-dialog')).toBeVisible();
-    await page.locator('#history-restore-confirm').click();
-
+    // Click older revision -> read-only banner -> Restore
+    await rows.nth(1).click();
+    await expect(page.locator('#ref-history-banner')).toBeVisible();
+    await page.click('#ref-history-restore-btn');
+    await expect(page.locator('[data-c="toast"]').filter({ hasText: /restored/i }).first()).toBeVisible();
     await expect(rows).toHaveCount(3);
   });
 });

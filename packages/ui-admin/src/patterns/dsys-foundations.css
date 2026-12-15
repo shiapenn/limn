@@ -96,6 +96,17 @@
   width: 100%;
   max-width: none;
 }
+@media (min-width: __LP_BP_SM__) {
+  .lp-action-bar-section {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .lp-action-bar-section .lp-btn {
+    width: auto;
+    min-width: 0;
+  }
+}
 
 /* D-SYS #14: Filled borderless 36x36 icon buttons */
 .lp-icon-btn,

@@ -135,6 +135,13 @@ function renderEditorCanvas(selected: ReferenceEditorEntry, options: ReferenceEd
   return `<div id="ref-editor-form" class="lp-editor-fullscreen" data-entry-id="${escapeHtml(selected.id)}" data-visibility="${escapeHtml(selected.visibility)}" data-is-new="${options.isNew ? 'true' : 'false'}">
   ${renderEditorToolbar(selected, options.statusMessage ?? '', options.statusTone ?? 'info')}
   <div id="ref-writing-view" class="lp-editor-writing-view">
+    <div id="ref-history-banner" class="lp-history-banner lp-is-hidden" hidden>
+      <span id="ref-history-banner-text">Viewing an earlier version</span>
+      <span aria-hidden="true">·</span>
+      ${renderButton({ id: 'ref-history-restore-btn', label: 'Restore', variant: 'text', size: 'sm' })}
+      <span aria-hidden="true">·</span>
+      ${renderButton({ id: 'ref-history-back-btn', label: 'Back to current', variant: 'text', size: 'sm' })}
+    </div>
     <div class="lp-editor-writing-col">
       <div data-c="Field" data-rel="field" class="lp-editor-title-wrap">
         <textarea id="ref-field-title" name="title" rows="1" data-lp-autogrow="true" class="lp-editor-title-input" placeholder="${escapeHtml(EDITOR_STRINGS.fields.titlePlaceholder)}" aria-label="${escapeHtml(EDITOR_STRINGS.fields.titleLabel)}" required>${escapeHtml(selected.title)}</textarea>
@@ -252,15 +259,18 @@ export function renderReferenceEditorPage(options: ReferenceEditorOptions): stri
     </div>
   </div>
   <div id="ref-main" class="lp-editor-shell-fullscreen">
-    <aside id="ref-entries-drawer" data-c="EdgePanel" class="lp-editor-drawer lp-editor-drawer-left" aria-label="${escapeHtml(EDITOR_STRINGS.sidebar.heading)}" hidden>
-      <div class="lp-editor-drawer-header lp-editor-drawer-header-stack">
-        <div data-c="SectionHeader" class="lp-section-header">
-          <h2 data-rel="section-title" class="lp-section-header-title">${escapeHtml(EDITOR_STRINGS.sidebar.heading)}</h2>
-        </div>
-        ${entries.length > 0 ? renderButton({ id: 'ref-btn-new-entry', label: EDITOR_STRINGS.sidebar.newEntry, variant: 'primary', size: 'sm', className: 'lp-btn-full' }) : ''}
-        <input data-c="Field" type="search" id="ref-entries-search" class="lp-input" placeholder="Search entries…" aria-label="Search entries" />
+    <aside id="ref-entries-drawer" data-c="EdgePanel" class="lp-editor-drawer lp-editor-drawer-left" aria-label="History" hidden>
+      <div class="lp-editor-drawer-header">
+        <h2 data-rel="section-title" class="lp-section-header-title">History</h2>
+        ${renderIconButton({
+          id: 'ref-btn-history-close',
+          ariaLabel: 'Close history',
+          title: 'Close history',
+          icon: 'x',
+          iconSize: 16,
+        })}
       </div>
-      ${renderList({ id: 'ref-entry-list', variant: 'interactive', itemsHtml: sidebarItems })}
+      <div id="ref-history-list" data-c="List" data-variant="interactive" class="lp-list lp-history-list"></div>
     </aside>
     <section id="ref-editor-main" class="lp-editor-main-fullscreen" aria-label="Entry editor">
       ${mainContent}

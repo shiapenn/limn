@@ -260,6 +260,32 @@ export function validateDocs(options = {}) {
     }
   }
 
+  // 10. Navigation contract drift & JTBD launcher coverage (WP-18.14d V122 / V123 / K160)
+  if (root === ROOT && existsSync(resolve(root, 'docs/design/contract/navigation.json'))) {
+    try {
+      execFileSync(process.execPath, [resolve(ROOT, 'scripts/generate-navigation'), '--check'], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } catch (err) {
+      const stderr = String(err.stderr || err.stdout || err.message || '').trim();
+      fail(stderr || '[NAV-DRIFT] docs/design/navigation.md is out of sync.');
+    }
+  }
+  const jtbdPath = resolve(root, 'docs/design/briefs/jtbd-admin-modules.md');
+  const shellPath = resolve(root, 'apps/web/src/layouts/admin-shell.ts');
+  if (root === ROOT && existsSync(jtbdPath) && existsSync(shellPath)) {
+    const jtbdText = readFileSync(jtbdPath, 'utf8');
+    const shellText = readFileSync(shellPath, 'utf8');
+    const destIds = Array.from(shellText.matchAll(/\{\s*id:\s*'([a-z0-9-]+)',\s*group:/g)).map((m) => m[1]);
+    for (const id of destIds) {
+      if (!jtbdText.includes(`id: ${id}`)) {
+        fail(`[JTBD-MISSING] Launcher module '${id}' has no block in docs/design/briefs/jtbd-admin-modules.md.`);
+      }
+    }
+  }
+
   return { ok: errors.length === 0, errors, count: registry.length };
 }
 

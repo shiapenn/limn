@@ -70,13 +70,13 @@ test.describe('WP-16.0 G15 Defects & Capability Parity', () => {
     await page.click('#ref-btn-source-toggle');
     await page.fill('#ref-field-body', `Before secret. Using ${secretToken} in this draft.`);
     await page.locator('#ref-btn-save').click();
-    await expect(page.locator('#ref-status-line')).toContainText('Draft saved.');
+    await expect(page.locator('[data-c="toast"]').first()).toContainText(/Draft saved/i);
 
-    // Open Publish dialog from Settings view -> status line must be hidden while dialog is open
+    // Open Publish dialog from Settings view -> zero inline status line (V116)
     await page.locator('#ref-switch-settings').click();
     await page.locator('#ref-btn-publish').click();
     await expect(page.locator('#ref-publish-dialog')).toBeVisible();
-    await expect(page.locator('#ref-status-line')).toBeHidden();
+    await expect(page.locator('#ref-status-line')).toHaveCount(0);
     await expect(page.locator('#ref-publish-dialog-status')).toContainText('Possible private details found');
 
     // UX-99: matched private details list shows type, masked snippet (not raw secret), position, and jump link

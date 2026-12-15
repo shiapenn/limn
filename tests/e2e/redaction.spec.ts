@@ -55,6 +55,6 @@ test.describe.serial('WP-1 Task 3 & 4: Redaction Scanner, Publish Gate & Preview
     await ndaCheck.check();
     await confirmBtn.click();
     await expect(dialog).toBeHidden();
-    await expect(page.locator('#ref-status-line')).toContainText(/now public/i);
+    await expect(page.locator('[data-c="toast"]').first()).toContainText(/now public/i);
   });
 });

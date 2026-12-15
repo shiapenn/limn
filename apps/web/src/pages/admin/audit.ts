@@ -136,16 +136,23 @@ export async function renderAdminAuditRulesPage(
 
     mainContentHtml = `
       <div id="audit-contradictions-panel" data-contradictions-state="${initialState}" class="lp-stack lp-gap-group">
+        <p id="audit-contradictions-explain" data-c="Text" data-variant="description" class="lp-description">Compares claims across your entries to flag statements that disagree.</p>
         <div id="audit-conflicts-section" class="lp-stack lp-gap-group">
           <div class="lp-stack lp-gap-tight">
             <div id="audit-state-headline" data-c="Text" data-purpose="status" class="lp-item-title" aria-live="polite">${escapeHtml(initialHeadline)}</div>
             <p id="audit-last-checked" data-c="Text" data-variant="caption" data-purpose="meta" class="lp-field-help">${escapeHtml(initialMeta)}</p>
           </div>
           <div class="lp-stack lp-gap-related">
-            ${renderActionBar({
-              level: 'item',
-              secondary: { id: 'btn-detect-conflicts', label: initialBtnLabel, variant: 'secondary', type: 'button', size: 'sm' },
-            })}
+            ${initialState === 'idle'
+              ? renderActionBar({
+                  level: 'page',
+                  primary: { id: 'btn-detect-conflicts', label: 'Run check', variant: 'primary', type: 'button' },
+                })
+              : renderActionBar({
+                  level: 'page',
+                  primary: { id: 'btn-contradictions-done', href: '/admin/entries', label: 'Done', variant: 'primary' },
+                  secondary: { id: 'btn-detect-conflicts', label: initialBtnLabel, variant: 'secondary', type: 'button' },
+                })}
             <div id="audit-conflicts-error" data-c="Notice" class="lp-notice lp-notice-danger lp-is-hidden" aria-live="assertive">
               Could not run contradiction check.
             </div>

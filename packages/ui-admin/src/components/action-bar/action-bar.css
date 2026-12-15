@@ -21,4 +21,10 @@
     min-width: var(--lp-size-btn-action-min);
     max-width: var(--lp-size-btn-action-max);
   }
+
+  .lp-action-bar-section {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+  }
 }

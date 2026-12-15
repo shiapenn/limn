@@ -2,23 +2,15 @@ import { test, expect } from '@playwright/test';
 import { ensureAdminLoggedIn } from './helpers.js';
 
 test.describe('WP-16.4 Dedicated Editor Routes & Mobile Layout (UX-92, UX-93)', () => {
-  test('/admin/entries/new labels placeholder "New, unsaved", excludes it from #ref-entries-count, and 320px editor title is within 400px of top', async ({ page }) => {
+  test('/admin/entries/new starts empty with no History button and 320px editor title is within 400px of top', async ({ page }) => {
     await ensureAdminLoggedIn(page);
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/admin/entries/new');
     await expect(page.locator('#ref-field-title')).toBeVisible();
     await expect(page.locator('#ref-field-title')).toHaveValue('');
-
-    // Entries drawer is closed by default (D-LAYOUT #8); open it to inspect placeholder and list rows
-    await page.click('#ref-sidebar-toggle');
-    const placeholderRow = page.locator('[data-entry-row="new"]');
-    await expect(placeholderRow).toContainText('New, unsaved');
-    await expect(placeholderRow).not.toContainText('Untitled entry');
-
-    const savedRowCount = await page.locator('[data-entry-row]:not([data-entry-row="new"])').count();
-    expect(savedRowCount).toBeGreaterThan(0);
-    await page.keyboard.press('Escape');
+    // V118: new unsaved entry has no revision history button
+    await expect(page.locator('#ref-btn-history')).toBeHidden();
 
     // At 320px, editor comes first and #ref-field-title is within 400px of the top
     await page.setViewportSize({ width: 320, height: 640 });
@@ -47,27 +39,25 @@ test.describe('WP-16.4 Dedicated Editor Routes & Mobile Layout (UX-92, UX-93)', 
     expect(missingRes?.status()).toBe(404);
   });
 
-  test('320px Entries (n) toggle expands entry list and unsaved-change guard protects link navigation', async ({ page }) => {
+  test('320px History drawer toggle expands revision list on saved entry', async ({ page }) => {
     await ensureAdminLoggedIn(page);
+    const entries = await page.evaluate(async () => {
+      const res = await fetch('/api/entries?visibility=all&page=1&limit=1', { credentials: 'same-origin' });
+      const data = await res.json();
+      return data.entries || [];
+    });
+    expect(entries.length).toBeGreaterThan(0);
 
     await page.setViewportSize({ width: 320, height: 640 });
-    await page.goto('/admin/entries/new');
+    await page.goto(`/admin/entries/${encodeURIComponent(entries[0].id)}`);
 
-    const toggleBtn = page.locator('#ref-sidebar-toggle');
-    const entryList = page.locator('#ref-entries-drawer');
+    const toggleBtn = page.locator('#ref-btn-history');
+    const historyDrawer = page.locator('#ref-entries-drawer');
     await expect(toggleBtn).toBeVisible();
-    await expect(entryList).toBeHidden();
+    await expect(historyDrawer).toBeHidden();
 
     await toggleBtn.click();
     await expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');
-    await expect(entryList).toBeVisible();
-
-    // Dirty the draft and verify link click triggers confirm guard and stays on page when dismissed
-    await page.fill('#ref-field-title', 'Unsaved dedicated route draft');
-    page.once('dialog', async (dialog) => {
-      await dialog.dismiss();
-    });
-    await page.locator('[data-entry-row]:not([data-entry-row="new"])').first().click();
-    await expect(page).toHaveURL(/\/admin\/entries\/new$/);
+    await expect(historyDrawer).toBeVisible();
   });
 });

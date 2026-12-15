@@ -63,7 +63,7 @@ test.describe.serial('WP-14.3: Publish Dialog with auto-scan, pre-flight checkli
     await confirmPublishBtn.click();
 
     await expect(publishDialog).toBeHidden();
-    await expect(page.locator('#ref-status-line')).toContainText(/now public/i);
+    await expect(page.locator('[data-c="toast"]').first()).toContainText(/now public/i);
     await expect(page.locator('input[name="ref-visibility-choice"][value="public"]')).toBeChecked();
   });
 });

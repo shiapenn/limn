@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
   renderActionBar,
   renderChoiceGroup,
@@ -14,44 +16,43 @@ export interface ProviderMeta {
   label: string;
   description: string;
   dataNote: string;
+  privacyBoundary: string;
+  capabilities: string[];
+  authType: 'none' | 'bearer' | 'x-api-key';
+  defaultBaseUrl: string | null;
   models: string[];
   requiresKey: boolean;
 }
 
-export const PROVIDERS_CATALOG: readonly ProviderMeta[] = [
-  {
-    id: 'local',
-    label: 'Local only',
-    description: 'Quotes directly from your entries with no external AI calls.',
-    dataNote: 'Data handling: stays on this server.',
-    models: [],
-    requiresKey: false,
-  },
-  {
-    id: 'openai',
-    label: 'OpenAI Compatible',
-    description: 'Uses OpenAI or any compatible chat completions endpoint.',
-    dataNote: 'Data handling: sends retrieved excerpts to your configured endpoint.',
-    models: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini'],
-    requiresKey: true,
-  },
-  {
-    id: 'anthropic',
-    label: 'Anthropic',
-    description: 'Uses Anthropic Claude models for grounded synthesis.',
-    dataNote: 'Data handling: sends retrieved excerpts to Anthropic.',
-    models: ['claude-3-5-haiku-latest', 'claude-3-7-sonnet-latest'],
-    requiresKey: true,
-  },
-  {
-    id: 'ollama',
-    label: 'Ollama',
-    description: 'Connects to a self-hosted Ollama server.',
-    dataNote: 'Data handling: stays on your Ollama host.',
-    models: ['llama3.2', 'qwen2.5', 'mistral'],
-    requiresKey: false,
-  },
-];
+export const CUSTOM_MODEL_OPTION = '__other__';
+
+function loadProvidersFromContract(): readonly ProviderMeta[] {
+  const candidates = [
+    resolve(process.cwd(), 'docs/design/contract'),
+    resolve(process.cwd(), '../../docs/design/contract'),
+  ];
+  let providersRaw: { providers: Array<Omit<ProviderMeta, 'dataNote' | 'models'>> } | null = null;
+  let snapshotRaw: { providers: Record<string, string[]> } | null = null;
+  for (const dir of candidates) {
+    try {
+      providersRaw = JSON.parse(readFileSync(resolve(dir, 'providers.json'), 'utf8'));
+      snapshotRaw = JSON.parse(readFileSync(resolve(dir, 'models-snapshot.json'), 'utf8'));
+      break;
+    } catch {
+      // try next candidate
+    }
+  }
+  if (!providersRaw || !snapshotRaw) {
+    throw new Error('Could not load docs/design/contract/providers.json and models-snapshot.json');
+  }
+  return providersRaw.providers.map((p) => ({
+    ...p,
+    dataNote: p.privacyBoundary,
+    models: Array.isArray(snapshotRaw!.providers[p.id]) ? [...snapshotRaw!.providers[p.id]] : [],
+  }));
+}
+
+export const PROVIDERS_CATALOG: readonly ProviderMeta[] = loadProvidersFromContract();
 
 export interface ProviderFlowProps {
   step: 1 | 2 | 3;
@@ -118,9 +119,19 @@ export function renderProviderFlow(props: ProviderFlowProps): string {
             name: 'model',
             label: 'Model',
             value: props.selectedModel ?? provider.models[0],
-            options: provider.models.map((m) => ({ value: m, label: m })),
+            options: [
+              ...provider.models.map((m) => ({ value: m, label: m })),
+              { value: CUSTOM_MODEL_OPTION, label: 'Other (enter a model id)' },
+            ],
             help: 'Choose the model used for answering.',
-          })
+          }) +
+          `<div id="lp-provider-custom-model-wrap" class="lp-is-hidden" hidden>${renderField({
+            kind: 'input',
+            id: 'lp-provider-custom-model',
+            name: 'customModel',
+            label: 'Custom model ID',
+            placeholder: 'e.g. gpt-4.1-mini or llama3.3',
+          })}</div>`
         : renderField({
             kind: 'input',
             id: 'lp-provider-model',
