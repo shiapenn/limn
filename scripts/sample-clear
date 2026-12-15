@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+/**
+ * WP-19.4a (V133): Clear reversible reference sample content without touching owner entries.
+ */
+import { createDbPool, createDrizzleDb, closeDbPool, PostgresPortfolioRepository, InMemoryPortfolioRepository, clearSampleContent } from '../packages/db/dist/index.js';
+
+async function main() {
+  const dbUrl = process.env.DATABASE_URL;
+  if (dbUrl) {
+    const pool = createDbPool(dbUrl);
+    try {
+      const repo = new PostgresPortfolioRepository(createDrizzleDb(pool));
+      const res = await clearSampleContent(repo);
+      console.log(`✓ [sample:clear] Removed ${res.deleted} sample entries from Postgres.`);
+    } finally {
+      await closeDbPool(pool);
+    }
+  } else {
+    const repo = new InMemoryPortfolioRepository();
+    const res = await clearSampleContent(repo);
+    console.log(`✓ [sample:clear] Removed ${res.deleted} sample entries (in-memory; set DATABASE_URL to clear from Postgres or use POST /api/admin/sample/clear).`);
+  }
+}
+
+main().catch((err) => {
+  console.error('✗ [sample:clear] Failed:', err);
+  process.exit(1);
+});

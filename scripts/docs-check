@@ -286,6 +286,41 @@ export function validateDocs(options = {}) {
     }
   }
 
+  // 11. WP-19.4a: docs/design/reference-gaps.md every mechanism row must have a valid status (missing|wrong|present)
+  const refGapsPath = resolve(root, 'docs/design/reference-gaps.md');
+  if (root === ROOT && existsSync(refGapsPath)) {
+    const gapLines = readFileSync(refGapsPath, 'utf8').split('\n');
+    let dataRows = 0;
+    for (const line of gapLines) {
+      if (!line.trim().startsWith('|')) continue;
+      const cells = line.split('|').slice(1, -1).map((c) => c.trim());
+      if (cells.length < 4) continue;
+      if (cells[0] === 'Mechanism' || cells[0].startsWith(':---') || cells[0].startsWith('---')) continue;
+      dataRows++;
+      const status = cells[2].toLowerCase();
+      if (!['missing', 'wrong', 'present'].includes(status)) {
+        fail(`[REF-GAPS] Row '${cells[0]}' in docs/design/reference-gaps.md has invalid/missing status '${cells[2]}' (expected missing|wrong|present).`);
+      }
+    }
+    if (dataRows < 10) {
+      fail(`[REF-GAPS] docs/design/reference-gaps.md must list all reference mechanisms (found ${dataRows} rows).`);
+    }
+  }
+
+  // 12. WP-19.4a: docs/design/motion.md drift check
+  if (root === ROOT && existsSync(resolve(root, 'docs/design/contract/motion.json')) && existsSync(resolve(root, 'scripts/generate-motion-doc'))) {
+    try {
+      execFileSync(process.execPath, [resolve(ROOT, 'scripts/generate-motion-doc'), '--check'], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } catch (err) {
+      const stderr = String(err.stderr || err.stdout || err.message || '').trim();
+      fail(stderr || '[MOTION-DOC-DRIFT] docs/design/motion.md is out of sync with motion.json.');
+    }
+  }
+
   return { ok: errors.length === 0, errors, count: registry.length };
 }
 

@@ -1,0 +1,266 @@
+#!/usr/bin/env node
+/**
+ * WP-19.4a: Parity golden recorder.
+ * Reads the reference source directory from REFERENCE_DIR (never committed to repo),
+ * extracts computed styles, geometry, motion properties, and mid-height column-boundary
+ * pixel scanlines across all Section 4 states, and writes derived data ONLY to
+ * tests/parity/reference-goldens.json.
+ */
+import { createRequire } from 'node:module';
+import { createServer } from 'node:http';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
+import { resolve, join, extname, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT_PATH = resolve(ROOT, 'tests/parity/reference-goldens.json');
+const refDir = process.env.REFERENCE_DIR;
+
+if (!refDir || !existsSync(refDir)) {
+  console.warn('[parity:record] REFERENCE_DIR is unset or does not exist — skipping reference golden recording.');
+  process.exit(0);
+}
+
+const require = createRequire(resolve(ROOT, 'package.json'));
+const { chromium } = require('@playwright/test');
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.woff2': 'font/woff2',
+  '.svg': 'image/svg+xml',
+  '.frag': 'text/plain; charset=utf-8',
+};
+
+function startStaticServer(rootDir) {
+  return new Promise((res) => {
+    const server = createServer((req, reply) => {
+      const urlPath = (req.url || '/').split('?')[0];
+      // Serve default (no animation pack) for default skin goldens
+      if (urlPath === '/data/appearance.json') {
+        reply.writeHead(200, { 'content-type': 'application/json' });
+        reply.end(JSON.stringify({ contract: 1, animation: null }));
+        return;
+      }
+      const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
+      const full = resolve(rootDir, rel);
+      if (!full.startsWith(resolve(rootDir)) || !existsSync(full) || statSync(full).isDirectory()) {
+        reply.writeHead(404);
+        reply.end('Not found');
+        return;
+      }
+      reply.writeHead(200, { 'content-type': MIME[extname(full)] || 'application/octet-stream' });
+      reply.end(readFileSync(full));
+    });
+    server.listen(0, '127.0.0.1', () => {
+      const addr = server.address();
+      res({ server, url: `http://127.0.0.1:${addr.port}` });
+    });
+  });
+}
+
+const SELECTORS = {
+  shell: '#app',
+  railToggle: '#railToggle',
+  askToggle: '#askToggle',
+  rail: '.rail',
+  railBody: '.rail-body',
+  railHeadTitle: '.rail-head strong',
+  content: '.content',
+  asofBar: '#asofBar',
+  siteHead: '.site-head',
+  scroller: '#scroller',
+  ask: '.ask',
+  askBody: '.ask-body',
+  askHeadDate: '#askDate',
+  scopeTabs: '.scope',
+  composer: '.composer',
+  sendBtn: '.composer button',
+  composerCaption: '.fine',
+};
+
+async function extractState(page) {
+  return page.evaluate((sels) => {
+    const out = {};
+    for (const [key, sel] of Object.entries(sels)) {
+      const el = document.querySelector(sel);
+      if (!el) {
+        out[key] = null;
+        continue;
+      }
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      out[key] = {
+        rect: {
+          x: Math.round(r.x),
+          y: Math.round(r.y),
+          width: Math.round(r.width),
+          height: Math.round(r.height),
+        },
+        backgroundColor: cs.backgroundColor,
+        borderLeftWidth: cs.borderLeftWidth,
+        borderRightWidth: cs.borderRightWidth,
+        borderTopWidth: cs.borderTopWidth,
+        borderBottomWidth: cs.borderBottomWidth,
+        borderRadius: cs.borderRadius,
+        fontFamily: cs.fontFamily,
+        fontSize: cs.fontSize,
+        fontWeight: cs.fontWeight,
+        color: cs.color,
+        opacity: cs.opacity,
+        filter: cs.filter,
+        transform: cs.transform,
+        transitionProperty: cs.transitionProperty,
+        transitionDuration: cs.transitionDuration,
+        transitionTimingFunction: cs.transitionTimingFunction,
+        animationName: cs.animationName,
+        animationDuration: cs.animationDuration,
+        visibility: cs.visibility,
+        overflowY: cs.overflowY,
+      };
+    }
+    return out;
+  }, SELECTORS);
+}
+
+async function sampleMidHeightScanline(page, width) {
+  // Sample computed background colour of top-most non-text container across mid-height x coordinates
+  const xs = [2, 20, 40, 170, 338, 342, Math.floor(width / 2), width - 342, width - 338, width - 40, width - 20, width - 2]
+    .filter((x) => x >= 0 && x < width);
+  return page.evaluate((coords) => {
+    const midY = Math.floor(window.innerHeight / 2);
+    return coords.map((x) => {
+      const el = document.elementFromPoint(x, midY);
+      let cur = el;
+      let bg = 'rgba(0, 0, 0, 0)';
+      while (cur && cur !== document.documentElement) {
+        const c = getComputedStyle(cur).backgroundColor;
+        if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') {
+          bg = c;
+          break;
+        }
+        cur = cur.parentElement;
+      }
+      if (bg === 'rgba(0, 0, 0, 0)') bg = getComputedStyle(document.body).backgroundColor;
+      return { x, bg };
+    });
+  }, xs);
+}
+
+const { server, url } = await startStaticServer(refDir);
+const browser = await chromium.launch();
+
+try {
+  const states = {};
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+  await page.waitForTimeout(100);
+
+  // 1. closed (1440 light)
+  states['closed-1440-light'] = {
+    viewport: { width: 1440, height: 900 },
+    theme: 'light',
+    elements: await extractState(page),
+    boundaryScanline: await sampleMidHeightScanline(page, 1440),
+  };
+
+  // 2. rail-open (1440 light)
+  await page.click('#railToggle');
+  await page.waitForTimeout(700);
+  states['rail-open-1440-light'] = {
+    viewport: { width: 1440, height: 900 },
+    theme: 'light',
+    elements: await extractState(page),
+    boundaryScanline: await sampleMidHeightScanline(page, 1440),
+  };
+
+  // 3. both-open (1440 light)
+  await page.click('#askToggle');
+  await page.waitForTimeout(700);
+  states['both-open-1440-light'] = {
+    viewport: { width: 1440, height: 900 },
+    theme: 'light',
+    elements: await extractState(page),
+    boundaryScanline: await sampleMidHeightScanline(page, 1440),
+  };
+
+  // 4. ask-open only (1440 light)
+  await page.click('#railToggle');
+  await page.waitForTimeout(700);
+  states['ask-open-1440-light'] = {
+    viewport: { width: 1440, height: 900 },
+    theme: 'light',
+    elements: await extractState(page),
+    boundaryScanline: await sampleMidHeightScanline(page, 1440),
+  };
+
+  // 5. past (1440 light) — click an older node on the timeline
+  await page.click('#askToggle');
+  await page.click('#railToggle');
+  await page.waitForTimeout(700);
+  await page.locator('.node button').nth(3).click();
+  await page.waitForTimeout(700);
+  states['past-1440-light'] = {
+    viewport: { width: 1440, height: 900 },
+    theme: 'light',
+    elements: await extractState(page),
+    boundaryScanline: await sampleMidHeightScanline(page, 1440),
+  };
+
+  // 6. closed (1440 dark)
+  await page.click('#railToggle');
+  await page.click('.asof .pill');
+  await page.waitForTimeout(600);
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+  await page.waitForTimeout(100);
+  states['closed-1440-dark'] = {
+    viewport: { width: 1440, height: 900 },
+    theme: 'dark',
+    elements: await extractState(page),
+    boundaryScanline: await sampleMidHeightScanline(page, 1440),
+  };
+
+  // 7. narrow (1024 light, rail open -> 300px side-w)
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.click('#railToggle');
+  await page.waitForTimeout(700);
+  states['narrow-1024-light'] = {
+    viewport: { width: 1024, height: 768 },
+    theme: 'light',
+    elements: await extractState(page),
+    boundaryScanline: await sampleMidHeightScanline(page, 1024),
+  };
+
+  // 8. bottom-sheet (375 light, rail open -> 62dvh bottom sheet)
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.waitForTimeout(700);
+  states['bottom-sheet-375-light'] = {
+    viewport: { width: 375, height: 812 },
+    theme: 'light',
+    elements: await extractState(page),
+    boundaryScanline: await sampleMidHeightScanline(page, 375),
+  };
+
+  const payload = {
+    version: 1,
+    recordedAt: new Date().toISOString().slice(0, 10),
+    source: 'reference-default (derived computed styles, geometry & boundary scanlines only)',
+    frameStripTimingsMs: [0, 50, 100, 150, 250, 400, 600, 900],
+    nonCoverage: [
+      'Real hardware display frame rates (60/120Hz VSync timing)',
+      'Live WebGL shader output (covered separately by frozen-uniform pixel diff in WP-19.3b)',
+    ],
+    states,
+  };
+
+  mkdirSync(dirname(OUT_PATH), { recursive: true });
+  writeFileSync(OUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+  console.log(`✓ [parity:record] Recorded ${Object.keys(states).length} reference states -> tests/parity/reference-goldens.json`);
+} finally {
+  await browser.close();
+  server.close();
+}

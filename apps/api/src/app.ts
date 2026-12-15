@@ -30,6 +30,7 @@ import { createAuditRoutes } from './routes/audit.js';
 import { createImportRoutes } from './routes/import.js';
 import { createBookRoutes } from './routes/book.js';
 import { createSettingsRoutes, type RuntimeSettingsState } from './routes/settings.js';
+import { createSampleRoutes } from './routes/sample.js';
 import { createPublishRoutes } from './routes/publish.js';
 import { createMediaRoutes } from './routes/media.js';
 import { createMediaStorageAdapter, type MediaStorageAdapter } from './media/storage.js';
@@ -336,6 +337,7 @@ export function createApp(
   apiV1.use('/settings', auth.requireAdminMiddleware());
   apiV1.use('/settings/*', auth.requireAdminMiddleware());
   apiV1.route('/settings', createSettingsRoutes(repo, runtimeState, auth, governor, providers, settingsService, options?.providerTestFetch));
+  apiV1.route('/admin/sample', createSampleRoutes(repo, auth, runtimeState, settingsService));
 
   // Consultation booking routes (§6.1, UX-11) - public POST, admin GET
   apiV1.use('/book', (c, next) => (c.req.method === 'GET' ? auth.requireAdminMiddleware()(c, next) : next()));

@@ -1,0 +1,126 @@
+{
+  "$schema": "https://living-portfolio.local/schemas/motion-contract.v1.json",
+  "version": "1.0.0",
+  "source": "Reference skin & motion parity (Round 8 Section 4)",
+  "easing": {
+    "settle": {
+      "token": "--pub-motion-easing-settle",
+      "value": "cubic-bezier(0.2, 0.75, 0.15, 1)",
+      "usage": "Primary public deceleration curve for grid columns, toggles, panels, as-of bar, messages, and travel scale"
+    }
+  },
+  "durations": [
+    { "name": "300", "ms": 300, "token": "--pub-motion-duration-300", "usage": "Toggle background/color hover, suggestion shift" },
+    { "name": "350", "ms": 350, "token": "--pub-motion-duration-350", "usage": "Panel body opacity fade, node hover shift, warp overlay fade" },
+    { "name": "450", "ms": 450, "token": "--pub-motion-duration-450", "usage": "Visitor bubble rise, scroller travel opacity/blur, mobile sheet rows" },
+    { "name": "500", "ms": 500, "token": "--pub-motion-duration-500", "usage": "As-of bar grid-template-rows reveal, toggle vertical shift, future node sharpen" },
+    { "name": "600", "ms": 600, "token": "--pub-motion-duration-600", "usage": "Three-column grid-template-columns, panel translateX, header padding, travel scale" },
+    { "name": "700", "ms": 700, "token": "--pub-motion-duration-700", "usage": "Assistant reply condense (blur + rise)" },
+    { "name": "800", "ms": 800, "token": "--pub-motion-duration-800", "usage": "Toggle organic border-radius morph, column background overlay transition" },
+    { "name": "900", "ms": 900, "token": "--pub-motion-duration-900", "usage": "Full-viewport background field opacity fade-in/out" }
+  ],
+  "distances": {
+    "nudge": { "px": 4, "token": "--pub-motion-distance-nudge", "usage": "Node title & suggestion hover horizontal shift" },
+    "rise": { "px": 10, "token": "--pub-motion-distance-rise", "usage": "Visitor & reply message entry vertical rise" },
+    "panel": { "px": 24, "token": "--pub-motion-distance-panel", "usage": "Closed side panel body horizontal offset" }
+  },
+  "blur": {
+    "future": { "px": 0.7, "token": "--pub-motion-blur-future", "usage": "Timeline nodes written after current as-of month" },
+    "travel": { "px": 8, "token": "--pub-motion-blur-travel", "usage": "Content scroller blur during fast reel travel and reply condense start" },
+    "echo": { "px": 9, "token": "--pub-motion-blur-echo", "usage": "Trailing accent year echoes during travel warp" }
+  },
+  "scale": {
+    "travel": { "value": 0.965, "token": "--pub-motion-scale-travel", "usage": "Content scroller scale while travelling through time" }
+  },
+  "reelPhysics": {
+    "pxPerMonth": 12,
+    "pxPerMonthShort": 7,
+    "minSpacingPx": 84,
+    "minSpacingShortPx": 66,
+    "markerRatio": 0.26,
+    "wheelSpeed": 0.6,
+    "dragThresholdPx": 4,
+    "springStiffness": 38,
+    "springDamping": 10.5,
+    "dragStiffness": 120,
+    "dragDamping": 20,
+    "idleFps": 30,
+    "disturbanceDecaySec": 2.4
+  },
+  "shapes": {
+    "toggleRest": { "token": "--pub-radius-toggle-rest", "value": "46% 54% 52% 48% / 52% 46% 54% 48%", "usage": "Top-corner toggle blob at rest" },
+    "toggleHover": { "token": "--pub-radius-toggle-hover", "value": "58% 42% 40% 60% / 44% 60% 40% 56%", "usage": "Top-corner toggle blob on hover/open" },
+    "notice": { "token": "--pub-radius-notice", "value": "26px 18px 30px 20px", "usage": "Later-thinking / revisits organic notice block" },
+    "menu": { "token": "--pub-radius-menu", "value": "26px 18px 28px 22px", "usage": "Compact navigation popover menu" },
+    "sheet": { "token": "--pub-radius-sheet", "value": "26px 22px 0 0", "usage": "Mobile bottom sheet top corners (<= 900px)" },
+    "composer": { "token": "--pub-radius-composer", "value": "26px", "usage": "Ask composer outer container" },
+    "bubbleVisitor": { "token": "--pub-radius-bubble-visitor", "value": "20px 20px 5px 20px", "usage": "Visitor question bubble" },
+    "bubbleReply": { "token": "--pub-radius-bubble-reply", "value": "6px 24px 24px 24px", "usage": "Assistant answer bubble" },
+    "bubbleSuggest": { "token": "--pub-radius-bubble-suggest", "value": "22px 22px 22px 6px", "usage": "Owner-authored suggested prompt chip" }
+  },
+  "patterns": [
+    {
+      "id": "toggle-hover",
+      "name": "Toggle Hover Morph",
+      "whatMoves": "Corner toggle border-radius, background wash, and icon ink",
+      "why": "Signals interactive affordance without hard boxes or borders",
+      "durationTokens": ["--pub-motion-duration-300", "--pub-motion-duration-800"],
+      "mustNotMove": "When prefers-reduced-motion: reduce is active",
+      "frameStrip": "strip-toggle-hover.png"
+    },
+    {
+      "id": "rail-open-close",
+      "name": "Time Rail Open & Close",
+      "whatMoves": "Shell grid-template-columns (0 -> side-w), rail body opacity & translateX(-24px -> 0), header padding",
+      "why": "Preserves reading continuity while revealing chronological navigation",
+      "durationTokens": ["--pub-motion-duration-350", "--pub-motion-duration-600"],
+      "mustNotMove": "Inner rail content must never reflow width during animation",
+      "frameStrip": "strip-rail-open-close.png"
+    },
+    {
+      "id": "ask-open-close",
+      "name": "Ask Panel Open & Close",
+      "whatMoves": "Shell grid-template-columns (0 -> side-w), ask body opacity & translateX(+24px -> 0), header padding",
+      "why": "Opens scoped conversation beside the current page without a modal jump",
+      "durationTokens": ["--pub-motion-duration-350", "--pub-motion-duration-600"],
+      "mustNotMove": "Inner ask content must never reflow width during animation",
+      "frameStrip": "strip-ask-open-close.png"
+    },
+    {
+      "id": "asof-bar",
+      "name": "As-Of Bar Reveal & Dismiss",
+      "whatMoves": "As-of bar grid-template-rows (0fr <-> 1fr) and closed corner toggles translateY",
+      "why": "Clarifies temporal viewing state without jarring layout jump",
+      "durationTokens": ["--pub-motion-duration-500"],
+      "mustNotMove": "Never stack a second revision notice beneath the bar",
+      "frameStrip": "strip-asof-bar.png"
+    },
+    {
+      "id": "ask-answer",
+      "name": "Ask Message Entry (Rise & Condense)",
+      "whatMoves": "Visitor bubble rises 10px; reply condenses from 8px blur + 8px rise",
+      "why": "Distinguishes visitor turn from synthesized cited answer",
+      "durationTokens": ["--pub-motion-duration-450", "--pub-motion-duration-700"],
+      "mustNotMove": "Prior turns must not re-animate when scope or date changes",
+      "frameStrip": "strip-ask-answer.png"
+    },
+    {
+      "id": "reel-scroll-travel",
+      "name": "Reel Scroll, Drag & Travel Warp",
+      "whatMoves": "Unified reel spring under fixed 26% marker; scroller dims/blurs/scales; warp year echoes trail",
+      "why": "Makes temporal distance tangible while hiding intermediate page thrash",
+      "durationTokens": ["--pub-motion-duration-450", "--pub-motion-duration-600"],
+      "mustNotMove": "Under reduced motion, reel jumps directly to target month and warp stays off",
+      "frameStrip": "strip-reel-travel.png"
+    },
+    {
+      "id": "background-field",
+      "name": "Appearance Background Field",
+      "whatMoves": "Fixed viewport shader opacity (0 -> 1 over 900ms) and translucent column overlays",
+      "why": "Activates ambient field only when exploring time; default has zero decoration",
+      "durationTokens": ["--pub-motion-duration-900", "--pub-motion-duration-800"],
+      "mustNotMove": "Must remain opacity 0 with RAF loop stopped whenever timeline is closed",
+      "frameStrip": "strip-background-field.png"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+#!/usr/bin/env node
+/**
+ * WP-19.4a (V133): Load reversible reference sample content + 3 suggested prompts.
+ * Works against Postgres (when DATABASE_URL is set) or prints dry-run summary in InMemory mode.
+ */
+import { createDbPool, createDrizzleDb, closeDbPool, PostgresPortfolioRepository, InMemoryPortfolioRepository, loadSampleContent } from '../packages/db/dist/index.js';
+
+async function main() {
+  const dbUrl = process.env.DATABASE_URL;
+  if (dbUrl) {
+    const pool = createDbPool(dbUrl);
+    try {
+      const repo = new PostgresPortfolioRepository(createDrizzleDb(pool));
+      const res = await loadSampleContent(repo);
+      console.log(`✓ [sample:load] Loaded ${res.created} sample entries (${res.skipped} already present) + ${res.suggestedPrompts.length} suggested prompts into Postgres.`);
+    } finally {
+      await closeDbPool(pool);
+    }
+  } else {
+    const repo = new InMemoryPortfolioRepository();
+    const res = await loadSampleContent(repo);
+    console.log(`✓ [sample:load] Verified ${res.created} sample entries + ${res.suggestedPrompts.length} suggested prompts (in-memory; set DATABASE_URL to persist to Postgres or use POST /api/admin/sample/load).`);
+  }
+}
+
+main().catch((err) => {
+  console.error('✗ [sample:load] Failed:', err);
+  process.exit(1);
+});
