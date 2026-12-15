@@ -1,3 +1,17 @@
+---
+id: ADR-029
+title: Reference Supersedes Prior Public Layout & Control Decisions (WP-19.4b)
+status: accepted
+date: 2026-12-15
+updated: 2026-12-15
+supersedes: null
+area: public-reference-parity
+rules:
+  - id: R-029-1
+    text: "Public shell, toggles, panels, as-of bar, and Ask chrome match the reference skin and motion contract; any difference must be registered in docs/design/parity-deviations.json."
+    enforced_by: tests/e2e/wp19-4a-parity-harness.spec.ts
+---
+
 # ADR-029: Reference Supersedes Prior Public Layout & Control Decisions (WP-19.4b)
 
 **Status:** Accepted  

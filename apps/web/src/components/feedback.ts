@@ -129,6 +129,21 @@ export function renderStatusLine(props: StatusLineProps): string {
 </div>`;
 }
 
-export function renderPublicTimeBanner(dateLabel: string, returnHref: string): string {
-  return `<div id="pub-time-banner" class="pub-time-banner" role="status"><span class="pub-time-banner-text">Viewing as it was in ${escapeHtml(dateLabel)}</span><a id="pub-banner-return-now" href="${escapeHtml(returnHref)}" class="pub-text-btn">Return to now</a></div>`;
+export function renderPublicTimeBanner(
+  dateLabel: string,
+  returnHref: string,
+  options?: { isPast?: boolean; note?: string }
+): string {
+  const isPast = options?.isPast !== false;
+  const noteText = options?.note || '';
+  return `<div id="pub-asof-bar" data-c="AsOfBar" class="pub-asof"${isPast ? '' : ' inert'}>
+    <div id="pub-time-banner" class="pub-asof-inner" role="status">
+      <span class="pub-asof-orb" aria-hidden="true"></span>
+      <div class="pub-asof-text">
+        <b class="pub-asof-title">Viewing as it was in <span id="pub-asof-date">${escapeHtml(dateLabel)}</span></b>
+        <small id="pub-asof-note" class="pub-asof-note">${escapeHtml(noteText)}</small>
+      </div>
+      <a id="pub-banner-return-now" href="${escapeHtml(returnHref)}" class="pub-asof-pill">Return to now</a>
+    </div>
+  </div>`;
 }

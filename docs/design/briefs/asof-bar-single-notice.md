@@ -1,4 +1,4 @@
-# Brief — Single As-Of Bar & Historical Revision Notice Placement (WP-19.4b)
+# Brief — Single As-Of Bar & Historical Date Notice Placement (WP-19.4b)
 
 ## Problem
 

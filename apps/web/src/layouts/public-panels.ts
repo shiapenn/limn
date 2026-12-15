@@ -19,7 +19,18 @@ const ICON_MENU =
 const ICON_RSS =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>';
 
-export { ICON_CLOCK, ICON_ASK, ICON_MENU, ICON_RSS };
+const ICON_CLOSE =
+  '<svg class="pub-blob-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6l-12 12"/></svg>';
+
+export { ICON_CLOCK, ICON_ASK, ICON_MENU, ICON_RSS, ICON_CLOSE };
+
+export function renderCornerTogglesHtml(frameCtx?: PublicFrameContext): string {
+  const asOfInfo = frameCtx?.strataTimelineData?.asOfInfo ?? parseAsOfDate(frameCtx?.asOfParam);
+  const isHistorical = Boolean(asOfInfo && asOfInfo.valid);
+  const dotHtml = isHistorical ? '<span class="pub-strip-dot" aria-hidden="true"></span>' : '';
+  return `<button type="button" id="pub-timeline-trigger" data-c="Toggle" class="pub-blob-btn pub-blob-btn-left pub-panel-toggle" aria-label="Toggle time rail" aria-expanded="false" aria-controls="pub-time-rail-content" title="Time rail"><span class="pub-blob-glyph">${ICON_CLOCK}</span>${ICON_CLOSE}${dotHtml}</button>
+    <button type="button" id="pub-ask-trigger" data-c="Toggle" class="pub-blob-btn pub-blob-btn-right pub-panel-toggle" aria-label="Toggle conversation panel" aria-expanded="false" aria-controls="pub-ask-panel-content" title="Ask"><span class="pub-blob-glyph">${ICON_ASK}</span>${ICON_CLOSE}</button>`;
+}
 
 export function extractEntryScopeSlug(activePath: string): string | null {
   const m = /^\/(?:work|writing|build)\/([^/?#]+)/.exec(activePath);
@@ -31,9 +42,10 @@ export function renderTimeBannerHtml(
   activePath: string = '/'
 ): string {
   const asOfInfo = frameCtx?.strataTimelineData?.asOfInfo ?? parseAsOfDate(frameCtx?.asOfParam);
-  if (!asOfInfo || !asOfInfo.valid) return '';
+  const isPast = Boolean(asOfInfo && asOfInfo.valid);
   const safePath = (frameCtx?.currentPath || activePath || '/').split('?')[0] || '/';
-  return renderPublicTimeBanner(formatMonthYear(asOfInfo.raw), safePath);
+  const label = isPast && asOfInfo ? formatMonthYear(asOfInfo.raw) : 'Today';
+  return renderPublicTimeBanner(label, safePath, { isPast });
 }
 
 export function renderTimeRailPanelHtml(
@@ -43,16 +55,18 @@ export function renderTimeRailPanelHtml(
   const currentPath = frameCtx?.currentPath || activePath || '/';
   const asOfInfo = frameCtx?.strataTimelineData?.asOfInfo ?? parseAsOfDate(frameCtx?.asOfParam);
   const isHistorical = Boolean(asOfInfo && asOfInfo.valid);
+  const dateLabel = isHistorical && asOfInfo ? formatMonthYear(asOfInfo.raw) : 'Today';
   const bodyHtml = renderVerticalStrataRailHtml(frameCtx?.strataTimelineData, currentPath);
-  const dotHtml = isHistorical ? '<span class="pub-strip-dot" aria-hidden="true"></span>' : '';
 
-  return `<aside id="pub-time-rail" data-c="Panel" data-panel="timeline" data-open="false" data-asof-active="${isHistorical ? 'true' : 'false'}" class="pub-side-panel pub-time-rail" aria-label="Time rail">
-    <div class="pub-side-panel-top pub-time-rail-top">
-      <button type="button" id="pub-timeline-trigger" class="pub-icon-btn pub-panel-toggle" aria-label="Toggle time rail" aria-expanded="false" aria-controls="pub-time-rail-content" title="Time rail">${ICON_CLOCK}${dotHtml}</button>
-      <h2 class="pub-side-panel-title">Time rail</h2>
-    </div>
-    <div id="pub-time-rail-content" class="pub-side-panel-body" hidden>
-      ${bodyHtml}
+  return `<aside id="pub-time-rail" data-c="SidePanel" data-panel="timeline" data-open="false" data-asof-active="${isHistorical ? 'true' : 'false'}" class="pub-side-panel pub-time-rail" aria-label="Timeline">
+    <div id="pub-time-rail-content" class="pub-time-rail-body" inert>
+      <div class="pub-rail-head">
+        <p class="pub-rail-head-kicker">Viewing this site as of</p>
+        <strong id="pub-rail-date" class="pub-rail-head-date">${escapeHtml(dateLabel)}</strong>
+      </div>
+      <div class="pub-track" id="pub-track" data-c="TimeReel">
+        ${bodyHtml}
+      </div>
     </div>
   </aside>`;
 }
@@ -150,24 +164,17 @@ export function renderAskPanelHtml(
 
   const initialSendReason = hasPublishedEntries ? chatCopy.composerDisabledBlank : chatCopy.composerDisabledEmpty;
 
-  return `<aside id="pub-ask-panel" data-c="Panel" data-panel="ask" data-open="false" data-has-entries="${hasPublishedEntries ? 'true' : 'false'}" data-asof-display="${escapeHtml(asOfDisplay)}" class="pub-side-panel pub-ask-panel" aria-label="Conversation panel"${scopeAttr} data-active-scope="${isEntryPage ? 'entry' : 'everything'}">
-    <div class="pub-side-panel-top pub-ask-panel-top">
-      <h2 class="pub-side-panel-title">Ask</h2>
-      <div class="pub-ask-head-actions">
-        <button type="button" id="pub-ask-new-conv" class="pub-text-btn" hidden>${escapeHtml(chatCopy.newConversation)}</button>
-        <button type="button" id="pub-ask-trigger" class="pub-icon-btn pub-panel-toggle" aria-label="Toggle conversation panel" aria-expanded="false" aria-controls="pub-ask-panel-content" title="Ask">${ICON_ASK}</button>
-      </div>
-    </div>
-    <div id="pub-ask-panel-content" class="pub-ask-panel-body" hidden inert>
+  return `<aside id="pub-ask-panel" data-c="SidePanel" data-panel="ask" data-open="false" data-has-entries="${hasPublishedEntries ? 'true' : 'false'}" data-asof-display="${escapeHtml(asOfDisplay)}" class="pub-side-panel pub-ask-panel" aria-label="Conversation panel"${scopeAttr} data-active-scope="${isEntryPage ? 'entry' : 'everything'}">
+    <div id="pub-ask-panel-content" class="pub-ask-panel-body" inert>
       <div class="pub-ask-context-bar">
-        ${scopeControlHtml}
         <div class="pub-ask-asof-row">
-          <div class="pub-ask-asof-meta">
-            <span class="pub-panel-label">${escapeHtml(chatCopy.asOfHeadingPrefix)}</span>
-            <span id="pub-ask-date-badge" class="pub-ask-asof-value">${escapeHtml(asOfDisplay)}</span>
-          </div>
-          <button type="button" id="pub-ask-change-date" class="pub-text-btn">Change</button>
+          <h2 class="pub-ask-head-title">${escapeHtml(chatCopy.asOfHeadingPrefix)}
+            <button type="button" id="pub-ask-date-badge" class="pub-ask-head-date-btn" aria-label="Change viewing date">${escapeHtml(asOfDisplay)}</button>
+          </h2>
+          <button type="button" id="pub-ask-new-conv" class="pub-text-btn" hidden>${escapeHtml(chatCopy.newConversation)}</button>
+          <button type="button" id="pub-ask-change-date" class="visually-hidden">Change</button>
         </div>
+        ${scopeControlHtml}
       </div>
       <div id="pub-ask-thread" data-c="ChatThread" role="log" aria-live="polite" aria-label="Conversation" class="pub-chat-thread">
         ${initialThreadHtml}
@@ -353,15 +360,13 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     if (timeRail) {
       timeRail.setAttribute('data-open', state.timeline ? 'true' : 'false');
       if (timeContent) {
-        if (state.timeline) { timeContent.removeAttribute('hidden'); timeContent.inert = false; }
-        else { timeContent.setAttribute('hidden', ''); timeContent.inert = true; }
+        timeContent.inert = !state.timeline;
       }
     }
     if (askPanel) {
       askPanel.setAttribute('data-open', state.ask ? 'true' : 'false');
       if (askContent) {
-        if (state.ask) { askContent.removeAttribute('hidden'); askContent.inert = false; }
-        else { askContent.setAttribute('hidden', ''); askContent.inert = true; }
+        askContent.inert = !state.ask;
       }
     }
     if (timeTrigger) timeTrigger.setAttribute('aria-expanded', state.timeline ? 'true' : 'false');
@@ -510,6 +515,12 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
   if (askChangeDateBtn) {
     askChangeDateBtn.addEventListener('click', function() {
       openPanel('timeline', askChangeDateBtn);
+    });
+  }
+  var askDateBadgeBtn = document.getElementById('pub-ask-date-badge');
+  if (askDateBadgeBtn) {
+    askDateBadgeBtn.addEventListener('click', function() {
+      openPanel('timeline', askDateBadgeBtn);
     });
   }
 

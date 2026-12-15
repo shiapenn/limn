@@ -2529,5 +2529,29 @@
     "path": "docs/design/motion.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L-adr-029",
+    "title": "ADR-029: Reference Supersedes Prior Public Layout & Control Decisions (WP-19.4b)",
+    "class": "L",
+    "path": "docs/adr/ADR-029-reference-supersedes.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L-asof-bar-brief",
+    "title": "Brief — Single As-Of Bar & Historical Date Notice Placement (WP-19.4b)",
+    "class": "L",
+    "path": "docs/design/briefs/asof-bar-single-notice.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L-public-ref-components",
+    "title": "Public Reference Component Specifications (WP-19.4b)",
+    "class": "L",
+    "path": "docs/design/briefs/public-reference-components.md",
+    "status": "active",
+    "supersedes": null
   }
 ]

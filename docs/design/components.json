@@ -638,6 +638,134 @@
         "pub-empty-title"
       ],
       "since": "WP-19.1e"
+    },
+    {
+      "name": "Toggle",
+      "dataC": "Toggle",
+      "pack": "public",
+      "package": "@living-portfolio/ui-public",
+      "classFamilies": [
+        "pub-blob-btn"
+      ],
+      "variants": [
+        "rest",
+        "hover",
+        "open",
+        "past-dot"
+      ],
+      "status": "active",
+      "since": "WP-19.4b",
+      "specDoc": "docs/design/briefs/public-reference-components.md"
+    },
+    {
+      "name": "SidePanel",
+      "dataC": "SidePanel",
+      "pack": "public",
+      "package": "@living-portfolio/ui-public",
+      "classFamilies": [
+        "pub-side-panel",
+        "pub-time-rail",
+        "pub-ask-panel"
+      ],
+      "variants": [
+        "closed",
+        "open",
+        "sheet"
+      ],
+      "status": "active",
+      "since": "WP-19.4b",
+      "specDoc": "docs/design/briefs/public-reference-components.md"
+    },
+    {
+      "name": "TimeReel",
+      "dataC": "TimeReel",
+      "pack": "public",
+      "package": "@living-portfolio/ui-public",
+      "classFamilies": [
+        "pub-track",
+        "pub-reel-node",
+        "pub-reel-gap",
+        "pub-reel-handle"
+      ],
+      "variants": [
+        "default-strand",
+        "future-blurred",
+        "reading"
+      ],
+      "status": "active",
+      "since": "WP-19.4b",
+      "specDoc": "docs/design/briefs/public-reference-components.md"
+    },
+    {
+      "name": "AsOfBar",
+      "dataC": "AsOfBar",
+      "pack": "public",
+      "package": "@living-portfolio/ui-public",
+      "classFamilies": [
+        "pub-asof",
+        "pub-asof-inner",
+        "pub-asof-pill"
+      ],
+      "variants": [
+        "collapsed",
+        "past"
+      ],
+      "status": "active",
+      "since": "WP-19.4b",
+      "specDoc": "docs/design/briefs/public-reference-components.md"
+    },
+    {
+      "name": "TravelOverlay",
+      "dataC": "TravelOverlay",
+      "pack": "public",
+      "package": "@living-portfolio/ui-public",
+      "classFamilies": [
+        "pub-warp",
+        "pub-warp-years",
+        "pub-warp-month"
+      ],
+      "variants": [
+        "idle",
+        "travelling"
+      ],
+      "status": "active",
+      "since": "WP-19.4b",
+      "specDoc": "docs/design/briefs/public-reference-components.md"
+    },
+    {
+      "name": "ScopeTabs",
+      "dataC": "ScopeTabs",
+      "pack": "public",
+      "package": "@living-portfolio/ui-public",
+      "classFamilies": [
+        "pub-ask-scope",
+        "pub-ask-scope-btn"
+      ],
+      "variants": [
+        "entry",
+        "everything"
+      ],
+      "status": "active",
+      "since": "WP-19.4b",
+      "specDoc": "docs/design/briefs/public-reference-components.md"
+    },
+    {
+      "name": "BackgroundField",
+      "dataC": "BackgroundField",
+      "pack": "public",
+      "package": "@living-portfolio/ui-public",
+      "classFamilies": [
+        "pub-field",
+        "pub-appearance-canvas"
+      ],
+      "variants": [
+        "none",
+        "active",
+        "paused"
+      ],
+      "status": "active",
+      "since": "WP-19.4b",
+      "specDoc": "docs/design/briefs/public-reference-components.md"
     }
   ],
   "allowedClassFamilies": [
@@ -760,12 +888,19 @@
     "packages/ui-core/src/primitives/theme-toggle/theme-toggle.gallery.ts",
     "packages/ui-admin/src/components/credential/credential.gallery.ts",
     "packages/ui-admin/src/primitives/button/button.gallery.ts",
+    "packages/ui-public/src/components/shell/asof-bar.gallery.ts",
+    "packages/ui-public/src/components/shell/background-field.gallery.ts",
     "packages/ui-public/src/components/shell/chat-message.gallery.ts",
     "packages/ui-public/src/components/shell/chat-thread.gallery.ts",
     "packages/ui-public/src/components/shell/composer.gallery.ts",
     "packages/ui-public/src/components/shell/empty-state.gallery.ts",
     "packages/ui-public/src/components/shell/menu-sheet.gallery.ts",
     "packages/ui-public/src/components/shell/panel.gallery.ts",
-    "packages/ui-public/src/components/shell/shell.gallery.ts"
+    "packages/ui-public/src/components/shell/scope-tabs.gallery.ts",
+    "packages/ui-public/src/components/shell/shell.gallery.ts",
+    "packages/ui-public/src/components/shell/side-panel.gallery.ts",
+    "packages/ui-public/src/components/shell/time-reel.gallery.ts",
+    "packages/ui-public/src/components/shell/toggle.gallery.ts",
+    "packages/ui-public/src/components/shell/travel-overlay.gallery.ts"
   ]
 }
