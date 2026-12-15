@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+/**
+ * Generates docs/design/motion.md from docs/design/contract/motion.json.
+ * Pass --check to fail on drift without writing.
+ */
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const CONTRACT_PATH = resolve(ROOT, 'docs/design/contract/motion.json');
+const OUT_PATH = resolve(ROOT, 'docs/design/motion.md');
+
+const contract = JSON.parse(readFileSync(CONTRACT_PATH, 'utf8'));
+
+const lines = [
+  '# Public Motion & Shape Specification (Generated)',
+  '',
+  '> Generated from `docs/design/contract/motion.json`. Do not edit by hand; run `node scripts/generate-motion-doc`.',
+  '',
+  '## 1. Easing & Duration Ladder',
+  '',
+  `- **Primary settle curve:** \`${contract.easing.settle.token}\` = \`${contract.easing.settle.value}\` — ${contract.easing.settle.usage}.`,
+  '',
+  '| Step | Duration | Token | Usage |',
+  '| :--- | :--- | :--- | :--- |',
+  ...contract.durations.map((d) => `| \`${d.name}\` | \`${d.ms}ms\` | \`${d.token}\` | ${d.usage} |`),
+  '',
+  '## 2. Distances, Blur & Scale',
+  '',
+  '| Category | Name | Token | Value | Usage |',
+  '| :--- | :--- | :--- | :--- | :--- |',
+  ...Object.entries(contract.distances).map(([k, v]) => `| Distance | \`${k}\` | \`${v.token}\` | \`${v.px}px\` | ${v.usage} |`),
+  ...Object.entries(contract.blur).map(([k, v]) => `| Blur | \`${k}\` | \`${v.token}\` | \`${v.px}px\` | ${v.usage} |`),
+  ...Object.entries(contract.scale).map(([k, v]) => `| Scale | \`${k}\` | \`${v.token}\` | \`${v.value}\` | ${v.usage} |`),
+  '',
+  '## 3. Organic & Asymmetric Shape Tokens',
+  '',
+  '| Shape | Token | Value | Usage |',
+  '| :--- | :--- | :--- | :--- |',
+  ...Object.entries(contract.shapes).map(([k, v]) => `| \`${k}\` | \`${v.token}\` | \`${v.value}\` | ${v.usage} |`),
+  '',
+  '## 4. Timeline Reel Spring & Input Constants',
+  '',
+  '| Constant | Value |',
+  '| :--- | :--- |',
+  ...Object.entries(contract.reelPhysics).map(([k, v]) => `| \`${k}\` | \`${v}\` |`),
+  '',
+  '## 5. Motion Patterns, Reduced-Motion & Frame Strips',
+  '',
+  '**Reduced motion rule:** Under `@media (prefers-reduced-motion: reduce)`, all transitions and keyframe animations are disabled (`animation: none; transition: none`), reel jumps settle immediately to target month, and appearance shader `u_time` stands still.',
+  '',
+  '| Pattern | What Moves | Why | Tokens | Must Not Move | Harness Frame Strip |',
+  '| :--- | :--- | :--- | :--- | :--- | :--- |',
+  ...contract.patterns.map(
+    (p) =>
+      `| **${p.name}** (\`${p.id}\`) | ${p.whatMoves} | ${p.why} | ${p.durationTokens.map((t) => `\`${t}\``).join(', ')} | ${p.mustNotMove} | \`${p.frameStrip}\` |`
+  ),
+  '',
+];
+
+const out = lines.join('\n');
+if (process.argv.includes('--check')) {
+  const existing = existsSync(OUT_PATH) ? readFileSync(OUT_PATH, 'utf8') : '';
+  if (existing !== out) {
+    console.error('✗ [MOTION-DOC-DRIFT] docs/design/motion.md is out of sync with docs/design/contract/motion.json. Run: node scripts/generate-motion-doc');
+    process.exit(1);
+  }
+  console.log(`✓ docs/design/motion.md matches motion.json (${contract.patterns.length} patterns, ${contract.durations.length} durations).`);
+} else {
+  writeFileSync(OUT_PATH, out, 'utf8');
+  console.log(`✓ Generated docs/design/motion.md (${contract.patterns.length} patterns).`);
+}

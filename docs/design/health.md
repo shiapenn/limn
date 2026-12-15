@@ -8,16 +8,16 @@
 | --- | --- | --- | --- | --- | --- |
 | `core` | 35 | 0 | 0 | 0 | 0 |
 | `admin` | 206 | 66 | 66 | 139 | 49 |
-| `public` | 97 | 21 | 21 | 50 | 6 |
+| `public` | 133 | 31 | 31 | 85 | 9 |
 
 ## Payload Budgets
 
 | Asset | Measured (Bytes) | Budget (Bytes) | Status |
 | --- | --- | --- | --- |
-| Public CSS (core + public, gzip) | 8362 | 15360 | PASS |
+| Public CSS (core + public, gzip) | 8978 | 15360 | PASS |
 | Public WOFF2 Fonts (raw, 2 faces) | 73284 | 102400 | PASS |
 | Admin Entry CSS (core + admin, gzip) | 22929 | 30720 | PASS |
-| Admin Editor JS (gzip) | 149335 | 153600 | PASS |
+| Admin Editor JS (gzip) | 147996 | 153600 | PASS |
 
 ## Governance Coverage
 
@@ -25,4 +25,4 @@
 | --- | --- |
 | Registered UI Components | 30 |
 | Architecture Decision Records | 28 |
-| History Trend | Public CSS -14 B; Admin CSS -11 B |
+| History Trend | Public CSS +616 B; Admin CSS +0 B |

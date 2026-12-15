@@ -2513,5 +2513,21 @@
     "path": "docs/design/briefs/jtbd-admin-modules.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L-reference-gaps",
+    "title": "Reference Skin & Motion Gap Audit (WP-19.4a)",
+    "class": "L",
+    "path": "docs/design/reference-gaps.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L-motion-spec",
+    "title": "Public Motion & Shape Specification (Generated)",
+    "class": "L",
+    "path": "docs/design/motion.md",
+    "status": "active",
+    "supersedes": null
   }
 ]

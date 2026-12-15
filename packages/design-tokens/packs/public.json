@@ -52,8 +52,16 @@
       120,
       160,
       200,
+      300,
       320,
-      480
+      350,
+      450,
+      480,
+      500,
+      600,
+      700,
+      800,
+      900
     ],
     "minTextContrast": 4.5,
     "minUiContrast": 3,
@@ -100,7 +108,25 @@
       "strata-outcome-light": "#1F7A5A",
       "strata-outcome-dark": "#6FCBA3",
       "strata-lesson-light": "#A13A6B",
-      "strata-lesson-dark": "#EE9CC2"
+      "strata-lesson-dark": "#EE9CC2",
+      "ref-base-light": "#F7F7FA",
+      "ref-paper-light": "#FDFDFE",
+      "ref-ink-light": "#15172A",
+      "ref-soft-light": "#555970",
+      "ref-faint-light": "#9EA1B5",
+      "ref-line-light": "rgb(21 23 42 / 0.1)",
+      "ref-accent-light": "#3548C8",
+      "ref-wash-light": "rgb(53 72 200 / 0.08)",
+      "ref-mist-light": "rgb(255 255 255 / 0.66)",
+      "ref-base-dark": "#0A0A13",
+      "ref-paper-dark": "#0F0F1B",
+      "ref-ink-dark": "#ECEBF5",
+      "ref-soft-dark": "#B1B0C6",
+      "ref-faint-dark": "#6F6E88",
+      "ref-line-dark": "rgb(236 235 245 / 0.11)",
+      "ref-accent-dark": "#98A8FF",
+      "ref-wash-dark": "rgb(152 168 255 / 0.13)",
+      "ref-mist-dark": "rgb(24 24 42 / 0.6)"
     },
     "space": {
       "0": "0px",
@@ -167,14 +193,32 @@
       "duration-slow": "320ms",
       "duration-editorial": "480ms",
       "easing-standard": "cubic-bezier(0.2, 0, 0, 1)",
-      "easing-out": "cubic-bezier(0, 0, 0.2, 1)"
+      "easing-out": "cubic-bezier(0, 0, 0.2, 1)",
+      "duration-300": "300ms",
+      "duration-350": "350ms",
+      "duration-450": "450ms",
+      "duration-500": "500ms",
+      "duration-600": "600ms",
+      "duration-700": "700ms",
+      "duration-800": "800ms",
+      "duration-900": "900ms",
+      "easing-settle": "cubic-bezier(0.2, 0.75, 0.15, 1)",
+      "distance-nudge": "4px",
+      "distance-rise": "10px",
+      "distance-panel": "24px",
+      "blur-future": "0.7px",
+      "blur-travel": "8px",
+      "blur-echo": "9px",
+      "scale-travel": "0.965"
     },
     "elevation": {
       "none": "none",
       "card-light": "0 4px 16px rgba(20, 32, 42, 0.08)",
       "card-dark": "0 4px 16px rgba(0, 0, 0, 0.45)",
       "raised-light": "0 8px 32px rgba(20, 32, 42, 0.14)",
-      "raised-dark": "0 8px 32px rgba(0, 0, 0, 0.60)"
+      "raised-dark": "0 8px 32px rgba(0, 0, 0, 0.60)",
+      "ref-shadow-light": "0 10px 40px -18px rgb(40 45 100 / 0.32)",
+      "ref-shadow-dark": "0 14px 44px -18px #000000"
     }
   },
   "semantic": {
@@ -199,7 +243,17 @@
       "color.strata.outcome": "{primitive.color.strata-outcome-light}",
       "color.strata.lesson": "{primitive.color.strata-lesson-light}",
       "elevation.card": "{primitive.elevation.card-light}",
-      "elevation.raised": "{primitive.elevation.raised-light}"
+      "elevation.raised": "{primitive.elevation.raised-light}",
+      "color.surface.base": "{primitive.color.ref-base-light}",
+      "color.surface.ref-paper": "{primitive.color.ref-paper-light}",
+      "color.surface.mist": "{primitive.color.ref-mist-light}",
+      "color.text.ref-ink": "{primitive.color.ref-ink-light}",
+      "color.text.ref-soft": "{primitive.color.ref-soft-light}",
+      "color.text.ref-faint": "{primitive.color.ref-faint-light}",
+      "color.border.ref-line": "{primitive.color.ref-line-light}",
+      "color.accent.ref-primary": "{primitive.color.ref-accent-light}",
+      "color.accent.wash": "{primitive.color.ref-wash-light}",
+      "elevation.ref-shadow": "{primitive.elevation.ref-shadow-light}"
     },
     "dark": {
       "color.surface.canvas": "{primitive.color.night-950}",
@@ -222,7 +276,17 @@
       "color.strata.outcome": "{primitive.color.strata-outcome-dark}",
       "color.strata.lesson": "{primitive.color.strata-lesson-dark}",
       "elevation.card": "{primitive.elevation.card-dark}",
-      "elevation.raised": "{primitive.elevation.raised-dark}"
+      "elevation.raised": "{primitive.elevation.raised-dark}",
+      "color.surface.base": "{primitive.color.ref-base-dark}",
+      "color.surface.ref-paper": "{primitive.color.ref-paper-dark}",
+      "color.surface.mist": "{primitive.color.ref-mist-dark}",
+      "color.text.ref-ink": "{primitive.color.ref-ink-dark}",
+      "color.text.ref-soft": "{primitive.color.ref-soft-dark}",
+      "color.text.ref-faint": "{primitive.color.ref-faint-dark}",
+      "color.border.ref-line": "{primitive.color.ref-line-dark}",
+      "color.accent.ref-primary": "{primitive.color.ref-accent-dark}",
+      "color.accent.wash": "{primitive.color.ref-wash-dark}",
+      "elevation.ref-shadow": "{primitive.elevation.ref-shadow-dark}"
     }
   },
   "component": {
@@ -275,7 +339,42 @@
     "motion.duration-slow": "{primitive.motion.duration-slow}",
     "motion.easing-standard": "{primitive.motion.easing-standard}",
     "motion.easing-out": "{primitive.motion.easing-out}",
-    "font.line-zh": "{primitive.font.line-zh}"
+    "font.line-zh": "{primitive.font.line-zh}",
+    "size.side-open": "340px",
+    "size.side-open-narrow": "300px",
+    "size.head-h": "68px",
+    "size.head-h-mobile": "60px",
+    "size.bar-h": "60px",
+    "size.toggle-btn": "40px",
+    "size.composer-ref-max": "120px",
+    "overlay.page": "100%",
+    "overlay.travelling": "100%",
+    "overlay.side": "100%",
+    "radius.toggle-rest": "46% 54% 52% 48% / 52% 46% 54% 48%",
+    "radius.toggle-hover": "58% 42% 40% 60% / 44% 60% 40% 56%",
+    "radius.notice": "26px 18px 30px 20px",
+    "radius.menu": "26px 18px 28px 22px",
+    "radius.sheet": "26px 22px 0 0",
+    "radius.composer": "26px",
+    "radius.bubble-visitor": "20px 20px 5px 20px",
+    "radius.bubble-reply": "6px 24px 24px 24px",
+    "radius.bubble-suggest": "22px 22px 22px 6px",
+    "motion.duration-300": "{primitive.motion.duration-300}",
+    "motion.duration-350": "{primitive.motion.duration-350}",
+    "motion.duration-450": "{primitive.motion.duration-450}",
+    "motion.duration-500": "{primitive.motion.duration-500}",
+    "motion.duration-600": "{primitive.motion.duration-600}",
+    "motion.duration-700": "{primitive.motion.duration-700}",
+    "motion.duration-800": "{primitive.motion.duration-800}",
+    "motion.duration-900": "{primitive.motion.duration-900}",
+    "motion.easing-settle": "{primitive.motion.easing-settle}",
+    "motion.distance-nudge": "{primitive.motion.distance-nudge}",
+    "motion.distance-rise": "{primitive.motion.distance-rise}",
+    "motion.distance-panel": "{primitive.motion.distance-panel}",
+    "motion.blur-future": "{primitive.motion.blur-future}",
+    "motion.blur-travel": "{primitive.motion.blur-travel}",
+    "motion.blur-echo": "{primitive.motion.blur-echo}",
+    "motion.scale-travel": "{primitive.motion.scale-travel}"
   },
   "governance": {
     "default": {
@@ -307,6 +406,18 @@
       "size.strata-year-gutter": {
         "aliasOf": "size.icon-btn",
         "reason": "V99 44px left year gutter in the vertical strata Time rail"
+      },
+      "size.bar-h": {
+        "aliasOf": "size.head-h-mobile",
+        "reason": "Reference as-of bar height (60px) is semantically distinct from mobile header height"
+      },
+      "overlay.travelling": {
+        "aliasOf": "overlay.page",
+        "reason": "Default travelling overlay is 100% solid paper; appearance packs lower it independently"
+      },
+      "overlay.side": {
+        "aliasOf": "overlay.page",
+        "reason": "Default side-column overlay is 100% solid base; appearance packs lower it independently"
       }
     }
   },

@@ -338,4 +338,6 @@
 | `L079` | Admin Navigation Contract Table | `active` | [navigation.md](design/navigation.md) | — |
 | `L080` | Entries Toolbar and Creation Menu Brief | `active` | [entries-toolbar-brief.md](design/briefs/entries-toolbar-brief.md) | — |
 | `L081` | Admin Modules Jobs To Be Done | `active` | [jtbd-admin-modules.md](design/briefs/jtbd-admin-modules.md) | — |
+| `L-reference-gaps` | Reference Skin & Motion Gap Audit (WP-19.4a) | `active` | [reference-gaps.md](design/reference-gaps.md) | — |
+| `L-motion-spec` | Public Motion & Shape Specification (Generated) | `active` | [motion.md](design/motion.md) | — |
 
