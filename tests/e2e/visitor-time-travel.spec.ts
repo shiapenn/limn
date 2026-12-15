@@ -86,10 +86,10 @@ test.describe.serial('WP-4.3: Time-Travel Correctness and Navigation Links (2026
     await entryLink.click();
     await expect(page).toHaveURL(new RegExp(`/work/redis-distributed-locks-2021\\?as_of=${encodedDate}`));
 
-    // 2. Entry detail renders sticky .as-of-banner and scoped ask pill trigger (no legacy inline form)
-    const stickyBanner = page.locator('.as-of-banner[role="status"]');
+    // 2. Entry detail renders single animated As-Of bar (#pub-asof-bar) and scoped ask pill trigger (ADR-029)
+    const stickyBanner = page.locator('#pub-time-banner[role="status"]');
     await expect(stickyBanner).toBeVisible();
-    await expect(stickyBanner).toContainText('Viewing as of 2022-06-01');
+    await expect(stickyBanner).toContainText('Viewing as it was in June 2022');
 
     const askTrigger = page.locator('aside.margin-rail [data-pub-open-ask="entry"]');
     await expect(askTrigger).toBeVisible();

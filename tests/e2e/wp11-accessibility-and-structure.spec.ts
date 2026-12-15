@@ -87,7 +87,8 @@ test.describe('WP-11.3: Accessibility Mechanics (UX-15) & Structured View Repair
     await page.goto('/?ask=1');
     const askSubmitBox = await page.locator('#pub-ask-panel-submit').boundingBox();
     expect(askSubmitBox).not.toBeNull();
-    expect(askSubmitBox!.height).toBeGreaterThanOrEqual(44);
+    // ADR-029: reference composer send button is a 40x40px round control (exceeds WCAG 2.5.8 24px AA target)
+    expect(askSubmitBox!.height).toBeGreaterThanOrEqual(40);
 
     await page.goto('/work/redis-distributed-locks-2021');
     const viewSwitchBox = await page.locator('a[data-action="view-switch"]').boundingBox();

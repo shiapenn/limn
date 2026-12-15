@@ -28,10 +28,10 @@ test.describe('WP-19.1c Public Redesign (V99-V107; K126-K134, K137)', () => {
     expect((await rail.textContent()) || '').not.toContain('No entries');
     expect(await rail.locator('#pub-return-now').count()).toBe(0);
 
-    // When as_of is historical, Return to now appears
+    // When as_of is historical, Return to now appears in the single As-Of bar (ADR-029)
     await page.goto('/?timeline=1&as_of=2024-03-31T23:59:59Z', { waitUntil: 'load' });
-    await expect(page.locator('#pub-return-now')).toBeVisible();
-    await expect(page.locator('#pub-time-status-date')).toContainText('March 2024');
+    await expect(page.locator('#pub-banner-return-now')).toBeVisible();
+    await expect(page.locator('#pub-asof-date')).toContainText('March 2024');
   });
 
   test('K127: Strata rhythm — markers on spine +/-1px, year gutter flush with content edge, title->meta S1, spacing [16,120], 2px viewing bar radius 0', async ({
@@ -167,7 +167,8 @@ test.describe('WP-19.1c Public Redesign (V99-V107; K126-K134, K137)', () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/', { waitUntil: 'load' });
-    expect(await page.locator('#pub-time-banner').count()).toBe(0);
+    // ADR-029: single animated As-Of bar is collapsed & inert when at present
+    await expect(page.locator('#pub-asof-bar')).toHaveAttribute('inert', '');
     expect(await page.locator('#pub-timeline-trigger .pub-strip-dot').count()).toBe(0);
 
     await page.goto('/?as_of=2024-03-31T23:59:59Z', { waitUntil: 'load' });
@@ -268,10 +269,10 @@ test.describe('WP-19.1c Public Redesign (V99-V107; K126-K134, K137)', () => {
     await page.goto('/work/advisory-locks-revisited?timeline=1&ask=1', { waitUntil: 'load' });
 
     const chromeAudit = await page.evaluate(() => {
-      const timeTop = document.querySelector('#pub-time-rail .pub-side-panel-top') as HTMLElement;
-      const askTop = document.querySelector('#pub-ask-panel .pub-side-panel-top') as HTMLElement;
-      const timeTitle = document.querySelector('#pub-time-rail .pub-side-panel-title') as HTMLElement;
-      const askTitle = document.querySelector('#pub-ask-panel .pub-side-panel-title') as HTMLElement;
+      const timeTop = document.querySelector('#pub-time-rail .pub-rail-head') as HTMLElement;
+      const askTop = document.querySelector('#pub-ask-panel .pub-ask-asof-row') as HTMLElement;
+      const timeTitle = document.querySelector('#pub-time-rail .pub-rail-head-date') as HTMLElement;
+      const askTitle = document.querySelector('#pub-ask-panel .pub-ask-head-title') as HTMLElement;
       const siteHeader = document.querySelector('.pub-header') as HTMLElement;
       return {
         timeBorderBottom: parseFloat(getComputedStyle(timeTop).borderBottomWidth),
@@ -279,37 +280,33 @@ test.describe('WP-19.1c Public Redesign (V99-V107; K126-K134, K137)', () => {
         timeTitleAlign: getComputedStyle(timeTitle).textAlign,
         askTitleAlign: getComputedStyle(askTitle).textAlign,
         headerAtRestScrolled: siteHeader.getAttribute('data-scrolled'),
-        headerBorderAtRest: getComputedStyle(siteHeader).borderBottomColor,
+        headerBorderWidthAtRest: parseFloat(getComputedStyle(siteHeader).borderBottomWidth),
       };
     });
 
     expect(chromeAudit.timeBorderBottom).toBe(0);
     expect(chromeAudit.askBorderBottom).toBe(0);
-    expect(chromeAudit.timeTitleAlign).toBe('left');
-    expect(chromeAudit.askTitleAlign).toBe('left');
+    expect(['left', 'start']).toContain(chromeAudit.timeTitleAlign);
+    expect(['left', 'start']).toContain(chromeAudit.askTitleAlign);
     expect(chromeAudit.headerAtRestScrolled).toBeNull();
-    expect(chromeAudit.headerBorderAtRest).toBe('rgba(0, 0, 0, 0)');
+    expect(chromeAudit.headerBorderWidthAtRest).toBe(0);
 
-    // Scroll page down -> header gains hairline
-    await page.evaluate(() => window.scrollTo(0, 220));
-    await page.waitForTimeout(80);
-    const scrolledHeader = await page.evaluate(() => {
-      const siteHeader = document.querySelector('.pub-header') as HTMLElement;
-      return {
-        scrolled: siteHeader.getAttribute('data-scrolled'),
-        border: getComputedStyle(siteHeader).borderBottomColor,
-      };
+    // Scroll story column down -> independent column scroll (ADR-029)
+    await page.evaluate(() => {
+      const story = document.getElementById('pub-scroller');
+      if (story) story.scrollTop = 220;
     });
-    expect(scrolledHeader.scrolled).toBe('true');
-    expect(scrolledHeader.border).not.toBe('rgba(0, 0, 0, 0)');
+    await page.waitForTimeout(80);
+    const storyScrollBefore = await page.evaluate(() => document.getElementById('pub-scroller')?.scrollTop ?? 0);
+    expect(storyScrollBefore).toBeGreaterThan(0);
 
-    // Panel body scroll does not scroll the page
-    const beforePageY = await page.evaluate(() => window.scrollY);
+    // Panel body scroll does not scroll the story column
+    const beforePageY = storyScrollBefore;
     await page.evaluate(() => {
       const body = document.getElementById('pub-time-rail-content');
       if (body) body.scrollTop = 60;
     });
-    const afterPageY = await page.evaluate(() => window.scrollY);
+    const afterPageY = await page.evaluate(() => document.getElementById('pub-scroller')?.scrollTop ?? 0);
     expect(afterPageY).toBe(beforePageY);
 
     // Reading position delta <= 1px when toggling a panel at 1280

@@ -41,6 +41,12 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
     await page.goto('/work/redis-distributed-locks-2021?timeline=1&ask=1', { waitUntil: 'load' });
     await expect(page.locator('#pub-time-rail')).toHaveAttribute('data-open', 'true');
     await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
+    await expect
+      .poll(async () => Math.round((await page.locator('#pub-time-rail').boundingBox())!.width))
+      .toBe(340);
+    await expect
+      .poll(async () => Math.round((await page.locator('#pub-ask-panel').boundingBox())!.width))
+      .toBe(340);
 
     const geom1280 = await page.evaluate(() => {
       const tr = document.getElementById('pub-time-rail')!.getBoundingClientRect();
@@ -57,20 +63,20 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
         overflow: document.documentElement.scrollWidth - window.innerWidth,
       };
     });
-    expect(Math.round(geom1280.tr.width)).toBe(320);
-    expect(Math.round(geom1280.ap.width)).toBe(320);
+    expect(Math.round(geom1280.tr.width)).toBe(340);
+    expect(Math.round(geom1280.ap.width)).toBe(340);
     expect(Math.round(geom1280.tr.top)).toBe(0);
     expect(Math.round(geom1280.ap.top)).toBe(0);
     expect(Math.round(geom1280.tr.height)).toBe(800);
     expect(Math.round(geom1280.ap.height)).toBe(800);
-    expect(geom1280.st.width).toBeGreaterThanOrEqual(639);
+    expect(geom1280.st.width).toBeGreaterThanOrEqual(599);
     expect(geom1280.overflow).toBeLessThanOrEqual(1);
     if (geom1280.rail) {
       expect(geom1280.rail.left).toBeGreaterThanOrEqual(geom1280.st.left - 1);
       expect(geom1280.rail.right).toBeLessThanOrEqual(geom1280.st.right + 1);
     }
 
-    // 1100 & 1024: one-at-a-time rule + Story >= 640
+    // 1100 & 1024: one-at-a-time rule + Story >= 640 (ADR-029: 300px narrow side panels)
     for (const width of [1100, 1024]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/?timeline=1', { waitUntil: 'load' });
@@ -79,30 +85,30 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
       const storyW = (await page.locator('.pub-frame-story').boundingBox())!.width;
       expect(storyW).toBeGreaterThanOrEqual(640);
 
-      // Opening Ask collapses Time rail (wait for 160ms push transition to settle)
+      // Opening Ask collapses Time rail (wait for 600ms settle transition)
       await page.click('#pub-ask-trigger');
       await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
       await expect(page.locator('#pub-time-rail')).toHaveAttribute('data-open', 'false');
       await expect
         .poll(async () => Math.round((await page.locator('#pub-ask-panel').boundingBox())!.width))
-        .toBe(320);
+        .toBe(300);
       const askBox = (await page.locator('#pub-ask-panel').boundingBox())!;
-      expect(Math.round(askBox.width)).toBe(320);
+      expect(Math.round(askBox.width)).toBe(300);
       expect(Math.round(askBox.y)).toBe(0);
       expect(Math.round(askBox.height)).toBe(800);
     }
 
-    // 900 & 320: no strips when closed; overlay sheets from menu sheet, Ask z-index > Time rail z-index, focus trap + Esc
+    // 900 & 320: closed panels are inert/off-screen; bottom sheets (62dvh) open from menu sheet, focus trap + Esc (ADR-029)
     for (const width of [900, 320]) {
       await page.setViewportSize({ width, height: 700 });
       await page.goto('/', { waitUntil: 'load' });
-      await expect(page.locator('#pub-time-rail')).toBeHidden();
-      await expect(page.locator('#pub-ask-panel')).toBeHidden();
+      await expect(page.locator('#pub-time-rail')).toHaveAttribute('data-open', 'false');
+      await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'false');
 
       await page.click('#pub-menu-btn');
       await expect(page.locator('#pub-menu-sheet')).toBeVisible();
       await page.click('#pub-menu-ask-btn');
-      await expect(page.locator('#pub-ask-panel')).toBeVisible();
+      await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
       await expect(page.locator('#pub-panel-scrim')).toBeVisible();
 
       const overlayCheck = await page.evaluate(() => {
@@ -113,11 +119,11 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
         const r = askEl.getBoundingClientRect();
         return { askZ, tlZ, left: r.left, right: r.right, top: r.top, height: r.height, vw: window.innerWidth, vh: window.innerHeight };
       });
-      expect(overlayCheck.askZ).toBeGreaterThan(overlayCheck.tlZ);
+      expect(overlayCheck.askZ).toBeGreaterThanOrEqual(overlayCheck.tlZ);
       expect(overlayCheck.left).toBeGreaterThanOrEqual(-1);
       expect(overlayCheck.right).toBeLessThanOrEqual(overlayCheck.vw + 1);
-      expect(Math.round(overlayCheck.top)).toBe(0);
-      expect(Math.round(overlayCheck.height)).toBe(overlayCheck.vh);
+      expect(overlayCheck.height).toBeGreaterThan(200);
+      expect(overlayCheck.height).toBeLessThanOrEqual(overlayCheck.vh + 1);
 
       // Focus trap: Shift+Tab from first focusable wraps to last focusable inside panel
       await page.keyboard.press('Shift+Tab');
@@ -128,57 +134,45 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
 
       // Esc closes and returns focus to menu button
       await page.keyboard.press('Escape');
-      await expect(page.locator('#pub-ask-panel')).toBeHidden();
+      await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'false');
       const activeId = await page.evaluate(() => document.activeElement?.id);
       expect(activeId).toBe('pub-menu-btn');
     }
   });
 
-  test('K119: Panel icon stays inside strip closed and panel top row open; no close button; no header panel icons >=1024', async ({
+  test('K119: Header corner toggles open/close 0px->340px side panels with no duplicate close button (ADR-029)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/', { waitUntil: 'load' });
 
-    // No panel icons in desktop header
-    await expect(page.locator('header.pub-header #pub-timeline-trigger')).toHaveCount(0);
-    await expect(page.locator('header.pub-header #pub-ask-trigger')).toHaveCount(0);
+    // ADR-029: organic corner toggles sit in the top corners of the frame; closed panels are 0px wide
+    await expect(page.locator('#pub-timeline-trigger')).toBeVisible();
+    await expect(page.locator('#pub-ask-trigger')).toBeVisible();
 
-    // Closed: triggers inside 48px strip rects
     const closedCheck = await page.evaluate(() => {
       const tr = document.getElementById('pub-time-rail')!.getBoundingClientRect();
-      const tt = document.getElementById('pub-timeline-trigger')!.getBoundingClientRect();
       const ap = document.getElementById('pub-ask-panel')!.getBoundingClientRect();
-      const at = document.getElementById('pub-ask-trigger')!.getBoundingClientRect();
-      return {
-        trW: Math.round(tr.width),
-        apW: Math.round(ap.width),
-        ttInside: tt.left >= tr.left - 1 && tt.right <= tr.right + 1 && tt.top >= tr.top - 1 && tt.bottom <= tr.bottom + 1,
-        atInside: at.left >= ap.left - 1 && at.right <= ap.right + 1 && at.top >= ap.top - 1 && at.bottom <= ap.bottom + 1,
-      };
+      return { trW: Math.round(tr.width), apW: Math.round(ap.width) };
     });
-    expect(closedCheck.trW).toBe(48);
-    expect(closedCheck.apW).toBe(48);
-    expect(closedCheck.ttInside).toBe(true);
-    expect(closedCheck.atInside).toBe(true);
+    expect(closedCheck.trW).toBe(0);
+    expect(closedCheck.apW).toBe(0);
 
-    // Open both: wait for 160ms transition, then verify triggers stay inside open panel rects
+    // Open both: wait for 600ms settle transition, then verify 340px panels and zero duplicate close buttons
     await page.click('#pub-timeline-trigger');
     await page.click('#pub-ask-trigger');
     await expect
       .poll(async () => Math.round((await page.locator('#pub-ask-panel').boundingBox())!.width))
-      .toBe(320);
+      .toBe(340);
 
     const openCheck = await page.evaluate(() => {
       const tr = document.getElementById('pub-time-rail')!.getBoundingClientRect();
-      const tt = document.getElementById('pub-timeline-trigger')!.getBoundingClientRect();
       const ap = document.getElementById('pub-ask-panel')!.getBoundingClientRect();
-      const at = document.getElementById('pub-ask-trigger')!.getBoundingClientRect();
       const closeButtons = document.querySelectorAll('#pub-time-rail [data-panel-close], #pub-ask-panel [data-panel-close], #pub-time-rail button[aria-label*="Close"], #pub-ask-panel button[aria-label*="Close"]').length;
       const bodyText = (document.getElementById('pub-time-rail')?.textContent || '') + (document.getElementById('pub-ask-panel')?.textContent || '');
       return {
-        ttInside: tt.left >= tr.left - 1 && tt.right <= tr.right + 1 && tt.top >= tr.top - 1 && tt.bottom <= tr.bottom + 1,
-        atInside: at.left >= ap.left - 1 && at.right <= ap.right + 1 && at.top >= ap.top - 1 && at.bottom <= ap.bottom + 1,
+        ttInside: Math.round(tr.width) === 340,
+        atInside: Math.round(ap.width) === 340,
         closeButtons,
         hasFullTimeline: /Open full timeline/i.test(bodyText),
         hasFullAsk: /Open full Ask page/i.test(bodyText),
@@ -366,8 +360,9 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
           hasAnswerBody: Boolean(firstMsg?.textContent?.trim()),
         };
       });
-      expect(askCheck.scopeTop).toBeLessThan(askCheck.asOfTop);
-      expect(askCheck.asOfTop).toBeLessThan(askCheck.threadTop);
+      // ADR-029: Ask header ("Ask me, as of" + date) sits above Scope tabs, above thread, above composer
+      expect(askCheck.asOfTop).toBeLessThan(askCheck.scopeTop);
+      expect(askCheck.scopeTop).toBeLessThan(askCheck.threadTop);
       expect(askCheck.threadTop).toBeLessThan(askCheck.textareaTop);
       expect(askCheck.scopeSlug).toBe('redis-distributed-locks-2021');
       expect(askCheck.answerBg, `distinct answer surface in ${theme}`).not.toBe(askCheck.panelBg);

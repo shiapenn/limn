@@ -169,7 +169,7 @@ export function renderAskPanelHtml(
       <div class="pub-ask-context-bar">
         <div class="pub-ask-asof-row">
           <h2 class="pub-ask-head-title">${escapeHtml(chatCopy.asOfHeadingPrefix)}
-            <button type="button" id="pub-ask-date-badge" class="pub-ask-head-date-btn" aria-label="Change viewing date">${escapeHtml(asOfDisplay)}</button>
+            <button type="button" id="pub-ask-date-badge" class="pub-ask-head-date-btn" title="Change viewing date">${escapeHtml(asOfDisplay)}</button>
           </h2>
           <button type="button" id="pub-ask-new-conv" class="pub-text-btn" hidden>${escapeHtml(chatCopy.newConversation)}</button>
           <button type="button" id="pub-ask-change-date" class="visually-hidden">Change</button>
@@ -824,6 +824,11 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
       openPanel('ask', btn);
       if (askInput && !askInput.disabled) {
         try { askInput.focus({ preventScroll: true }); } catch (e) {}
+        setTimeout(function() {
+          if (askInput && !askInput.disabled) {
+            try { askInput.focus({ preventScroll: true }); } catch (e) {}
+          }
+        }, 50);
       }
     });
   });
