@@ -193,16 +193,16 @@ test.describe('WP-19.1c Public Redesign (V99-V107; K126-K134, K137)', () => {
 
     const styleAudit = await page.evaluate(() => {
       const panel = document.getElementById('pub-ask-panel')!;
-      const answer = panel.querySelector('#pub-ask-thread [data-c="ChatMessage"]')!;
+      const composer = panel.querySelector('.pub-composer')!;
       const ta = document.getElementById('pub-ask-panel-q')!;
       return {
         panelBg: getComputedStyle(panel).backgroundColor,
-        answerBg: getComputedStyle(answer).backgroundColor,
+        composerBg: getComputedStyle(composer).backgroundColor,
         resize: getComputedStyle(ta).resize,
       };
     });
     expect(styleAudit.resize).toBe('none');
-    expect(styleAudit.answerBg).not.toBe(styleAudit.panelBg);
+    expect(styleAudit.composerBg).not.toBe(styleAudit.panelBg);
 
     // V126: Open Narrowing popover, check a value checkbox, and verify POST /api/ask carries selected facets
     await page.locator('#pub-narrow-toggle').click();

@@ -333,8 +333,18 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
+    await page.route('**/api/ask', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ tier: 'direct_answer', answer: 'Advisory locks serialize concurrent workers.', citations: [] }),
+      })
+    );
     await page.goto('/work/redis-distributed-locks-2021?ask=1', { waitUntil: 'load' });
     await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
+    await page.fill('#pub-ask-panel-q', 'How did locks work?');
+    await page.click('#pub-ask-panel-submit');
+    await expect(page.locator('#pub-ask-thread [data-c="ChatMessage"][data-role="system"]').first()).toBeVisible();
 
     for (const theme of ['light', 'dark'] as const) {
       await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
@@ -343,7 +353,7 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
         const scopeEl = panel.querySelector('.pub-ask-scope')!;
         const asOfEl = panel.querySelector('.pub-ask-asof-row')!;
         const thread = panel.querySelector('#pub-ask-thread')!;
-        const firstMsg = panel.querySelector('#pub-ask-thread [data-c="ChatMessage"]')!;
+        const firstMsg = panel.querySelector('#pub-ask-thread [data-c="ChatMessage"][data-role="system"]')!;
         const textarea = panel.querySelector('textarea#pub-ask-panel-q')!;
         return {
           scopeTop: scopeEl.getBoundingClientRect().top,

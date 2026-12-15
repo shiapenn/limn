@@ -142,9 +142,7 @@ export function renderAskPanelHtml(
       : chatCopy.placeholderAll;
 
   const initialThreadHtml = hasPublishedEntries
-    ? `<div data-c="ChatMessage" data-role="system" data-state="welcome" class="pub-chat-msg pub-chat-msg-system">
-          <p class="pub-chat-msg-prose">${escapeHtml(chatCopy.welcome)}</p>
-        </div>`
+    ? ''
     : `<div data-c="EmptyState" data-empty-kind="empty" class="empty-state pub-empty">
           <p class="pub-empty-title pub-m-0">${escapeHtml(chatCopy.emptyPortfolioTitle)}</p>
           <p class="pub-muted pub-m-0">${escapeHtml(chatCopy.emptyPortfolioBody)}</p>
@@ -685,12 +683,6 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     askThread.innerHTML = '';
     visitorTurnCount = 0;
     if (threadItems.length === 0) {
-      askThread.appendChild(renderThreadItemNode({
-        kind: 'message',
-        role: 'system',
-        state: 'welcome',
-        text: 'Answers come from published entries and cite their sources.'
-      }));
       if (askNewConvBtn) askNewConvBtn.setAttribute('hidden', '');
     } else {
       threadItems.forEach(function(item) {
@@ -807,6 +799,20 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
       if (val !== lastContextScope) {
         lastContextScope = val;
         appendDividerIfNeeded(val === 'entry' ? 'Now about this entry' : 'Now about everything');
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-pub-open-ask]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var targetScope = btn.getAttribute('data-pub-open-ask');
+      if (targetScope === 'entry') {
+        var entryScopeBtn = document.getElementById('pub-ask-scope-entry');
+        if (entryScopeBtn) entryScopeBtn.click();
+      }
+      openPanel('ask', btn);
+      if (askInput && !askInput.disabled) {
+        try { askInput.focus({ preventScroll: true }); } catch (e) {}
       }
     });
   });

@@ -193,10 +193,18 @@ test.describe('WP-19.1e Public Ask Chat, Narrowing, Empty States & I15 (V126-V13
     await expect(page.locator('#pub-ask-thread [data-role="visitor"]')).toHaveCount(1);
     await expect(page.locator('#pub-ask-thread .pub-chat-divider').last()).toContainText('Now answering as of March 2024');
 
-    // New conversation clears sessionStorage and thread
+    // New conversation clears sessionStorage and thread; welcome caption appears exactly once (no duplicate bordered card)
     await page.click('#pub-ask-new-conv');
     await expect(page.locator('#pub-ask-thread [data-role="visitor"]')).toHaveCount(0);
-    await expect(page.locator('#pub-ask-thread [data-state="welcome"]')).toBeVisible();
+    await expect(page.locator('#pub-ask-thread [data-state="welcome"]')).toHaveCount(0);
+    await expect(page.locator('#pub-ask-panel .pub-composer-caption')).toBeVisible();
+    const askText = (await page.locator('#pub-ask-panel').textContent()) || '';
+    expect(askText.split('Answers come from published entries and cite their sources.').length - 1).toBe(1);
+    // Entry side rail uses pill button (no legacy inline Ask form) and single hairline under facts row
+    await expect(page.locator('.margin-rail form')).toHaveCount(0);
+    await expect(page.locator('.margin-rail [data-pub-open-ask="entry"]')).toBeVisible();
+    const headerBorder = await page.locator('article > header.pub-header-rule:has(.pub-meta-grid)').evaluate((el) => getComputedStyle(el).borderBottomWidth);
+    expect(headerBorder).toBe('0px');
   });
 
   test('K172: All system message states (pending, no-answer, error + Retry, rate-limited, resting) render distinct copy from strings', async ({

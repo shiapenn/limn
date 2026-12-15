@@ -349,11 +349,11 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
       expect(workHtml).toContain(`/work?as_of=${encodedAsOf}`);
       expect(workHtml).toMatch(new RegExp(`/work\\?outcome=(?:worked|partly|failed|unresolved)&as_of=${encodedAsOf.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
 
-      // 3. Entry detail carries as_of in sticky banner, switch view, and scoped ask form
+      // 3. Entry detail carries as_of in sticky banner, switch view, and scoped ask pill trigger
       const entryRes = await renderEntryDetailPage(repo, 'redis-distributed-locks-2021', undefined, asOf);
       expect(entryRes.status).toBe(200);
       expect(entryRes.html).toContain('Viewing as of 2022-06-01');
-      expect(entryRes.html).toContain(`<input type="hidden" name="as_of" value="${asOf}"`);
+      expect(entryRes.html).toContain('data-pub-open-ask="entry"');
       expect(entryRes.html).toContain(`/timeline?as_of=${encodedAsOf}`);
 
       // 4. Ask page prefills facet-asof, opens details, and renders time-travel banner

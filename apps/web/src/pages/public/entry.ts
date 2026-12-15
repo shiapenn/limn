@@ -325,13 +325,7 @@ export async function renderEntryDetailPage(
           ${claimsHtml ? `<h3>Conclusions</h3>${claimsHtml}` : ''}
 
           <div class="pub-section pub-mt-md">
-            <h3 class="pub-m-0">Ask about this entry</h3>
-            <form action="${escapeHtml(`${activeSection}/${entry.slug}`)}" method="GET">
-              <input type="hidden" name="ask" value="1" />
-              ${asOfInfo && asOfInfo.valid ? `<input type="hidden" name="as_of" value="${escapeHtml(asOfInfo.raw)}" />` : ''}
-              <input type="text" name="q" class="ask-input pub-btn-full pub-mb-md" placeholder="What would you like to know?" aria-label="Ask about this entry" required />
-              <button type="submit" class="btn pub-btn-full">Ask</button>
-            </form>
+            <button type="button" class="pub-entry-ask-btn" data-pub-open-ask="entry">Ask about this entry</button>
           </div>
         </aside>
       </div>
