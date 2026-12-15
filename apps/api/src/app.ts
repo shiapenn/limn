@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
@@ -149,8 +150,20 @@ export function createApp(
     await next();
   });
 
-  // V84: Test-only runtime settings reset & seed-check endpoints (strictly guarded by test env; never active in production)
+  // V84 + WP-19.1g: Test-only runtime settings reset, seed-diff & seeded-entry checksum guard (never active in production)
   if (process.env.LP_TEST_ISOLATION === '1' && !isProductionSecretsEnv() && cfg.DEPLOYMENT_CLASS !== 'production') {
+    const computeSeedEntryChecksums = async (): Promise<Record<string, string>> => {
+      const entries = await repo.listEntries({ visibility: ['public'] });
+      const map: Record<string, string> = {};
+      for (const e of entries) {
+        const detail = await repo.getEntry(e.id);
+        const payload = JSON.stringify({ slug: e.slug, title: e.title, visibility: e.visibility, view: e.view, body: detail?.currentRevision?.body_md ?? '' });
+        map[e.slug] = createHash('sha256').update(payload).digest('hex').slice(0, 16);
+      }
+      return map;
+    };
+    const initialSeedChecksumsPromise = computeSeedEntryChecksums().catch(() => ({} as Record<string, string>));
+
     app.post('/api/v1/__test__/reset-runtime-settings', async (c) => {
       await settingsService.resetToSeed(auth.isConfigured());
       return c.json({ ok: true, reset: true });
@@ -158,7 +171,15 @@ export function createApp(
     app.get('/api/v1/__test__/seed-diff', async (c) => {
       await settingsService.ensureHydrated();
       const diffs = settingsService.diffFromSeed(auth.isConfigured());
-      return c.json({ matchesSeed: diffs.length === 0, diffs });
+      const initialChecksums = await initialSeedChecksumsPromise;
+      const currentChecksums = await computeSeedEntryChecksums().catch(() => ({} as Record<string, string>));
+      const seedEntryDiffs: string[] = [];
+      for (const [slug, expectedHash] of Object.entries(initialChecksums)) {
+        if (currentChecksums[slug] !== expectedHash) {
+          seedEntryDiffs.push(`seeded entry '${slug}' mutated (${expectedHash} -> ${currentChecksums[slug] ?? 'MISSING'})`);
+        }
+      }
+      return c.json({ matchesSeed: diffs.length === 0 && seedEntryDiffs.length === 0, diffs: [...diffs, ...seedEntryDiffs], seedEntryDiffs });
     });
   }
 

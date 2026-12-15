@@ -20,11 +20,11 @@ export default async function globalTeardown(config: FullConfig): Promise<void> 
   if (!res.ok) {
     throw new Error(`[V84 Global Teardown] Failed to query /api/v1/__test__/seed-diff (HTTP ${res.status}).`);
   }
-  const data = (await res.json()) as { matchesSeed: boolean; diffs: string[] };
+  const data = (await res.json()) as { matchesSeed: boolean; diffs: string[]; seedEntryDiffs?: string[] };
   if (!data.matchesSeed) {
     throw new Error(
-      `[V84 Global Teardown] Runtime settings leaked across E2E specs (${data.diffs.length} diff(s) from seed):\n  - ${data.diffs.join('\n  - ')}`
+      `[V84/WP-19.1g Global Teardown] Runtime settings or seeded entries leaked across E2E specs (${data.diffs.length} diff(s)):\n  - ${data.diffs.join('\n  - ')}`
     );
   }
-  console.log('✓ [V84 Global Teardown] Runtime settings match environment seed (0 leaked diffs).');
+  console.log('✓ [V84/WP-19.1g Global Teardown] Runtime settings & seeded entry checksums match seed (0 leaked diffs).');
 }
