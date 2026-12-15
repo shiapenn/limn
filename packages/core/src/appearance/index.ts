@@ -113,6 +113,33 @@ export function validateAppearanceManifest(manifest: unknown, shaderBytes?: numb
     errors.push('Manifest requires colors object.');
   }
 
+  // Declarative strand validation (ADR-027 Amendment 2: no pack JS execution in Contract v1)
+  const strand = m.strand as Record<string, unknown> | undefined;
+  if (strand !== undefined) {
+    if (!strand || typeof strand !== 'object' || Array.isArray(strand)) {
+      errors.push('strand must be an object.');
+    } else {
+      if ('entry' in strand) {
+        errors.push('Code strand ("strand.entry") is not allowed in contract v1; use declarative strand.kind.');
+      }
+      if (strand.kind !== 'motes' && strand.kind !== 'line') {
+        errors.push(`Unsupported declarative strand kind: "${String(strand.kind)}" (expected "motes" or "line").`);
+      }
+      const ink = strand.ink as Record<string, unknown> | undefined;
+      if (ink !== undefined) {
+        if (!ink || typeof ink !== 'object' || Array.isArray(ink)) {
+          errors.push('strand.ink must be an object with light and dark hex colors.');
+        } else {
+          for (const mode of ['light', 'dark']) {
+            if (typeof ink[mode] !== 'string' || !/^#[0-9a-f]{6}$/i.test(String(ink[mode]))) {
+              errors.push(`strand.ink.${mode} must be a 6-digit hex color.`);
+            }
+          }
+        }
+      }
+    }
+  }
+
   // Ornaments strict CSS property allow-list (zero url(), expression(), @import)
   const ornaments = m.ornaments as Record<string, unknown> | undefined;
   if (ornaments && typeof ornaments === 'object') {

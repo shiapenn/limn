@@ -24,6 +24,16 @@ describe('WP-19.3b Appearance Pack Runtime & ADR-027 Amendments', () => {
     expect(absRes.ok).toBe(true);
   });
 
+  it('Amendment 2: allows declarative motes strand and rejects pack JS strand.entry in contract v1', () => {
+    const manifest = JSON.parse(readFileSync(resolve(ROOT, 'examples/appearance/time-warp/manifest.json'), 'utf8'));
+    expect(manifest.strand).toEqual({ kind: 'motes', ink: { light: '#1e224c', dark: '#dedeff' } });
+    expect(validateAppearanceManifest(manifest, 1024).ok).toBe(true);
+    const codeStrand = { ...manifest, strand: { entry: 'strand.js', ink: { light: '#1e224c', dark: '#dedeff' } } };
+    const rejected = validateAppearanceManifest(codeStrand, 1024);
+    expect(rejected.ok).toBe(false);
+    expect(rejected.errors.some((e) => e.includes('strand.entry'))).toBe(true);
+  });
+
   it('Amendment 3: rejects zip-slip (.., absolute path), symlinks, duplicate names, >8 files, and >256KB bombs while reading', () => {
     expect(validateAppearanceZipEntries([{ name: '../evil.frag', size: 100 }]).ok).toBe(false);
     expect(validateAppearanceZipEntries([{ name: '/etc/passwd', size: 100 }]).ok).toBe(false);

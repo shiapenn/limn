@@ -39,6 +39,13 @@
     "swirl": { "default": 1, "min": 0, "max": 2 },
     "ripple": { "default": 1, "min": 0, "max": 1.4 }
   },
+  "strand": {
+    "kind": "motes",
+    "ink": {
+      "light": "#1e224c",
+      "dark": "#dedeff"
+    }
+  },
   "ornaments": {
     "asof-mark": {
       "style": {
@@ -46,10 +53,25 @@
         "height": "14px",
         "border-radius": "48% 52% 60% 40%",
         "filter": "blur(1.5px)"
+      },
+      "motion": {
+        "seconds": 7,
+        "frames": {
+          "50%": {
+            "border-radius": "62% 38% 42% 58%",
+            "scale": "1.18 .9"
+          },
+          "100%": {
+            "border-radius": "40% 60% 55% 45%",
+            "rotate": "140deg"
+          }
+        }
       }
     },
     "choice-trace": {
       "style": {
+        "left": "8%",
+        "right": "8%",
         "height": "4px",
         "border-radius": "60% 40% 55% 45%",
         "filter": "blur(0.8px)"

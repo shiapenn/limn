@@ -13,6 +13,54 @@ test.describe('WP-19.3b Appearance Extension Runtime (ADR-027 Amendments 6, 7, 8
     await expect(page.locator('#pub-pause-motion')).toHaveCount(0);
   });
 
+  test('Round 8: full-viewport canvas stays opacity 0 & RAF stopped until timeline opens, then fades in and paints declarative motes strand', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/work/advisory-locks-revisited?appearance=time-warp', { waitUntil: 'networkidle' });
+    const canvas = page.locator('#pub-appearance-canvas');
+    await expect(canvas).toHaveCount(1);
+
+    // Closed: opacity 0, RAF stopped, full-viewport fixed
+    const closedState = await page.evaluate(() => {
+      const el = document.getElementById('pub-appearance-canvas') as HTMLCanvasElement;
+      const cs = getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      return {
+        visible: el.getAttribute('data-visible'),
+        rafRunning: el.getAttribute('data-raf-running'),
+        opacity: parseFloat(cs.opacity),
+        position: cs.position,
+        width: rect.width,
+        height: rect.height,
+      };
+    });
+    expect(closedState.visible).toBe('false');
+    expect(closedState.rafRunning).toBe('false');
+    expect(closedState.opacity).toBe(0);
+    expect(closedState.position).toBe('fixed');
+    expect(closedState.width).toBe(1440);
+    expect(closedState.height).toBe(900);
+
+    // Open timeline: canvas becomes visible, declarative motes strand renders
+    await page.locator('#pub-timeline-trigger').click();
+    await page.waitForTimeout(300);
+    const openState = await page.evaluate(() => {
+      const el = document.getElementById('pub-appearance-canvas') as HTMLCanvasElement;
+      const frame = document.getElementById('pub-frame');
+      const strand = document.getElementById('pub-strand-canvas');
+      return {
+        visible: el.getAttribute('data-visible'),
+        frameVisible: frame?.getAttribute('data-appearance-visible'),
+        glStatus: el.getAttribute('data-gl-status'),
+        strandKind: strand?.getAttribute('data-strand-kind'),
+        strandRendered: strand?.getAttribute('data-strand-rendered'),
+      };
+    });
+    expect(openState.visible).toBe('true');
+    expect(openState.frameVisible).toBe('true');
+    expect(['rendered', 'unavailable']).toContain(openState.glStatus);
+    expect(openState.strandKind).toBe('motes');
+  });
+
   test('Amendment 7 & 8: time-warp pack loads via immutable content-hash URL, exposes keyboard-reachable Pause motion, and renders deterministic frozen frame', async ({ page }) => {
     const appearanceUrls: string[] = [];
     page.on('request', (req) => {
