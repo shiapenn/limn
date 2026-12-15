@@ -86,25 +86,20 @@ test.describe.serial('WP-4.3: Time-Travel Correctness and Navigation Links (2026
     await entryLink.click();
     await expect(page).toHaveURL(new RegExp(`/work/redis-distributed-locks-2021\\?as_of=${encodedDate}`));
 
-    // 2. Entry detail renders sticky .as-of-banner and carries as_of in scoped ask form
+    // 2. Entry detail renders sticky .as-of-banner and scoped ask pill trigger (no legacy inline form)
     const stickyBanner = page.locator('.as-of-banner[role="status"]');
     await expect(stickyBanner).toBeVisible();
     await expect(stickyBanner).toContainText('Viewing as of 2022-06-01');
 
-    const askForm = page.locator('aside.margin-rail form');
-    await expect(askForm).toBeVisible();
-    const asOfHidden = askForm.locator('input[name="as_of"]');
-    await expect(asOfHidden).toHaveValue(historicalDate);
+    const askTrigger = page.locator('aside.margin-rail [data-pub-open-ask="entry"]');
+    await expect(askTrigger).toBeVisible();
 
-    // 3. Submit scoped ask query from entry detail -> opens Ask panel on entry page with as_of & q preserved
-    await askForm.locator('input[name="q"]').fill('How did you coordinate webhooks?');
-    await askForm.locator('button[type="submit"]').click();
-
-    await expect(page).toHaveURL(/\/work\/redis-distributed-locks-2021\?/);
+    // 3. Clicking scoped ask trigger opens Ask panel on entry page with as_of & entry scope preserved
+    await askTrigger.click();
     await expect(page).toHaveURL(new RegExp(`as_of=${encodedDate}`));
     await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
     await expect(page.locator('#pub-ask-date-badge')).toContainText('June 2022');
     await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-scope-slug', 'redis-distributed-locks-2021');
-    await expect(page.locator('#pub-ask-panel-q')).toHaveValue('How did you coordinate webhooks?');
+    await expect(page.locator('#pub-ask-panel-q')).toBeFocused();
   });
 });
