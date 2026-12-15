@@ -132,15 +132,15 @@ test.describe('WP-18.14d Admin Journeys (V113-V124; K147-K160, I14)', () => {
       const dateEl = cards[0]?.querySelector('.lp-item-title')?.getBoundingClientRect();
       const curEl = cards[0]?.querySelector('.lp-history-current-label')?.getBoundingClientRect();
       return {
-        headerCardLeftDiff: hdr && c0 ? Math.abs(Math.round(hdr.left) - Math.round(c0.left)) : 999,
-        cardPadLeft: c0Style ? parseFloat(c0Style.paddingLeft) : 0,
+        headerCardLeftDiff: hdr && dateEl ? Math.abs(Math.round(hdr.left) - Math.round(dateEl.left)) : 999,
+        cardPadTop: c0Style ? parseFloat(c0Style.paddingTop) : 0,
         cardGap: c0 && c1 ? Math.round(c1.top - c0.bottom) : 8,
         dateCurrentRowDiff: dateEl && curEl ? Math.abs(Math.round(dateEl.top) - Math.round(curEl.top)) : 999,
         cardCount: cards.length,
       };
     });
-    expect(drawerCensus.headerCardLeftDiff, 'History header and card left edges must match').toBeLessThanOrEqual(2);
-    expect(drawerCensus.cardPadLeft, 'History card padding S3 (12px)').toBeGreaterThanOrEqual(10);
+    expect(drawerCensus.headerCardLeftDiff, 'History header and card title text left edges must match (L2)').toBeLessThanOrEqual(2);
+    expect(drawerCensus.cardPadTop, 'History card vertical padding S3 (12px)').toBeGreaterThanOrEqual(10);
     expect(drawerCensus.cardGap, 'History card gap S2 (8px)').toBeGreaterThanOrEqual(6);
     expect(drawerCensus.dateCurrentRowDiff, 'Date and Current must sit on one row').toBeLessThanOrEqual(6);
     expect(drawerCensus.cardCount).toBeGreaterThanOrEqual(2);

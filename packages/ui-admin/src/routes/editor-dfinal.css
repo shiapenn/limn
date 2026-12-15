@@ -237,20 +237,37 @@
 }
 
 .lp-history-card {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: var(--lp-space-proximity-1);
-  padding: var(--lp-space-inset-panel);
-  border-radius: var(--lp-radius-r2);
-  border: var(--lp-border-hairline) solid var(--border-subtle);
-  background: var(--surface-l1);
+  padding: var(--lp-space-inset-panel) 0;
+  border: 0;
+  background: transparent;
   color: var(--text-1);
   text-decoration: none;
   box-sizing: border-box;
 }
 
-.lp-history-card[aria-current="true"] {
-  border-color: var(--accent);
+.lp-history-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--lp-space-inset-panel) * -1);
+  border-radius: var(--lp-radius-r2);
+  background: transparent;
+  pointer-events: none;
+}
+
+.lp-history-card > * {
+  position: relative;
+}
+
+.lp-history-card:hover::before {
+  background: var(--surface-l1);
+}
+
+.lp-history-card[aria-current="true"]::before {
   background: var(--surface-l2);
 }
 

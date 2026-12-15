@@ -109,7 +109,19 @@ It worked: p99 coordination latency dropped by 40% (to 18ms), zero lock leaks oc
 ## What I'd tell someone else
 When your throughput is under 50k TPS and PostgreSQL is already your source of truth, transaction-scoped advisory locks beat running an external lock service—provided you never hold locks across external HTTP calls.`;
 
-  const { entry: e2024, revision: rev2024 } = await repo.createEntry(
+  const entry2024V1Body = `## Initial migration notes
+Comparing Redis Redlock lease drift against Postgres 15 transaction-scoped advisory locks under failover testing.
+
+## Open questions
+Measuring lock acquisition tail latency when 16 billing workers contend on the same customer ledger row.`;
+
+  const entry2024V2Body = `## Load-test instrumentation
+Added pg_advisory_xact_lock metrics and connection-pool wait budgets after Q2 peak-hour load testing across 16 workers.
+
+## Observations
+Zero split-brain events once lock lifetimes were bound to database transactions instead of TTL leases.`;
+
+  const { entry: e2024 } = await repo.createEntry(
     {
       slug: 'advisory-locks-revisited',
       title: 'Advisory Locks, Revisited: Dropping Redis for Postgres 15',
@@ -119,15 +131,35 @@ When your throughput is under 50k TPS and PostgreSQL is already your source of t
       current_revision_id: null,
     },
     {
-      body_md: entry2024Body,
-      body_hash: 'sha256-2024-advisory',
+      body_md: entry2024V1Body,
+      body_hash: 'sha256-2024-advisory-v1',
       written_at: '2024-03-15T14:30:00Z',
       valid_from: '2024-03-10T00:00:00Z',
-      valid_to: null,
+      valid_to: '2024-06-02T09:15:00Z',
       temporal_level: 'exact',
       is_hindsight: false,
     }
   );
+
+  await repo.createRevision(e2024.id, {
+    body_md: entry2024V2Body,
+    body_hash: 'sha256-2024-advisory-v2',
+    written_at: '2024-06-02T09:15:00Z',
+    valid_from: '2024-06-02T09:15:00Z',
+    valid_to: '2025-01-18T16:40:00Z',
+    temporal_level: 'exact',
+    is_hindsight: false,
+  });
+
+  const rev2024 = await repo.createRevision(e2024.id, {
+    body_md: entry2024Body,
+    body_hash: 'sha256-2024-advisory',
+    written_at: '2025-01-18T16:40:00Z',
+    valid_from: '2024-03-10T00:00:00Z',
+    valid_to: null,
+    temporal_level: 'exact',
+    is_hindsight: false,
+  });
 
   const spans2024 = await repo.saveSpans(chunkMarkdown(rev2024.id, entry2024Body, { targetTokens: 60, maxTokens: 120 }));
   const roles2024 = ['goal', 'approach', 'friction', 'decision', 'outcome', 'lesson'];
