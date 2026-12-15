@@ -32,6 +32,7 @@ export interface RenderLayoutOptions {
   footerSlot?: string;
   clientScript?: string;
   askEntryContext?: AskEntryContext;
+  asOfParam?: string | null;
 }
 
 export function renderLayout(
@@ -41,7 +42,11 @@ export function renderLayout(
   options?: RenderLayoutOptions
 ): string {
   const cfg = loadConfig();
-  const frameCtx = getCurrentPublicFrameContext();
+  const rawFrameCtx = getCurrentPublicFrameContext();
+  const frameCtx =
+    options?.asOfParam && !rawFrameCtx?.asOfParam
+      ? { ...rawFrameCtx, asOfParam: options.asOfParam }
+      : rawFrameCtx;
   const navItems = [
     { href: '/about', label: 'About' },
     { href: '/work', label: 'Work' },
@@ -106,7 +111,7 @@ ${robotsMetaHtml}${headSlotHtml}  <title>${escapeHtml(title)} — ${escapeHtml(c
   <link rel="stylesheet" href="/assets/css/${PUBLIC_CSS_FILENAME}" />
   <link rel="stylesheet" href="/assets/css/${DEFAULT_ACCENT_CSS_FILENAME}" />
 ${options?.nonce ? `  <style${nonceAttr}>/* public-pack-csp-nonce */</style>\n` : ''}</head>
-<body class="pub-root-lock">
+<body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
   ${stagingBannerHtml}
   ${renderMenuSheetHtml(activePath)}

@@ -345,17 +345,17 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
 
       // 2. Work page carries as_of in entry links and outcome filters
       const workHtml = await renderWorkOrWritingPage(repo, 'work', undefined, asOf);
-      expect(workHtml).toContain(`Viewing as of 2022-06-01`);
+      expect(workHtml).toContain(`Viewing as it was in <span id="pub-asof-date">June 2022</span>`);
       expect(workHtml).toContain(`/work/redis-distributed-locks-2021?as_of=${encodedAsOf}`);
       expect(workHtml).toContain(`/work?as_of=${encodedAsOf}`);
       expect(workHtml).toMatch(new RegExp(`/work\\?outcome=(?:worked|partly|failed|unresolved)&as_of=${encodedAsOf.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
 
-      // 3. Entry detail carries as_of in sticky banner, switch view, and scoped ask pill trigger
+      // 3. Entry detail carries as_of in single As-Of bar and scoped ask pill trigger
       const entryRes = await renderEntryDetailPage(repo, 'redis-distributed-locks-2021', undefined, asOf);
       expect(entryRes.status).toBe(200);
-      expect(entryRes.html).toContain('Viewing as of 2022-06-01');
+      expect(entryRes.html).toContain('Viewing as it was in <span id="pub-asof-date">June 2022</span>');
       expect(entryRes.html).toContain('data-pub-open-ask="entry"');
-      expect(entryRes.html).toContain(`/timeline?as_of=${encodedAsOf}`);
+      expect(entryRes.html).toContain('id="pub-banner-return-now" href="/work/redis-distributed-locks-2021"');
 
       // 4. Ask page prefills facet-asof, opens details, and renders time-travel banner
       const askHtml = await renderAskPage('How do locks work?', 'redis-distributed-locks-2021', asOf);
@@ -403,7 +403,7 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
       const res2023 = await renderEntryDetailPage(repo, 'multi-rev-entry', undefined, '2023-01-01');
       expect(res2023.html).toContain('Initial version 1 from 2022.');
       expect(res2023.html).not.toContain('Updated version 2 from 2024 with later hindsight.');
-      expect(res2023.html).toContain('(historical revision)');
+      expect(res2023.html).toContain('Viewing as it was in <span id="pub-asof-date">January 2023</span>');
     });
   });
 

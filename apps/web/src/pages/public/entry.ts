@@ -317,6 +317,7 @@ export async function renderEntryDetailPage(
   return {
     status: 200,
     html: renderLayout(entry.title, `${activeSection}/${entry.slug}`, content, {
+      asOfParam,
       askEntryContext: {
         title: entry.title,
         href: `${activeSection}/${entry.slug}`,

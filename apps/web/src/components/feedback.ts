@@ -136,7 +136,7 @@ export function renderPublicTimeBanner(
 ): string {
   const isPast = options?.isPast !== false;
   const noteText = options?.note || '';
-  return `<div id="pub-asof-bar" data-c="AsOfBar" class="pub-asof"${isPast ? '' : ' inert'}>
+  return `<div id="pub-asof-bar" data-pub-component="AsOfBar" class="pub-asof"${isPast ? '' : ' inert'}>
     <div id="pub-time-banner" class="pub-asof-inner" role="status">
       <span class="pub-asof-orb" aria-hidden="true"></span>
       <div class="pub-asof-text">

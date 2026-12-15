@@ -126,5 +126,5 @@ export async function renderWorkOrWritingPage(
     ` : (hasFiltersActive && totalSectionEntries > 0 ? renderPublicNoResultsState(mode, `/${mode}`) : emptyBlock)}
   `;
 
-  return renderLayout(title, `/${mode}`, content);
+  return renderLayout(title, `/${mode}`, content, { asOfParam });
 }
