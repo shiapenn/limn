@@ -345,7 +345,7 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
 
       // 2. Work page carries as_of in entry links and outcome filters
       const workHtml = await renderWorkOrWritingPage(repo, 'work', undefined, asOf);
-      expect(workHtml).toContain(`Viewing as it was in <span id="pub-asof-date">June 2022</span>`);
+      expect(workHtml).toContain(`Viewing as it was in <b id="pub-asof-date" class="pub-asof-date">June 2022</b>`);
       expect(workHtml).toContain(`/work/redis-distributed-locks-2021?as_of=${encodedAsOf}`);
       expect(workHtml).toContain(`/work?as_of=${encodedAsOf}`);
       expect(workHtml).toMatch(new RegExp(`/work\\?outcome=(?:worked|partly|failed|unresolved)&as_of=${encodedAsOf.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
@@ -353,7 +353,7 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
       // 3. Entry detail carries as_of in single As-Of bar and scoped ask pill trigger
       const entryRes = await renderEntryDetailPage(repo, 'redis-distributed-locks-2021', undefined, asOf);
       expect(entryRes.status).toBe(200);
-      expect(entryRes.html).toContain('Viewing as it was in <span id="pub-asof-date">June 2022</span>');
+      expect(entryRes.html).toContain('Viewing as it was in <b id="pub-asof-date" class="pub-asof-date">June 2022</b>');
       expect(entryRes.html).toContain('data-pub-open-ask="entry"');
       expect(entryRes.html).toContain('id="pub-banner-return-now" href="/work/redis-distributed-locks-2021"');
 
@@ -403,7 +403,7 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
       const res2023 = await renderEntryDetailPage(repo, 'multi-rev-entry', undefined, '2023-01-01');
       expect(res2023.html).toContain('Initial version 1 from 2022.');
       expect(res2023.html).not.toContain('Updated version 2 from 2024 with later hindsight.');
-      expect(res2023.html).toContain('Viewing as it was in <span id="pub-asof-date">January 2023</span>');
+      expect(res2023.html).toContain('Viewing as it was in <b id="pub-asof-date" class="pub-asof-date">January 2023</b>');
     });
   });
 
@@ -681,7 +681,7 @@ console.log(x);
         level: 'L2',
         summary: 'A multi-tier design token architecture for living-portfolio.',
       });
-      expect(entryRow).toContain('class="entry-row"');
+      expect(entryRow).toContain('class="entry-row pub-entry-row"');
       expect(entryRow).toContain('href="/work/token-pipeline"');
       expect(entryRow).toContain('Unified Design Token Pipeline');
       expect(entryRow).toContain('Structured');
@@ -722,22 +722,21 @@ console.log(x);
       const data = await buildStrataTimelineData(repo);
       const html = renderVerticalStrataRailHtml(data, '/');
 
-      expect(html).toContain('<ol class="pub-strata-list"');
+      expect(html).toContain('<ol class="pub-nodes pub-strata-list"');
       expect(html).toContain('data-strata-node="entry"');
-      expect(html).toContain('data-shape="circle"');
       expect(html).toContain('pub-strata-gap');
       expect(html).not.toContain('type="date"');
       expect(html).not.toContain('No entries');
     });
 
-    it('2. Highlights viewing layer and shows Return to now when as_of is historical (V99)', async () => {
+    it('2. Highlights viewing layer and marks reading state when as_of is historical (V99)', async () => {
       const data = await buildStrataTimelineData(repo, '2024-03-15T00:00:00Z');
       const html = renderVerticalStrataRailHtml(data, '/');
 
-      expect(html).toContain('March 2024');
-      expect(html).toContain('id="pub-return-now"');
+      expect(html).toContain('Work, Mar 2024, reading');
       expect(html).toContain('data-viewing="true"');
-      expect(html).toContain('· Viewing');
+      expect(html).toContain('data-reading="true"');
+      expect(html).toContain('data-future="true"');
     });
 
     it('3. Applies active role styling (.role-marker, .role-goal to .role-lesson) without inline border styles (20261020-UI-08)', async () => {

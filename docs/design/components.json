@@ -750,6 +750,23 @@
       "specDoc": "docs/design/briefs/public-reference-components.md"
     },
     {
+      "name": "ValueChips",
+      "dataC": "ValueChips",
+      "pack": "public",
+      "package": "@living-portfolio/ui-public",
+      "classFamilies": [
+        "pub-narrow-chips",
+        "pub-narrow-chip"
+      ],
+      "variants": [
+        "default",
+        "pressed"
+      ],
+      "status": "active",
+      "since": "WP-19.4b",
+      "specDoc": "docs/design/briefs/public-reference-components.md"
+    },
+    {
       "name": "BackgroundField",
       "dataC": "BackgroundField",
       "pack": "public",
@@ -901,6 +918,7 @@
     "packages/ui-public/src/components/shell/side-panel.gallery.ts",
     "packages/ui-public/src/components/shell/time-reel.gallery.ts",
     "packages/ui-public/src/components/shell/toggle.gallery.ts",
-    "packages/ui-public/src/components/shell/travel-overlay.gallery.ts"
+    "packages/ui-public/src/components/shell/travel-overlay.gallery.ts",
+    "packages/ui-public/src/components/shell/value-chips.gallery.ts"
   ]
 }

@@ -17,7 +17,7 @@ Every public component introduced or reshaped for Round 8 reference parity is sp
 - **Do / Don't:** Do separate by tonal step and radial wash; don't add 1px column divider hairlines.
 
 ## 3. TimeReel, Node, Gap, Marker (`data-c="TimeReel"`)
-- **Anatomy:** `.pub-rail-head` (`"Viewing this site as of"` 13px soft over 26px serif 500 date, `padding-left: 66px`) + `.pub-track` (masked `48px` top / `72px` bottom) containing default `.pub-strand` line/dots, `.pub-nodes` (`<ol>`), `.pub-node` items, `.pub-gap` labels, and `.pub-handle` marker ring at 26% height.
+- **Anatomy:** `.pub-rail-head` (`"You are in"` 13px soft over 26px serif 500 date, `padding-left: 66px`) + `.pub-track` (masked `48px` top / `72px` bottom) containing default `.pub-strand` line/dots, `.pub-nodes` (`<ol>`), `.pub-node` items, `.pub-gap` labels, and `.pub-handle` marker ring at 26% height.
 - **States:** Default, hovered/focused node (+4px right shift, accent), reading node (accent 600), future node (`opacity: 0.42; filter: blur(0.7px)`, sharpens on hover), dragging.
 - **Tokens:** `--pub-motion-distance-nudge`, `--pub-motion-blur-future`, `--pub-motion-duration-350`, `--pub-motion-duration-500`, `--pub-color-border-ref-line`.
 - **Keyboard / SR:** `.pub-handle` has `role="slider"`, `aria-valuemin/max/now/valuetext`, Up/Down/PageUp/PageDown/Home/End; node buttons focusable and reveal on focus.
@@ -64,3 +64,10 @@ Every public component introduced or reshaped for Round 8 reference parity is sp
 - **Tokens:** `--pub-motion-duration-900`, `--pub-motion-easing-settle`, `--pub-overlay-page`, `--pub-overlay-travelling`, `--pub-overlay-side`.
 - **Keyboard / SR:** `aria-hidden="true"`, `pointer-events: none`; keyboard-reachable `Pause motion` button satisfies WCAG 2.2.2.
 - **Do / Don't:** Do make all columns & header translucent via overlay tokens; don't clip the canvas inside the middle column.
+
+## 10. ValueChips (`data-c="ValueChips"`)
+- **Anatomy:** `.pub-narrow-chips` (`role="group"`) rendered directly above `.pub-composer` containing toggleable `.pub-narrow-chip` `<button>` elements sourced from entry facet key-value pairs.
+- **States:** Empty (`:empty` hidden), rest (`aria-pressed="false"`, 1px hairline inset shadow), pressed (`aria-pressed="true"`, accent wash fill + accent hairline + accent 600 text).
+- **Tokens:** `--pub-radius-pill`, `--pub-border-hairline`, `--pub-color-border-ref-line`, `--pub-color-accent-wash`, `--pub-color-accent-ref-primary`, `--pub-color-text-ref-soft`, `--pub-font-size-caption`.
+- **Keyboard / SR:** Standard `<button type="button" aria-pressed="false|true">` inside `role="group"`; hidden when Ask scope switches to `everything`.
+- **Do / Don't:** Do surface entry facet values directly above the composer as lightweight chips; don't hide them behind a separate "Narrow" popover trigger.

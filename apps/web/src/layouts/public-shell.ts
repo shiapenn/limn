@@ -124,12 +124,13 @@ ${headerSlotHtml}        <nav class="site-nav pub-nav" aria-label="Primary navig
           <div class="pub-header-leading">
             <a href="/" class="site-brand"${activePath === '/' ? ' aria-current="page"' : ''}>${brandHtml}</a>
           </div>
-          <div class="nav-links pub-nav-links">
+          <div class="nav-links pub-nav-links" id="pub-nav-menu">
             ${navHtml}
+            ${renderThemeToggle({ id: 'header-theme-toggle', className: 'pub-icon-btn pub-theme-btn' })}
             ${isAdmin ? `<button type="button" class="btn btn-secondary" id="btn-admin-logout">Sign out</button>` : ''}
           </div>
           <div class="pub-header-trailing">
-            <button type="button" id="pub-menu-btn" class="pub-icon-btn pub-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="pub-menu-sheet" title="Menu">${ICON_MENU}</button>
+            <button type="button" id="pub-menu-btn" class="pub-icon-btn pub-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="pub-nav-menu" title="Menu">${ICON_MENU}</button>
           </div>
         </nav>
       </header>
