@@ -2,7 +2,7 @@
 
 - **Work Package:** WP-19.1e (Public: Ask as chat, empty states, spacetime audit; V126–V133)
 - **Mode:** Expressive (public surface; new components permitted with brief + variant ledger entries, tokens only, L7 allowlist flat)
-- **Status:** Active
+- **Status:** Superseded in part by ADR-029 & Round 10 (F4, F5, F6): Narrow popover and echo line replaced by ValueChips above composer; no suggested prompts (V129); composer caption left-aligned (V150). Kept for historical context.
 
 ## 1. Purpose
 

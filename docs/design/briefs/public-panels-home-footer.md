@@ -1,5 +1,6 @@
 # Screen Brief — Public Panels, Home, and Footer (WP-19.1c)
 
+> **Status:** Superseded by ADR-029 & `docs/design/briefs/public-reference-components.md` (Round 8–10 reference skin: unified TimeReel without year column or "Time rail" heading, single AsOfBar, organic corner toggles, no New conversation button). Kept for historical context.
 > **Authority:** Closed decisions `V87` (L release of `WP-19.1c` and `WP-18.14a`) and `V99`–`V107`.
 > **Pack & Governance Mode:** Public pack (`--pub-*` tokens only) in **expressive mode**; new components are recorded here and in `docs/design/variant-ledger.json` (Rule of Two).
 

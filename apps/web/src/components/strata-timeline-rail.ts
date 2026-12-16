@@ -48,17 +48,6 @@ function quantizeSpacingTier(months: number): number {
   return SPACING_TIERS.reduce<number>((best, t) => (Math.abs(target - t) < Math.abs(target - best) ? t : best), SPACING_TIERS[0]);
 }
 
-function renderMarkerSvg(shape: 'circle' | 'diamond' | 'square', filled: boolean): string {
-  const fill = filled ? 'currentColor' : 'var(--pub-color-surface-paper)';
-  if (shape === 'square') {
-    return `<svg class="pub-strata-marker-svg" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="1" fill="${fill}" stroke="currentColor" stroke-width="1.75"/></svg>`;
-  }
-  if (shape === 'diamond') {
-    return `<svg class="pub-strata-marker-svg" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><polygon points="6,1.2 10.8,6 6,10.8 1.2,6" fill="${fill}" stroke="currentColor" stroke-width="1.75"/></svg>`;
-  }
-  return `<svg class="pub-strata-marker-svg" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="4.2" fill="${fill}" stroke="currentColor" stroke-width="1.75"/></svg>`;
-}
-
 export function formatGapLabel(months: number): string {
   if (months >= 24 && months % 12 === 0) return `${months / 12} years`;
   if (months === 12) return '1 year';

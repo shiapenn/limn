@@ -965,6 +965,10 @@
     max-height: var(--pub-size-composer-ref-max);
   }
 
+  .pub-composer-input::placeholder {
+    color: var(--pub-color-text-ref-faint);
+  }
+
   .pub-composer-caption {
     text-align: left;
     font-size: var(--pub-font-size-fine);
