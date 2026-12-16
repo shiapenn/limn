@@ -33087,5 +33087,19 @@
         }
       ]
     }
-  }
+  },
+  "frameStripTimingsMs": [
+    0,
+    50,
+    100,
+    150,
+    250,
+    400,
+    600,
+    900
+  ],
+  "nonCoverage": [
+    "Animated canvas motes motion frames are verified via scripts/parity-strand.mjs frozen-state pixel diff and frame-strip recordings rather than static DOM rects.",
+    "Browser-native font hinting subpixel antialiasing differs slightly across macOS vs Linux; computed typography tokens and bounding-box geometry are asserted instead."
+  ]
 }

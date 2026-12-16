@@ -85,7 +85,7 @@ describe('WP-19.4a: Motion contract, shape tokens, sample content (V133) & parit
     expect(resClear.status).toBe(401);
   });
 
-  it('K185: parity-deviations.json starts empty and reference-goldens.json records all 8 states with nonCoverage documented', () => {
+  it('K185: parity-deviations.json starts empty and reference-goldens.json records all core and extended parity states with nonCoverage documented', () => {
     const deviations = JSON.parse(readFileSync(resolve(ROOT, 'docs/design/parity-deviations.json'), 'utf8'));
     expect(Array.isArray(deviations.deviations)).toBe(true);
     expect(deviations.deviations.length).toBe(0);
@@ -93,16 +93,29 @@ describe('WP-19.4a: Motion contract, shape tokens, sample content (V133) & parit
     const goldensPath = resolve(ROOT, 'tests/parity/reference-goldens.json');
     expect(existsSync(goldensPath)).toBe(true);
     const goldens = JSON.parse(readFileSync(goldensPath, 'utf8'));
-    expect(Object.keys(goldens.states)).toEqual([
+    const stateKeys = Object.keys(goldens.states);
+    expect(stateKeys.length).toBeGreaterThanOrEqual(28);
+    expect(stateKeys).toEqual(expect.arrayContaining([
       'closed-1440-light',
       'rail-open-1440-light',
       'both-open-1440-light',
       'ask-open-1440-light',
-      'past-1440-light',
+      'past-rail-open-1440-light',
+      'past-rail-closed-1440-light',
       'closed-1440-dark',
-      'narrow-1024-light',
-      'bottom-sheet-375-light',
-    ]);
+      'closed-320-light',
+      'narrow-menu-open-320-light',
+      'bottom-sheet-rail-320-light',
+      'past-rail-closed-320-light',
+      'bottom-sheet-ask-320-light',
+      'closed-320-dark',
+      'closed-900-light',
+      'closed-901-light',
+      'closed-1180-light',
+      'closed-1181-light',
+      'closed-1920-light',
+    ]));
+    expect(existsSync(resolve(ROOT, 'tests/parity/element-map.json'))).toBe(true);
     expect(goldens.frameStripTimingsMs).toEqual([0, 50, 100, 150, 250, 400, 600, 900]);
     expect(goldens.nonCoverage.length).toBeGreaterThanOrEqual(2);
   });
