@@ -747,79 +747,6 @@
   .pub-strata-link[data-viewing="true"] {
     background: var(--pub-color-accent-tint);
   }
-  .pub-strata-link[data-viewing="true"]::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: var(--pub-border-indicator);
-    border-radius: 0;
-    background: var(--pub-color-accent-primary);
-  }
-  .pub-strata-year {
-    font-family: var(--pub-font-family-display);
-    font-size: var(--pub-font-size-caption);
-    line-height: var(--pub-font-line-ui);
-    font-variant-numeric: tabular-nums;
-    color: var(--pub-color-text-secondary);
-    text-align: left;
-  }
-  .pub-strata-spine {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    align-self: stretch;
-    padding-top: 5px;
-  }
-  .pub-strata-spine::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: -16px;
-    bottom: -16px;
-    width: var(--pub-border-hairline);
-    transform: translateX(-0.5px);
-    background: var(--pub-color-border-rule);
-  }
-  :where(.pub-strata-now-item) .pub-strata-spine::before {
-    top: 10px;
-  }
-  :where(.pub-strata-item:last-child) .pub-strata-spine::before {
-    bottom: 0;
-  }
-  .pub-strata-marker {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 12px;
-    height: 12px;
-    color: var(--pub-color-text-secondary);
-  }
-  :where(.pub-strata-link[data-viewing="true"]) .pub-strata-marker {
-    color: var(--pub-color-accent-primary);
-  }
-  .pub-strata-marker-now {
-    width: 10px;
-    height: 10px;
-    border-radius: var(--pub-radius-pill);
-    background: var(--pub-color-accent-primary);
-  }
-  .pub-strata-content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--pub-space-stack-xs);
-    min-width: 0;
-  }
-  .pub-strata-now-label {
-    font-family: var(--pub-font-family-ui);
-    font-size: var(--pub-font-size-caption);
-    font-weight: 600;
-    color: var(--pub-color-text-primary);
-  }
   .pub-strata-title {
     font-family: var(--pub-font-family-display);
     font-size: var(--pub-font-size-body);
@@ -1097,22 +1024,6 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
     border-top: var(--pub-border-hairline) solid var(--pub-color-border-rule);
   }
-  .pub-narrow-echo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--pub-space-stack-sm);
-    font-family: var(--pub-font-family-ui);
-    font-size: var(--pub-font-size-caption);
-    color: var(--pub-color-text-secondary);
-  }
-  .pub-narrow-echo[hidden] {
-    display: none;
-  }
-  .pub-narrow-echo-text {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
   .pub-composer-toolbar {
     display: flex;
     align-items: center;
@@ -1132,59 +1043,6 @@
   }
   .pub-composer-counter[hidden] {
     display: none;
-  }
-  .pub-narrow-popover {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(100% + var(--pub-space-stack-xs));
-    max-height: 220px;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-    background: var(--pub-color-surface-canvas);
-    border: var(--pub-border-hairline) solid var(--pub-color-border-rule);
-    border-radius: var(--pub-radius-panel-card);
-    box-shadow: var(--pub-elevation-raised);
-    padding: var(--pub-space-stack-md);
-    display: flex;
-    flex-direction: column;
-    gap: var(--pub-space-stack-sm);
-    z-index: var(--lp-core-z-overlay);
-  }
-  .pub-narrow-popover[hidden] {
-    display: none;
-  }
-  .pub-narrow-group {
-    border: 0;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--pub-space-stack-xs);
-  }
-  .pub-narrow-key {
-    font-family: var(--pub-font-family-ui);
-    font-size: var(--pub-font-size-caption);
-    font-weight: var(--pub-font-weight-600);
-    color: var(--pub-color-text-secondary);
-    padding: 0;
-    margin-bottom: var(--pub-space-stack-xs);
-  }
-  .pub-narrow-choice {
-    display: flex;
-    align-items: center;
-    gap: var(--pub-space-stack-sm);
-    min-height: 36px;
-    font-family: var(--pub-font-family-ui);
-    font-size: var(--pub-font-size-caption);
-    color: var(--pub-color-text-primary);
-    cursor: pointer;
-  }
-  .pub-narrow-checkbox {
-    width: 18px;
-    height: 18px;
-    flex: none;
-    accent-color: var(--pub-color-accent-primary);
   }
   .pub-composer {
     display: flex;

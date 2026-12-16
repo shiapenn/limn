@@ -4,7 +4,7 @@ export const PUBLIC_COMPOSER_GALLERY_ENTRY = {
   name: 'Composer',
   variants: ['active', 'disabled'],
   gallerySampleId: 'gallery-pub-composer',
-  classFamilies: ['pub-composer', 'pub-composer-wrap', 'pub-narrow-popover', 'pub-narrow-echo'],
+  classFamilies: ['pub-composer', 'pub-composer-wrap'],
   status: 'active' as const,
   since: 'WP-19.1e',
 };

@@ -5,7 +5,7 @@
 <!-- VARIANT-LEDGER:START -->
 ## Variant Ledger (Generated from `components.json` + `variant-ledger.json`)
 
-> Every variant must have at least 2 real production use sites or be removed. (19 variants across 30 registered components.)
+> Every variant must have at least 2 real production use sites or be removed. (19 variants across 38 registered components.)
 
 ### Button — text-danger (`button-text-danger`)
 - **Purpose:** Signal irreversible destructive actions inline or at item/section level while preserving quiet visual weight at rest.
