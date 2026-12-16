@@ -44,7 +44,7 @@ const steps = [
   { name: 'CSS Custom Property Check', command: 'node scripts/verify-css-variables' },
   { name: 'UI Contract & Size-Budget Guards', command: 'node scripts/verify-ui-guards' },
   { name: 'V83 CSS Architecture & I11 Literals Ratchets', command: 'node scripts/verify-css-architecture && node scripts/verify-no-form-literals && node scripts/backlog-next --check' },
-  { name: 'Design Boundary & Drift Guards', command: 'node scripts/verify-design-boundaries && node scripts/generate-registry --check && node scripts/generate-design-contract.mjs --check' },
+  { name: 'Design Boundary & Drift Guards', command: 'node scripts/verify-design-boundaries && node scripts/generate-registry --check && node scripts/generate-design-contract.mjs --check && node scripts/verify-parity-deviations.mjs' },
   { name: 'Dependency Rules Check', command: 'node scripts/verify-dependency-rules' },
   { name: 'DCO Sign-off Check', command: 'node scripts/dco-check' },
 ];

@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 /**
- * WP-19.4a: Parity golden recorder.
+ * WP-19.4a + Round 9 Section 4: Exhaustive Parity Golden Recorder.
  * Reads the reference source directory from REFERENCE_DIR (never committed to repo),
- * extracts computed styles, geometry, motion properties, and mid-height column-boundary
- * pixel scanlines across all Section 4 states, and writes derived data ONLY to
- * tests/parity/reference-goldens.json.
+ * extracts every element mapped in tests/parity/element-map.json (column-relative
+ * bounding boxes, computed styles, pseudo-elements, transition/animation values,
+ * and mid-height boundary scanlines) across all Section 4 states, widths, and themes,
+ * and writes derived data ONLY to tests/parity/reference-goldens.json.
  */
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
-import { resolve, join, extname, dirname } from 'node:path';
+import { resolve, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const MAP_PATH = resolve(ROOT, 'tests/parity/element-map.json');
 const OUT_PATH = resolve(ROOT, 'tests/parity/reference-goldens.json');
 const refDir = process.env.REFERENCE_DIR;
 
@@ -21,6 +23,7 @@ if (!refDir || !existsSync(refDir)) {
   process.exit(0);
 }
 
+const elementMap = JSON.parse(readFileSync(MAP_PATH, 'utf8'));
 const require = createRequire(resolve(ROOT, 'package.json'));
 const { chromium } = require('@playwright/test');
 
@@ -38,7 +41,6 @@ function startStaticServer(rootDir) {
   return new Promise((res) => {
     const server = createServer((req, reply) => {
       const urlPath = (req.url || '/').split('?')[0];
-      // Serve default (no animation pack) for default skin goldens
       if (urlPath === '/data/appearance.json') {
         reply.writeHead(200, { 'content-type': 'application/json' });
         reply.end(JSON.stringify({ contract: 1, animation: null }));
@@ -61,72 +63,94 @@ function startStaticServer(rootDir) {
   });
 }
 
-const SELECTORS = {
-  shell: '#app',
-  railToggle: '#railToggle',
-  askToggle: '#askToggle',
-  rail: '.rail',
-  railBody: '.rail-body',
-  railHeadTitle: '.rail-head strong',
-  content: '.content',
-  asofBar: '#asofBar',
-  siteHead: '.site-head',
-  scroller: '#scroller',
-  ask: '.ask',
-  askBody: '.ask-body',
-  askHeadDate: '#askDate',
-  scopeTabs: '.scope',
-  composer: '.composer',
-  sendBtn: '.composer button',
-  composerCaption: '.fine',
-};
+async function extractState(page, map) {
+  return page.evaluate((m) => {
+    const colEls = {
+      root: document.querySelector(m.shell.ref),
+      rail: document.querySelector(m.rail.ref),
+      content: document.querySelector(m.content.ref),
+      ask: document.querySelector(m.ask.ref),
+    };
+    const colRects = {};
+    for (const [k, el] of Object.entries(colEls)) {
+      const r = el ? el.getBoundingClientRect() : { x: 0, y: 0, width: 0, height: 0 };
+      colRects[k] = { x: r.x, y: r.y, width: r.width, height: r.height };
+    }
 
-async function extractState(page) {
-  return page.evaluate((sels) => {
+    const readPseudo = (el, pseudo) => {
+      const ps = getComputedStyle(el, pseudo);
+      const exists = Boolean(ps.content && ps.content !== 'none' && ps.content !== 'normal');
+      if (!exists) return { exists: false };
+      return {
+        exists: true,
+        content: ps.content,
+        width: ps.width,
+        height: ps.height,
+        top: ps.top,
+        right: ps.right,
+        left: ps.left,
+        borderRadius: ps.borderRadius,
+        backgroundColor: ps.backgroundColor,
+        borderWidth: ps.borderWidth,
+      };
+    };
+
     const out = {};
-    for (const [key, sel] of Object.entries(sels)) {
-      const el = document.querySelector(sel);
+    for (const [key, cfg] of Object.entries(m)) {
+      const el = document.querySelector(cfg.ref);
       if (!el) {
         out[key] = null;
         continue;
       }
       const cs = getComputedStyle(el);
       const r = el.getBoundingClientRect();
+      const col = colRects[cfg.column] || colRects.root;
+      const before = cfg.checkPseudos ? readPseudo(el, '::before') : undefined;
+      const after = cfg.checkPseudos ? readPseudo(el, '::after') : undefined;
       out[key] = {
         rect: {
           x: Math.round(r.x),
           y: Math.round(r.y),
+          relX: Math.round(r.x - col.x),
+          relY: Math.round(r.y - col.y),
           width: Math.round(r.width),
           height: Math.round(r.height),
         },
+        visible: cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0 && r.width > 0 && r.height > 0,
+        display: cs.display,
+        visibility: cs.visibility,
         backgroundColor: cs.backgroundColor,
         borderLeftWidth: cs.borderLeftWidth,
         borderRightWidth: cs.borderRightWidth,
         borderTopWidth: cs.borderTopWidth,
         borderBottomWidth: cs.borderBottomWidth,
         borderRadius: cs.borderRadius,
-        fontFamily: cs.fontFamily,
         fontSize: cs.fontSize,
         fontWeight: cs.fontWeight,
         color: cs.color,
         opacity: cs.opacity,
         filter: cs.filter,
         transform: cs.transform,
-        transitionProperty: cs.transitionProperty,
         transitionDuration: cs.transitionDuration,
         transitionTimingFunction: cs.transitionTimingFunction,
-        animationName: cs.animationName,
-        animationDuration: cs.animationDuration,
-        visibility: cs.visibility,
+        textDecorationLine: cs.textDecorationLine,
         overflowY: cs.overflowY,
+        ...(cfg.checkPseudos
+          ? {
+              pseudos: {
+                before,
+                after,
+                count: (before.exists ? 1 : 0) + (after.exists ? 1 : 0),
+              },
+            }
+          : {}),
       };
     }
     return out;
-  }, SELECTORS);
+  }, map);
 }
 
 async function sampleMidHeightScanline(page, width) {
-  // Sample computed background colour of top-most non-text container across mid-height x coordinates
   const xs = [2, 20, 40, 170, 338, 342, Math.floor(width / 2), width - 342, width - 338, width - 40, width - 20, width - 2]
     .filter((x) => x >= 0 && x < width);
   return page.evaluate((coords) => {
@@ -154,112 +178,107 @@ const browser = await chromium.launch();
 
 try {
   const states = {};
+  const record = async (id, page, width, height, theme) => {
+    states[id] = {
+      viewport: { width, height },
+      theme,
+      elements: await extractState(page, elementMap.elements),
+      boundaryScanline: await sampleMidHeightScanline(page, width),
+    };
+  };
+
+  const resetPage = async (page, width, height, theme) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(url, { waitUntil: 'networkidle' });
+    await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+    await page.waitForTimeout(200);
+  };
+
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await page.goto(url, { waitUntil: 'networkidle' });
-  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
-  await page.waitForTimeout(100);
 
-  // 1. closed (1440 light)
-  states['closed-1440-light'] = {
-    viewport: { width: 1440, height: 900 },
-    theme: 'light',
-    elements: await extractState(page),
-    boundaryScanline: await sampleMidHeightScanline(page, 1440),
-  };
+  // Desktop 1440 light & dark: closed, rail-open, both-open, ask-open, past-rail-closed, past-rail-open
+  for (const theme of ['light', 'dark']) {
+    await resetPage(page, 1440, 900, theme);
+    await record(`closed-1440-${theme}`, page, 1440, 900, theme);
 
-  // 2. rail-open (1440 light)
-  await page.click('#railToggle');
-  await page.waitForTimeout(700);
-  states['rail-open-1440-light'] = {
-    viewport: { width: 1440, height: 900 },
-    theme: 'light',
-    elements: await extractState(page),
-    boundaryScanline: await sampleMidHeightScanline(page, 1440),
-  };
+    await page.click('#railToggle');
+    await page.waitForTimeout(950);
+    await record(`rail-open-1440-${theme}`, page, 1440, 900, theme);
 
-  // 3. both-open (1440 light)
-  await page.click('#askToggle');
-  await page.waitForTimeout(700);
-  states['both-open-1440-light'] = {
-    viewport: { width: 1440, height: 900 },
-    theme: 'light',
-    elements: await extractState(page),
-    boundaryScanline: await sampleMidHeightScanline(page, 1440),
-  };
+    await page.click('#askToggle');
+    await page.waitForTimeout(950);
+    await record(`both-open-1440-${theme}`, page, 1440, 900, theme);
 
-  // 4. ask-open only (1440 light)
-  await page.click('#railToggle');
-  await page.waitForTimeout(700);
-  states['ask-open-1440-light'] = {
-    viewport: { width: 1440, height: 900 },
-    theme: 'light',
-    elements: await extractState(page),
-    boundaryScanline: await sampleMidHeightScanline(page, 1440),
-  };
+    await page.click('#railToggle');
+    await page.waitForTimeout(950);
+    await record(`ask-open-1440-${theme}`, page, 1440, 900, theme);
 
-  // 5. past (1440 light) — click an older node on the timeline
-  await page.click('#askToggle');
-  await page.click('#railToggle');
-  await page.waitForTimeout(700);
-  await page.locator('.node button').nth(3).click();
-  await page.waitForTimeout(700);
-  states['past-1440-light'] = {
-    viewport: { width: 1440, height: 900 },
-    theme: 'light',
-    elements: await extractState(page),
-    boundaryScanline: await sampleMidHeightScanline(page, 1440),
-  };
+    // Past state (March 2024): open rail, click past node, record past-rail-open, then close rail for past-rail-closed
+    await resetPage(page, 1440, 900, theme);
+    await page.click('#railToggle');
+    await page.waitForTimeout(950);
+    const pastNode = page.locator('#nodes .node button').nth(3);
+    if (await pastNode.count()) {
+      await pastNode.click();
+      await page.waitForTimeout(950);
+    }
+    await record(`past-rail-open-1440-${theme}`, page, 1440, 900, theme);
 
-  // 6. closed (1440 dark)
-  await page.click('#railToggle');
-  await page.click('.asof .pill');
-  await page.waitForTimeout(600);
-  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
-  await page.waitForTimeout(100);
-  states['closed-1440-dark'] = {
-    viewport: { width: 1440, height: 900 },
-    theme: 'dark',
-    elements: await extractState(page),
-    boundaryScanline: await sampleMidHeightScanline(page, 1440),
-  };
+    await page.click('#railToggle');
+    await page.waitForTimeout(950);
+    await record(`past-rail-closed-1440-${theme}`, page, 1440, 900, theme);
+  }
 
-  // 7. narrow (1024 light, rail open -> 300px side-w)
-  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await page.click('#railToggle');
-  await page.waitForTimeout(700);
-  states['narrow-1024-light'] = {
-    viewport: { width: 1024, height: 768 },
-    theme: 'light',
-    elements: await extractState(page),
-    boundaryScanline: await sampleMidHeightScanline(page, 1024),
-  };
+  // Mobile 320 light & dark: closed, bottom-sheet-rail, bottom-sheet-ask, narrow-menu-open, past-rail-closed
+  for (const theme of ['light', 'dark']) {
+    await resetPage(page, 320, 680, theme);
+    await record(`closed-320-${theme}`, page, 320, 680, theme);
 
-  // 8. bottom-sheet (375 light, rail open -> 62dvh bottom sheet)
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.waitForTimeout(700);
-  states['bottom-sheet-375-light'] = {
-    viewport: { width: 375, height: 812 },
-    theme: 'light',
-    elements: await extractState(page),
-    boundaryScanline: await sampleMidHeightScanline(page, 375),
-  };
+    await page.click('#menuToggle');
+    await page.waitForTimeout(450);
+    await record(`narrow-menu-open-320-${theme}`, page, 320, 680, theme);
 
-  const payload = {
-    version: 1,
-    recordedAt: new Date().toISOString().slice(0, 10),
-    source: 'reference-default (derived computed styles, geometry & boundary scanlines only)',
-    frameStripTimingsMs: [0, 50, 100, 150, 250, 400, 600, 900],
-    nonCoverage: [
-      'Real hardware display frame rates (60/120Hz VSync timing)',
-      'Live WebGL shader output (covered separately by frozen-uniform pixel diff in WP-19.3b)',
-    ],
-    states,
-  };
+    await resetPage(page, 320, 680, theme);
+    await page.click('#railToggle');
+    await page.waitForTimeout(700);
+    await record(`bottom-sheet-rail-320-${theme}`, page, 320, 680, theme);
+
+    const pastNode = page.locator('#nodes .node button').nth(3);
+    if (await pastNode.count()) {
+      await pastNode.click();
+      await page.waitForTimeout(800);
+    }
+    await page.click('#railToggle');
+    await page.waitForTimeout(700);
+    await record(`past-rail-closed-320-${theme}`, page, 320, 680, theme);
+
+    await resetPage(page, 320, 680, theme);
+    await page.click('#askToggle');
+    await page.waitForTimeout(700);
+    await record(`bottom-sheet-ask-320-${theme}`, page, 320, 680, theme);
+  }
+
+  // Breakpoint widths: 600, 900, 901, 1180, 1181, 1920 (light)
+  for (const w of [600, 900, 901, 1180, 1181, 1920]) {
+    await resetPage(page, w, 900, 'light');
+    await record(`closed-${w}-light`, page, w, 900, 'light');
+  }
 
   mkdirSync(dirname(OUT_PATH), { recursive: true });
-  writeFileSync(OUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
-  console.log(`✓ [parity:record] Recorded ${Object.keys(states).length} reference states -> tests/parity/reference-goldens.json`);
+  writeFileSync(
+    OUT_PATH,
+    `${JSON.stringify(
+      {
+        schemaVersion: 2,
+        generatedAt: new Date().toISOString(),
+        sourceNote: 'Derived computed geometry, styles, pseudo-elements & boundary scanlines from REFERENCE_DIR (no reference source code committed).',
+        states,
+      },
+      null,
+      2
+    )}\n`
+  );
+  console.log(`✓ Recorded ${Object.keys(states).length} exhaustive reference parity states to ${OUT_PATH}`);
 } finally {
   await browser.close();
   server.close();
