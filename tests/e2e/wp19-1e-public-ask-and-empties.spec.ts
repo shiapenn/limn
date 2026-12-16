@@ -134,8 +134,7 @@ test.describe('WP-19.1e Public Ask Chat, Narrowing, Empty States & I15 (V126-V13
       await chipsWrap.locator('.pub-narrow-chip').nth(i).click();
       await expect(chipsWrap.locator('.pub-narrow-chip').nth(i)).toHaveAttribute('aria-pressed', 'true');
     }
-    await expect(page.locator('#pub-narrow-echo')).toBeVisible();
-    await expect(page.locator('#pub-narrow-echo-text')).toContainText('Narrowed to ');
+    await expect(page.locator('#pub-narrow-echo')).toHaveCount(0);
 
     let capturedBody: any = null;
     await page.route('**/api/ask', async (route) => {
@@ -153,10 +152,12 @@ test.describe('WP-19.1e Public Ask Chat, Narrowing, Empty States & I15 (V126-V13
     expect(capturedBody?.facets).toBeTruthy();
     expect(Object.keys(capturedBody.facets).length).toBeGreaterThan(0);
 
-    // Clear resets narrowing chips
-    await page.click('#pub-narrow-clear');
+    // Clicking chips again toggles them off (no echo/clear row per F5)
+    while ((await chipsWrap.locator('.pub-narrow-chip[aria-pressed="true"]').count()) > 0) {
+      await chipsWrap.locator('.pub-narrow-chip[aria-pressed="true"]').first().click();
+    }
     await expect(chipsWrap.locator('.pub-narrow-chip[aria-pressed="true"]')).toHaveCount(0);
-    await expect(page.locator('#pub-narrow-echo')).toBeHidden();
+    await expect(page.locator('#pub-narrow-echo')).toHaveCount(0);
   });
 
   test('K171 & K173: Scope/as-of context dividers, sessionStorage persistence across reload, and New conversation reset', async ({

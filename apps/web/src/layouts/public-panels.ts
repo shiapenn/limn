@@ -74,7 +74,7 @@ export function splitFacetValues(facets: Array<{ key: string; value: string }>):
     const key = String(f.key || '').trim();
     if (!key) continue;
     const parts = String(f.value || '')
-      .split(',')
+      .split(/[,+]/)
       .map((s) => s.trim())
       .filter(Boolean);
     if (parts.length === 0) continue;
@@ -129,19 +129,8 @@ export function renderAskPanelHtml(
       ? chatCopy.placeholderEntry
       : chatCopy.placeholderAll;
 
-  const suggestedPrompts = [
-    'Why did you drop Redis for Postgres advisory locks?',
-    'What went wrong with the 2022 microservice split?',
-    'How did you keep local CPU embeddings fast on Arm64?',
-  ];
   const initialThreadHtml = hasPublishedEntries
-    ? `<div class="pub-suggest pub-suggest-list" id="pub-ask-suggest">
-          ${suggestedPrompts
-            .map(
-              (prompt) => `<button type="button" class="pub-suggest-btn" data-suggest-prompt="${escapeHtml(prompt)}">${escapeHtml(prompt)}</button>`
-            )
-            .join('\n          ')}
-        </div>`
+    ? ''
     : `<div data-c="EmptyState" data-empty-kind="empty" class="empty-state pub-empty">
           <p class="pub-empty-title pub-m-0">${escapeHtml(chatCopy.emptyPortfolioTitle)}</p>
           <p class="pub-muted pub-m-0">${escapeHtml(chatCopy.emptyPortfolioBody)}</p>
@@ -164,10 +153,6 @@ export function renderAskPanelHtml(
         ${initialThreadHtml}
       </div>
       <div id="pub-ask-composer-wrap" data-c="Composer" class="pub-composer-wrap">
-        <div id="pub-narrow-echo" class="pub-narrow-echo" hidden>
-          <span id="pub-narrow-echo-text" class="pub-narrow-echo-text"></span>
-          <button type="button" id="pub-narrow-clear" class="pub-text-btn">${escapeHtml(chatCopy.narrowClear)}</button>
-        </div>
         ${narrowChipsHtml}
         <form id="pub-ask-panel-form" action="/" method="get" class="pub-composer">
           <input type="hidden" name="ask" value="1" />
@@ -331,6 +316,42 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     }
   }
 
+  function alignTimelineReel() {
+    var track = document.getElementById('pub-track');
+    var nodes = document.getElementById('pub-nodes');
+    var handle = document.getElementById('pub-handle');
+    if (!track || !nodes) return;
+    var h = track.clientHeight;
+    if (!h) return;
+    var markerY = h * 0.26;
+    if (handle) handle.style.top = markerY.toFixed(1) + 'px';
+    var readingNode = nodes.querySelector('[data-reading="true"], .reading') || nodes.querySelector('.pub-node');
+    if (!readingNode) return;
+    var dotOffset = readingNode.offsetTop + 13;
+    nodes.style.transform = 'translate3d(0, ' + (markerY - dotOffset).toFixed(1) + 'px, 0)';
+  }
+  var pubTrackEl = document.getElementById('pub-track');
+  if (pubTrackEl && typeof ResizeObserver === 'function') {
+    new ResizeObserver(alignTimelineReel).observe(pubTrackEl);
+  }
+  if (frame && typeof MutationObserver === 'function') {
+    new MutationObserver(function() {
+      if (frame.getAttribute('data-timeline-open') === 'true') alignTimelineReel();
+      if (navMenu) {
+        var menuOpen = navMenu.getAttribute('data-open') === 'true';
+        if (frame.getAttribute('data-menu-open') !== String(menuOpen)) {
+          frame.setAttribute('data-menu-open', String(menuOpen));
+        }
+      }
+    }).observe(frame, { attributes: true, attributeFilter: ['data-timeline-open', 'data-menu-open'] });
+  }
+  if (navMenu && frame && typeof MutationObserver === 'function') {
+    new MutationObserver(function() {
+      var menuOpen = navMenu.getAttribute('data-open') === 'true';
+      frame.setAttribute('data-menu-open', String(menuOpen));
+    }).observe(navMenu, { attributes: true, attributeFilter: ['data-open'] });
+  }
+
   function syncUI() {
     if (isSinglePushViewport() && state.timeline && state.ask) {
       var oldest = openStack[0] === 'ask' ? 'ask' : 'timeline';
@@ -340,6 +361,7 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     if (frame) {
       frame.setAttribute('data-timeline-open', state.timeline ? 'true' : 'false');
       frame.setAttribute('data-ask-open', state.ask ? 'true' : 'false');
+      frame.setAttribute('data-menu-open', state.menu ? 'true' : 'false');
     }
     if (timeRail) {
       timeRail.setAttribute('data-open', state.timeline ? 'true' : 'false');
@@ -367,6 +389,7 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
       menuSheet.setAttribute('hidden', '');
     }
     syncOverlayAttrs();
+    if (state.timeline) alignTimelineReel();
   }
 
   function openPanel(which, trigger) {
@@ -417,9 +440,6 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
 
   function openMenu() {
     menuOpener = menuBtn;
-    state.timeline = false;
-    state.ask = false;
-    openStack = [];
     state.menu = true;
     syncUI();
     var focusables = getFocusable(navMenu);
@@ -436,7 +456,7 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
   document.addEventListener('click', function(e) {
     if (!state.menu || !navMenu || !menuBtn) return;
     if (!navMenu.contains(e.target) && !menuBtn.contains(e.target)) {
-      closeMenu(false);
+      closeMenu(true);
     }
   });
 
@@ -530,11 +550,7 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
   var askCharCount = document.getElementById('pub-ask-char-count');
   var composerToolbar = document.getElementById('pub-composer-toolbar');
   var narrowChipsWrap = document.getElementById('pub-narrow-chips');
-  var narrowEcho = document.getElementById('pub-narrow-echo');
-  var narrowEchoText = document.getElementById('pub-narrow-echo-text');
-  var narrowClear = document.getElementById('pub-narrow-clear');
   var narrowChips = askPanel ? Array.prototype.slice.call(askPanel.querySelectorAll('.pub-narrow-chip')) : [];
-  var initialSuggestHtml = askThread ? askThread.innerHTML : '';
 
   var askBusy = false;
   var threadItems = [];
@@ -685,30 +701,14 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     return art;
   }
 
-  function bindSuggestButtons() {
-    if (!askThread) return;
-    askThread.querySelectorAll('.pub-suggest-btn').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        var prompt = btn.getAttribute('data-suggest-prompt') || btn.textContent || '';
-        if (prompt.trim()) sendQuestion(prompt.trim());
-      });
-    });
-  }
-  bindSuggestButtons();
-
   function renderThread() {
     if (!askThread || !hasPublishedEntries) return;
     askThread.innerHTML = '';
     visitorTurnCount = 0;
-    if (threadItems.length === 0) {
-      askThread.innerHTML = initialSuggestHtml;
-      bindSuggestButtons();
-    } else {
-      threadItems.forEach(function(item) {
-        if (item.kind === 'message' && item.role === 'visitor') visitorTurnCount++;
-        askThread.appendChild(renderThreadItemNode(item));
-      });
-    }
+    threadItems.forEach(function(item) {
+      if (item.kind === 'message' && item.role === 'visitor') visitorTurnCount++;
+      askThread.appendChild(renderThreadItemNode(item));
+    });
     updateSendAvailability();
     scrollThreadToBottom();
   }
@@ -743,37 +743,12 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     } catch (_) {}
   }
 
-  function syncNarrowingUI() {
-    var selectedValues = [];
-    narrowChips.forEach(function(chip) {
-      if (chip.getAttribute('aria-pressed') === 'true') {
-        selectedValues.push(chip.getAttribute('data-facet-value') || '');
-      }
-    });
-    if (narrowEcho && narrowEchoText) {
-      if (selectedValues.length > 0) {
-        narrowEchoText.textContent = 'Narrowed to ' + selectedValues.join(', ');
-        narrowEcho.removeAttribute('hidden');
-      } else {
-        narrowEchoText.textContent = '';
-        narrowEcho.setAttribute('hidden', '');
-      }
-    }
-  }
-
   narrowChips.forEach(function(chip) {
     chip.addEventListener('click', function() {
       var pressed = chip.getAttribute('aria-pressed') === 'true';
       chip.setAttribute('aria-pressed', pressed ? 'false' : 'true');
-      syncNarrowingUI();
     });
   });
-  if (narrowClear) {
-    narrowClear.addEventListener('click', function() {
-      narrowChips.forEach(function(chip) { chip.setAttribute('aria-pressed', 'false'); });
-      syncNarrowingUI();
-    });
-  }
 
   askScopeBtns.forEach(function(btn) {
     btn.addEventListener('click', function() {
@@ -788,10 +763,8 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
       if (narrowChipsWrap) {
         if (val === 'everything') {
           narrowChipsWrap.setAttribute('hidden', '');
-          if (narrowEcho) narrowEcho.setAttribute('hidden', '');
         } else {
           narrowChipsWrap.removeAttribute('hidden');
-          syncNarrowingUI();
         }
       }
       if (val !== lastContextScope) {

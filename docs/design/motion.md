@@ -41,7 +41,6 @@
 | `composer` | `--pub-radius-composer` | `26px` | Ask composer outer container |
 | `bubbleVisitor` | `--pub-radius-bubble-visitor` | `20px 20px 5px 20px` | Visitor question bubble |
 | `bubbleReply` | `--pub-radius-bubble-reply` | `6px 24px 24px 24px` | Assistant answer bubble |
-| `bubbleSuggest` | `--pub-radius-bubble-suggest` | `22px 22px 22px 6px` | Owner-authored suggested prompt chip |
 
 ## 4. Timeline Reel Spring & Input Constants
 

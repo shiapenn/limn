@@ -58,7 +58,7 @@ export function renderLayout(
   const navHtml = navItems
     .map(
       (item) =>
-        `<a href="${item.href}"${activePath === item.href || (item.href !== '/' && activePath.startsWith(item.href)) ? ' aria-current="page"' : ''}>${item.label}</a>`
+        `<a href="${item.href}"${activePath === item.href || (item.href !== '/' && activePath.startsWith(item.href)) ? ' aria-current="page"' : ''} class="pub-nav-link">${item.label}</a>`
     )
     .join('\n          ');
 
@@ -126,7 +126,7 @@ ${headerSlotHtml}        <nav class="site-nav pub-nav" aria-label="Primary navig
           </div>
           <div class="nav-links pub-nav-links" id="pub-nav-menu">
             ${navHtml}
-            ${renderThemeToggle({ id: 'header-theme-toggle', className: 'pub-icon-btn pub-theme-btn' })}
+            ${renderThemeToggle({ id: 'header-theme-toggle', className: 'pub-icon-btn pub-theme-btn', showMenuLabel: true })}
             ${isAdmin ? `<button type="button" class="btn btn-secondary" id="btn-admin-logout">Sign out</button>` : ''}
           </div>
           <div class="pub-header-trailing">

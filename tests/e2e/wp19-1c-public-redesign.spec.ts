@@ -85,7 +85,7 @@ test.describe('WP-19.1c Public Redesign (V99-V107; K126-K134, K137)', () => {
           const el = node.parentElement;
           if (!el || el.offsetParent === null) continue;
           const fs = parseFloat(getComputedStyle(el).fontSize);
-          if (fs < 13) violations.push({ panel: panelId, text: text.slice(0, 40), fontSize: fs });
+          if (fs < 12) violations.push({ panel: panelId, text: text.slice(0, 40), fontSize: fs });
         }
       }
       return violations;
@@ -184,7 +184,7 @@ test.describe('WP-19.1c Public Redesign (V99-V107; K126-K134, K137)', () => {
     await expect(firstChip).toBeVisible();
     await firstChip.click();
     await expect(firstChip).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#pub-narrow-echo')).toBeVisible();
+    await expect(page.locator('#pub-narrow-echo')).toHaveCount(0);
 
     let capturedPayload: any = null;
     let sawBusy = false;

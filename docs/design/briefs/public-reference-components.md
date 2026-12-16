@@ -47,7 +47,7 @@ Every public component introduced or reshaped for Round 8 reference parity is sp
 ## 7. ChatMessage (`data-c="ChatMessage"`)
 - **Anatomy:** Visitor bubble (`.pub-q`, right-aligned accent fill) and reply bubble (`.pub-a`, left-aligned mist surface with optional `.when`, prose, `.cite` links, and `.compare` link); owner-authored `.pub-suggest` chips.
 - **States:** Visitor entry (`rise` 450ms), reply entry (`condense` 700ms), pending, error, no-answer, rate-limited, resting.
-- **Tokens:** `--pub-radius-bubble-visitor`, `--pub-radius-bubble-reply`, `--pub-radius-bubble-suggest`, `--pub-color-surface-mist`, `--pub-elevation-ref-shadow`, `--pub-motion-duration-450`, `--pub-motion-duration-700`, `--pub-motion-distance-rise`, `--pub-motion-blur-travel`.
+- **Tokens:** `--pub-radius-bubble-visitor`, `--pub-radius-bubble-reply`, `--pub-color-surface-mist`, `--pub-elevation-ref-shadow`, `--pub-motion-duration-450`, `--pub-motion-duration-700`, `--pub-motion-distance-rise`, `--pub-motion-blur-travel`.
 - **Keyboard / SR:** Thread uses `role="log" aria-live="polite"`; citations are standard links.
 - **Do / Don't:** Do show welcome caption once below composer; don't duplicate it as a bordered welcome card.
 

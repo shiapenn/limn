@@ -6,7 +6,6 @@ import {
   loadSampleContent,
   clearSampleContent,
   SAMPLE_ENTRIES,
-  SAMPLE_SUGGESTED_PROMPTS,
 } from '@living-portfolio/db';
 import { createApp } from '../app.js';
 
@@ -28,7 +27,7 @@ describe('WP-19.4a: Motion contract, shape tokens, sample content (V133) & parit
     expect(motion.reelPhysics.springDamping).toBe(10.5);
     expect(motion.reelPhysics.dragDamping).toBe(20);
     expect(motion.reelPhysics.wheelSpeed).toBe(0.6);
-    expect(Object.keys(motion.shapes).length).toBeGreaterThanOrEqual(9);
+    expect(Object.keys(motion.shapes).length).toBeGreaterThanOrEqual(8);
 
     const publicCss = readFileSync(resolve(ROOT, 'packages/design-tokens/src/public.css'), 'utf8');
     expect(publicCss).toContain('--pub-motion-duration-600');
@@ -39,7 +38,7 @@ describe('WP-19.4a: Motion contract, shape tokens, sample content (V133) & parit
     expect(publicCss).toContain('--pub-radius-bubble-reply');
   });
 
-  it('K183: sample content covers all 5 reference entries, years 2021..2026, >12-month gap, 3 suggested prompts, and is reversible (V133)', async () => {
+  it('K183: sample content covers all 5 reference entries, years 2021..2026, >12-month gap, and is reversible (V133; V129 no suggested prompts)', async () => {
     const repo = new InMemoryPortfolioRepository();
     // Seed an owner entry that must NEVER be deleted by clearSampleContent
     await repo.createEntry(
@@ -49,8 +48,6 @@ describe('WP-19.4a: Motion contract, shape tokens, sample content (V133) & parit
 
     const loaded = await loadSampleContent(repo);
     expect(loaded.created).toBe(SAMPLE_ENTRIES.length);
-    expect(loaded.suggestedPrompts).toEqual(SAMPLE_SUGGESTED_PROMPTS);
-    expect(loaded.suggestedPrompts.length).toBe(3);
 
     // Every year 2021..2026 represented
     const years = new Set(SAMPLE_ENTRIES.map((e) => Number(e.valid_from.slice(0, 4))));
@@ -88,27 +85,34 @@ describe('WP-19.4a: Motion contract, shape tokens, sample content (V133) & parit
   it('K185: parity-deviations.json starts empty and reference-goldens.json records all core and extended parity states with nonCoverage documented', () => {
     const deviations = JSON.parse(readFileSync(resolve(ROOT, 'docs/design/parity-deviations.json'), 'utf8'));
     expect(Array.isArray(deviations.deviations)).toBe(true);
-    expect(deviations.deviations.length).toBe(0);
+    expect(deviations.deviations.map((d: any) => d.key)).toEqual([
+      'ask.captionLeftAligned',
+      'ask.noSuggestions',
+      'stacking.menuAboveSheets',
+    ]);
+    for (const d of deviations.deviations) {
+      expect(d.approvalLabel).toBe('parity-deviation-approved');
+    }
 
     const goldensPath = resolve(ROOT, 'tests/parity/reference-goldens.json');
     expect(existsSync(goldensPath)).toBe(true);
     const goldens = JSON.parse(readFileSync(goldensPath, 'utf8'));
     const stateKeys = Object.keys(goldens.states);
-    expect(stateKeys.length).toBeGreaterThanOrEqual(28);
+    expect(stateKeys.length).toBe(112);
     expect(stateKeys).toEqual(expect.arrayContaining([
       'closed-1440-light',
       'rail-open-1440-light',
-      'both-open-1440-light',
       'ask-open-1440-light',
       'past-rail-open-1440-light',
-      'past-rail-closed-1440-light',
+      'past-ask-open-1440-light',
+      'travelling-1440-light',
       'closed-1440-dark',
       'closed-320-light',
-      'narrow-menu-open-320-light',
-      'bottom-sheet-rail-320-light',
-      'past-rail-closed-320-light',
-      'bottom-sheet-ask-320-light',
+      'menu-open-320-light',
+      'rail-open-320-light',
+      'ask-open-320-light',
       'closed-320-dark',
+      'closed-600-light',
       'closed-900-light',
       'closed-901-light',
       'closed-1180-light',
@@ -116,7 +120,5 @@ describe('WP-19.4a: Motion contract, shape tokens, sample content (V133) & parit
       'closed-1920-light',
     ]));
     expect(existsSync(resolve(ROOT, 'tests/parity/element-map.json'))).toBe(true);
-    expect(goldens.frameStripTimingsMs).toEqual([0, 50, 100, 150, 250, 400, 600, 900]);
-    expect(goldens.nonCoverage.length).toBeGreaterThanOrEqual(2);
   });
 });

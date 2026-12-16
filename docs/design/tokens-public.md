@@ -5,9 +5,9 @@
 | Source | `packages/design-tokens/packs/public.json` |
 | Naming | `--pub-<category>-<role>[-<variant>]` |
 | Version | `1.0.0` |
-| Primitive | 133 |
+| Primitive | 134 |
 | Semantic (per theme) | 31 |
-| Component | 85 |
+| Component | 103 |
 
 ## Semantic Tokens (Theme-Switched)
 
@@ -117,7 +117,25 @@
 | `--pub-radius-composer` | `26px` |
 | `--pub-radius-bubble-visitor` | `20px 20px 5px 20px` |
 | `--pub-radius-bubble-reply` | `6px 24px 24px 24px` |
-| `--pub-radius-bubble-suggest` | `22px 22px 22px 6px` |
+| `--pub-z-content` | `1` |
+| `--pub-z-sheet` | `2` |
+| `--pub-z-toggles` | `5` |
+| `--pub-z-menu` | `10` |
+| `--pub-size-menu-theme-h` | `46px` |
+| `--pub-font-size-owner` | `19px` |
+| `--pub-font-size-owner-mobile` | `17px` |
+| `--pub-font-size-nav` | `14.5px` |
+| `--pub-font-size-menu-link` | `17px` |
+| `--pub-font-size-ask-mobile-head` | `14px` |
+| `--pub-font-size-ask-mobile-date` | `18px` |
+| `--pub-font-size-fine` | `12px` |
+| `--pub-font-size-node-title` | `15px` |
+| `--pub-font-weight-650` | `650` |
+| `--pub-space-menu-pad` | `10px` |
+| `--pub-space-menu-link-y` | `11px` |
+| `--pub-space-menu-link-x` | `14px` |
+| `--pub-space-menu-offset` | `6px` |
+| `--pub-motion-duration-250` | `250ms` |
 | `--pub-motion-duration-300` | `300ms` |
 | `--pub-motion-duration-350` | `350ms` |
 | `--pub-motion-duration-450` | `450ms` |
@@ -148,3 +166,4 @@
 | `size.bar-h` | `size.head-h-mobile` | Reference as-of bar height (60px) is semantically distinct from mobile header height |
 | `overlay.travelling` | `overlay.page` | Default travelling overlay is 100% solid paper; appearance packs lower it independently |
 | `overlay.side` | `overlay.page` | Default side-column overlay is 100% solid base; appearance packs lower it independently |
+| `font.size-menu-link` | `font.size-owner-mobile` | Narrow menu link size (17px) is semantically distinct from mobile owner title (17px) |

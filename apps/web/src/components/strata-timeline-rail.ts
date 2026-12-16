@@ -185,8 +185,8 @@ export function renderVerticalStrataRailHtml(
       const gapMonths = prev ? Math.max(0, (prev.year - entry.year) * 12 + (prev.month - entry.month)) : 0;
       const tier = idx === 0 ? 16 : quantizeSpacingTier(gapMonths);
       const hasGapLabel = idx > 0 && gapMonths >= 6;
-      const gapHtml = hasGapLabel
-        ? `<div class="pub-gap pub-strata-gap-${tier}" data-gap-months="${gapMonths}">${escapeHtml(formatGapLabel(gapMonths))}</div>`
+      const gapLiHtml = hasGapLabel
+        ? `<li class="pub-gap pub-strata-gap-${tier}" aria-hidden="true" data-gap-months="${gapMonths}">${escapeHtml(formatGapLabel(gapMonths))}</li>\n`
         : '';
 
       const isViewing = idx === viewingIndex;
@@ -196,8 +196,7 @@ export function renderVerticalStrataRailHtml(
       const href = `${safePath}?as_of=${encodeURIComponent(entry.asOfParam)}&timeline=1`;
       const itemGapClass = !hasGapLabel ? ` pub-strata-mt-${tier}` : '';
 
-      return `<li class="pub-node pub-strata-item${itemGapClass}${isViewing ? ' reading' : ''}${isAfterAsOf ? ' future' : ''}" data-strata-node="entry" data-ym="${entry.yearMonth}" data-section="${entry.section}" data-dimmed="${isAfterAsOf}"${isViewing ? ' data-reading="true"' : ''}${isAfterAsOf ? ' data-future="true"' : ''}>
-        ${gapHtml}
+      return `${gapLiHtml}<li class="pub-node pub-strata-item${itemGapClass}${isViewing ? ' reading' : ''}${isAfterAsOf ? ' future' : ''}" data-strata-node="entry" data-ym="${entry.yearMonth}" data-section="${entry.section}" data-dimmed="${isAfterAsOf}"${isViewing ? ' data-reading="true"' : ''}${isAfterAsOf ? ' data-future="true"' : ''}>
         <a href="${escapeHtml(href)}" class="pub-strata-link pub-node-link${isViewing ? ' is-viewing' : ''}"${isViewing ? ' aria-current="true" data-viewing="true"' : ''} data-strata-focusable="true" data-asof="${escapeHtml(entry.asOfParam)}">
           <span class="pub-node-title pub-strata-title">${escapeHtml(entry.title)}</span>
           <span class="pub-node-meta pub-strata-meta">${escapeHtml(metaText)}</span>

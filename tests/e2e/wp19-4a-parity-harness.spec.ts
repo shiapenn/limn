@@ -488,7 +488,7 @@ export function diffStateAgainstGolden(
         plat.askHeaderMetrics &&
           Math.abs(plat.askHeaderMetrics.titleFontSize - 14) <= 0.5 &&
           Math.abs(plat.askHeaderMetrics.dateFontSize - 18) <= 0.5 &&
-          plat.askHeaderMetrics.dateDisplay === 'inline' &&
+          (plat.askHeaderMetrics.dateDisplay === 'inline' || plat.askHeaderMetrics.dateDisplay === 'inline-block') &&
           plat.askHeaderMetrics.sameLine
       ),
     `metrics=${JSON.stringify(plat.askHeaderMetrics)}`

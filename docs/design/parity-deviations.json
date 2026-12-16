@@ -1,5 +1,24 @@
 {
   "version": 1,
-  "description": "Registered, owner-approved deviations between the platform public UI and the reference implementation. Empty at Round 8 start; any unregistered diff fails the parity harness.",
-  "deviations": []
+  "description": "Registered, owner- and L-approved deviations between the platform public UI and the reference implementation. Only entries with the parity-deviation-approved label are permitted.",
+  "deviations": [
+    {
+      "key": "ask.captionLeftAligned",
+      "reason": "Owner Round 10 instruction F6: composer caption ('Answers come from published entries and cite their sources.') is left-aligned rather than centred.",
+      "vNumber": "V150",
+      "approvalLabel": "parity-deviation-approved"
+    },
+    {
+      "key": "ask.noSuggestions",
+      "reason": "Owner Round 10 instruction F4 / V129: Ask panel renders no suggested prompts; suggested prompts component, setting, sample data and token removed.",
+      "vNumber": "V129",
+      "approvalLabel": "parity-deviation-approved"
+    },
+    {
+      "key": "stacking.menuAboveSheets",
+      "reason": "Owner Round 10 instruction F13: narrow navigation menu is the top layer above both mobile sheets and corner toggles via tokenized z-index ladder.",
+      "vNumber": "V151",
+      "approvalLabel": "parity-deviation-approved"
+    }
+  ]
 }
