@@ -681,7 +681,7 @@ console.log(x);
         level: 'L2',
         summary: 'A multi-tier design token architecture for living-portfolio.',
       });
-      expect(entryRow).toContain('class="entry-row pub-entry-row"');
+      expect(entryRow).toContain('class="entry-row"');
       expect(entryRow).toContain('href="/work/token-pipeline"');
       expect(entryRow).toContain('Unified Design Token Pipeline');
       expect(entryRow).toContain('Structured');

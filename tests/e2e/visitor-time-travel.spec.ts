@@ -6,7 +6,7 @@ test.describe.serial('WP-4.3: Time-Travel Correctness and Navigation Links (2026
 
     // Redirects to Home with Time rail open showing Today (V61, V99)
     await expect(page.locator('#pub-time-rail')).toHaveAttribute('data-open', 'true');
-    await expect(page.locator('#pub-time-status-date')).toContainText('Today');
+    await expect(page.locator('#pub-rail-date')).toContainText('Today');
 
     // Entries are visible
     const entries = page.locator('.entry-row');
@@ -15,7 +15,7 @@ test.describe.serial('WP-4.3: Time-Travel Correctness and Navigation Links (2026
 
     // Navigate with invalid date string (e.g., as_of=garbage-date) without crashing
     await page.goto('/timeline?as_of=garbage-date');
-    await expect(page.locator('#pub-time-status-date')).toContainText('Today');
+    await expect(page.locator('#pub-rail-date')).toContainText('Today');
     const presentEntries = page.locator('.entry-row');
     expect(await presentEntries.count()).toBeGreaterThan(0);
   });

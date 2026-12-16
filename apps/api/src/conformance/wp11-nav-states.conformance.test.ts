@@ -21,7 +21,7 @@ describe('WP-11.2 Conformance: Navigation Redesign & System States (20261020-UX-
     // 1. Verify Primary Navigation nav bar
     expect(html).toContain('aria-label="Primary navigation"');
     // Primary links in Spec order: Work, Writing, Build, Timeline, Ask
-    const navRegex = /<nav class="site-nav[^"]*"[^>]*>[\s\S]*?<div class="nav-links[^"]*">([\s\S]*?)<\/div>/;
+    const navRegex = /<nav class="site-nav[^"]*"[^>]*>[\s\S]*?<div[^>]*class="nav-links[^"]*"[^>]*>([\s\S]*?)<\/div>/;
     const match = html.match(navRegex);
     expect(match).toBeTruthy();
     const navContent = match![1];

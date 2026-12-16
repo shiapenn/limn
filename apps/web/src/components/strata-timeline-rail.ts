@@ -173,7 +173,7 @@ export function renderVerticalStrataRailHtml(
 
   const nowDateLabel = formatMonthYear(new Date().toISOString().slice(0, 10)) || 'December 2026';
   const nowItemHtml = `<li class="pub-node pub-strata-item${!isHistorical ? ' reading' : ''}" data-strata-node="now"${!isHistorical ? ' data-reading="true"' : ''}>
-    <a href="${escapeHtml(`${safePath}?timeline=1`)}" class="pub-node-link pub-strata-link"${!isHistorical ? ' aria-current="true" data-viewing="true"' : ''} data-strata-focusable="true">
+    <a href="${escapeHtml(`${safePath}?timeline=1`)}" class="pub-strata-link pub-node-link"${!isHistorical ? ' aria-current="true" data-viewing="true"' : ''} data-strata-focusable="true">
       <span class="pub-node-title pub-strata-title">Now</span>
       <span class="pub-node-meta pub-strata-meta">${escapeHtml(nowDateLabel)}${!isHistorical ? ', reading' : ''}</span>
     </a>
@@ -198,7 +198,7 @@ export function renderVerticalStrataRailHtml(
 
       return `<li class="pub-node pub-strata-item${itemGapClass}${isViewing ? ' reading' : ''}${isAfterAsOf ? ' future' : ''}" data-strata-node="entry" data-ym="${entry.yearMonth}" data-section="${entry.section}" data-dimmed="${isAfterAsOf}"${isViewing ? ' data-reading="true"' : ''}${isAfterAsOf ? ' data-future="true"' : ''}>
         ${gapHtml}
-        <a href="${escapeHtml(href)}" class="pub-node-link pub-strata-link${isViewing ? ' is-viewing' : ''}"${isViewing ? ' aria-current="true" data-viewing="true"' : ''} data-strata-focusable="true" data-asof="${escapeHtml(entry.asOfParam)}">
+        <a href="${escapeHtml(href)}" class="pub-strata-link pub-node-link${isViewing ? ' is-viewing' : ''}"${isViewing ? ' aria-current="true" data-viewing="true"' : ''} data-strata-focusable="true" data-asof="${escapeHtml(entry.asOfParam)}">
           <span class="pub-node-title pub-strata-title">${escapeHtml(entry.title)}</span>
           <span class="pub-node-meta pub-strata-meta">${escapeHtml(metaText)}</span>
         </a>
@@ -210,5 +210,5 @@ export function renderVerticalStrataRailHtml(
       ${nowItemHtml}
       ${entryItemsHtml}
     </ol>
-    <div class="pub-handle" id="pub-handle" role="slider" tabindex="0" aria-label="Viewing month" aria-orientation="vertical"></div>`;
+    <div class="pub-handle" id="pub-handle" role="slider" tabindex="0" aria-label="Viewing month" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>`;
 }

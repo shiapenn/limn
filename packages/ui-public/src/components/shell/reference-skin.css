@@ -260,8 +260,8 @@
     background: var(--pub-color-accent-ref-primary);
   }
 
-  .pub-node[data-future="true"],
-  .pub-reel-node[data-future="true"] {
+  :where(.pub-node)[data-future="true"],
+  :where(.pub-reel-node)[data-future="true"] {
     opacity: 0.42;
     filter: blur(var(--pub-motion-blur-future));
   }
@@ -943,15 +943,8 @@
     }
   }
 
-  /* ---------- 7b. Entry list typography & 128px date column (Defect 11) ---------- */
-  .pub-entry-row {
-    display: grid;
-    gap: var(--pub-space-stack-xs) var(--pub-space-card-pad);
-    padding-block: var(--pub-space-card-pad);
-    border-bottom: var(--pub-border-hairline) solid var(--pub-color-border-ref-line);
-  }
-
-  .pub-entry-title-link {
+  /* ---------- 7b. Entry list typography (Defect 11) ---------- */
+  [data-pub-entry-title="true"] {
     font-family: var(--pub-font-family-display);
     font-size: var(--pub-font-size-lead);
     font-weight: var(--pub-font-weight-600);
@@ -960,14 +953,8 @@
     color: var(--pub-color-text-ref-ink);
   }
 
-  .pub-entry-title-link:hover {
+  [data-pub-entry-title="true"]:hover {
     color: var(--pub-color-accent-ref-primary);
-  }
-
-  @container content (min-width: 620px) {
-    .pub-entry-row {
-      grid-template-columns: calc(var(--pub-space-atmosphere) * 2) minmax(0px, 1fr);
-    }
   }
 
   /* ---------- 8. Responsive breakpoints: 901–1180px narrow, <= 900px bottom sheets ---------- */
