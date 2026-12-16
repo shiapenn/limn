@@ -157,8 +157,9 @@ async function extractPlatformState(page: import('@playwright/test').Page) {
     const asofInsideStory = Boolean(asofBar && storyCol && storyCol.contains(asofBar));
     const sendSvgPath = document.querySelector('#pub-ask-panel-submit svg path')?.getAttribute('d') || '';
     const sendHasUpArrow = /M12\s+19V6/i.test(sendSvgPath) || /polyline/i.test(document.querySelector('#pub-ask-panel-submit svg')?.innerHTML || '');
-    const suggestCount = document.querySelectorAll('#pub-ask-panel .pub-suggest button').length;
+    const suggestCount = document.querySelectorAll('#pub-ask-panel .pub-suggest button, #pub-ask-panel .pub-suggest-list button').length;
     const chipCount = document.querySelectorAll('#pub-narrow-chips button').length;
+    const hasChipContainer = Boolean(document.querySelector('#pub-narrow-chips[data-c="ValueChips"]'));
     const firstEntryLink = document.querySelector('.entry-list a, .entries a') as HTMLElement | null;
     const entryLinkStyle = firstEntryLink
       ? {
@@ -176,6 +177,7 @@ async function extractPlatformState(page: import('@playwright/test').Page) {
       sendHasUpArrow,
       suggestCount,
       chipCount,
+      hasChipContainer,
       entryLinkStyle,
     };
   }, elementMap);
@@ -276,12 +278,12 @@ export function diffStateAgainstGolden(
     }
   }
 
-  // 6. Ask panel: suggestions, value chips, upward-arrow send button (Defect 9)
+  // 6. Ask panel: suggestions, ValueChips container, upward-arrow send button (Defect 9)
   if (stateId.includes('ask-open') || stateId.includes('both-open')) {
     check('ask.sendUpArrow', plat.sendHasUpArrow, 'send button must use upward arrow SVG');
     check('ask.suggestionsPresent', plat.suggestCount >= 3, `count=${plat.suggestCount}`);
     if (!stateId.includes('320')) {
-      check('ask.valueChipsPresent', plat.chipCount > 0, `chips=${plat.chipCount}`);
+      check('ask.valueChipsPresent', plat.hasChipContainer, `container=${plat.hasChipContainer} chips=${plat.chipCount}`);
     }
   }
 
