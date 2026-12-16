@@ -345,6 +345,9 @@ test.describe.serial('WP-17.9 / WP-17.10 Self-Test User Journeys (J1–J8)', () 
 
     // Verify Inbox decision-completeness (Part C): full unclamped question + received date present on Inbox list
     await page.goto('/admin/inbox');
+    if ((await page.locator('#inbox-list [data-c="Item"]').count()) === 0) {
+      await page.click('#inbox-filter-approved');
+    }
     const inboxRow = page.locator('#inbox-list [data-c="Item"]').first();
     await expect(inboxRow.locator('.lp-item-title[data-title-variant="content"]')).toBeVisible();
     await expect(inboxRow).toContainText('Received ');

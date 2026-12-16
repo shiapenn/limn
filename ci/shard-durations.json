@@ -1,0 +1,358 @@
+{
+  "generatedAt": "2026-12-16T03:11:18.909Z",
+  "source": "playwright-json",
+  "files": {
+    "wp17-15-visual-system-audit.spec.ts": {
+      "durationMs": 189981,
+      "tests": 7
+    },
+    "wp18-13c-journeys.spec.ts": {
+      "durationMs": 113355,
+      "tests": 3
+    },
+    "wp16-k-census.spec.ts": {
+      "durationMs": 106497,
+      "tests": 7
+    },
+    "wp17-14-closed-world-audit.spec.ts": {
+      "durationMs": 98180,
+      "tests": 5
+    },
+    "wp18-10-corrective-audit.spec.ts": {
+      "durationMs": 87440,
+      "tests": 4
+    },
+    "wp17-9-self-test-journeys.spec.ts": {
+      "durationMs": 64734,
+      "tests": 8
+    },
+    "wp17-16-alignment-actions-audit.spec.ts": {
+      "durationMs": 58223,
+      "tests": 4
+    },
+    "wp16-h-census.spec.ts": {
+      "durationMs": 56453,
+      "tests": 16
+    },
+    "wp18-12-invariants.spec.ts": {
+      "durationMs": 56087,
+      "tests": 8
+    },
+    "wp16-i-census.spec.ts": {
+      "durationMs": 55611,
+      "tests": 13
+    },
+    "wp16-j-census.spec.ts": {
+      "durationMs": 54866,
+      "tests": 9
+    },
+    "wp19-0-invariants.spec.ts": {
+      "durationMs": 51544,
+      "tests": 2
+    },
+    "wp16-f-census.spec.ts": {
+      "durationMs": 27745,
+      "tests": 19
+    },
+    "wp16-g-census.spec.ts": {
+      "durationMs": 26181,
+      "tests": 19
+    },
+    "wp18-13d-design-carryover.spec.ts": {
+      "durationMs": 16317,
+      "tests": 10
+    },
+    "wp18-13e-fix-forward.spec.ts": {
+      "durationMs": 13234,
+      "tests": 6
+    },
+    "wp18-11-corrective-audit.spec.ts": {
+      "durationMs": 13071,
+      "tests": 1
+    },
+    "wp18-14d-admin-journeys.spec.ts": {
+      "durationMs": 10668,
+      "tests": 5
+    },
+    "wp17-9-content-and-ink-census.spec.ts": {
+      "durationMs": 10249,
+      "tests": 6
+    },
+    "auth.spec.ts": {
+      "durationMs": 6935,
+      "tests": 19
+    },
+    "wp19-1b-public-frame.spec.ts": {
+      "durationMs": 4271,
+      "tests": 9
+    },
+    "wp18-13e-setup-import.spec.ts": {
+      "durationMs": 4228,
+      "tests": 9
+    },
+    "wp15-7-editor-reference-page.spec.ts": {
+      "durationMs": 4084,
+      "tests": 9
+    },
+    "wp16-l-census.spec.ts": {
+      "durationMs": 3950,
+      "tests": 11
+    },
+    "wp16-r-style-census.spec.ts": {
+      "durationMs": 3557,
+      "tests": 1
+    },
+    "wp16-0-g15-defects-and-parity.spec.ts": {
+      "durationMs": 3479,
+      "tests": 5
+    },
+    "wp15-3a-design-foundations.spec.ts": {
+      "durationMs": 3347,
+      "tests": 12
+    },
+    "wp18-4-editor-media.spec.ts": {
+      "durationMs": 2772,
+      "tests": 2
+    },
+    "wp18-14a-unified-entries.spec.ts": {
+      "durationMs": 2664,
+      "tests": 6
+    },
+    "wp16-c-component-census.spec.ts": {
+      "durationMs": 2438,
+      "tests": 2
+    },
+    "wp19-1c-public-redesign.spec.ts": {
+      "durationMs": 2400,
+      "tests": 10
+    },
+    "wp17-13-design-audit.spec.ts": {
+      "durationMs": 2137,
+      "tests": 2
+    },
+    "wp16-s-system-census.spec.ts": {
+      "durationMs": 2063,
+      "tests": 2
+    },
+    "wp17-12-hierarchy-workflow-census.spec.ts": {
+      "durationMs": 2046,
+      "tests": 8
+    },
+    "wp18-5-columns.spec.ts": {
+      "durationMs": 1891,
+      "tests": 2
+    },
+    "wp19-1c-admin-fix.spec.ts": {
+      "durationMs": 1856,
+      "tests": 3
+    },
+    "wp11-accessibility-and-structure.spec.ts": {
+      "durationMs": 1736,
+      "tests": 6
+    },
+    "wp18-9-storage.spec.ts": {
+      "durationMs": 1593,
+      "tests": 1
+    },
+    "wp16-l2-tiptap-editor.spec.ts": {
+      "durationMs": 1503,
+      "tests": 2
+    },
+    "wp16-1-admin-shell-and-routes.spec.ts": {
+      "durationMs": 1477,
+      "tests": 4
+    },
+    "wp16-m-public-census.spec.ts": {
+      "durationMs": 1419,
+      "tests": 1
+    },
+    "wp19-1e-public-ask-and-empties.spec.ts": {
+      "durationMs": 1372,
+      "tests": 7
+    },
+    "wp17-5-audit-calibration-structure.spec.ts": {
+      "durationMs": 1165,
+      "tests": 1
+    },
+    "wp16-s3-editor-structure.spec.ts": {
+      "durationMs": 999,
+      "tests": 2
+    },
+    "wp18-6-import-polish.spec.ts": {
+      "durationMs": 995,
+      "tests": 1
+    },
+    "wp14-state-date.spec.ts": {
+      "durationMs": 920,
+      "tests": 2
+    },
+    "wp18-7-real-file-import.spec.ts": {
+      "durationMs": 889,
+      "tests": 1
+    },
+    "wp14-7-hotfix.spec.ts": {
+      "durationMs": 888,
+      "tests": 2
+    },
+    "wp18-8-quick-log.spec.ts": {
+      "durationMs": 865,
+      "tests": 1
+    },
+    "wp16-4-dedicated-editor-routes.spec.ts": {
+      "durationMs": 829,
+      "tests": 3
+    },
+    "wp14-commit-entry.spec.ts": {
+      "durationMs": 788,
+      "tests": 1
+    },
+    "wp16-5-inspector-and-history.spec.ts": {
+      "durationMs": 779,
+      "tests": 2
+    },
+    "structure-import.spec.ts": {
+      "durationMs": 756,
+      "tests": 3
+    },
+    "wp14-editor-feedback.spec.ts": {
+      "durationMs": 751,
+      "tests": 1
+    },
+    "wp11-markdown-tokens-layout.spec.ts": {
+      "durationMs": 744,
+      "tests": 4
+    },
+    "wp19-1a-public-shell.spec.ts": {
+      "durationMs": 710,
+      "tests": 2
+    },
+    "wp11-navigation-and-states.spec.ts": {
+      "durationMs": 691,
+      "tests": 7
+    },
+    "wp11-publish-and-ask.spec.ts": {
+      "durationMs": 681,
+      "tests": 3
+    },
+    "wp15-3-feedback-and-containers.spec.ts": {
+      "durationMs": 675,
+      "tests": 1
+    },
+    "wp16-6-inbox-and-audit-rules.spec.ts": {
+      "durationMs": 650,
+      "tests": 2
+    },
+    "wp19-4a-parity-harness.spec.ts": {
+      "durationMs": 635,
+      "tests": 1
+    },
+    "redaction.spec.ts": {
+      "durationMs": 615,
+      "tests": 1
+    },
+    "wp15-2-primitives-gallery.spec.ts": {
+      "durationMs": 610,
+      "tests": 1
+    },
+    "wp17-1-settings-routing.spec.ts": {
+      "durationMs": 609,
+      "tests": 1
+    },
+    "visitor-escalation-booking.spec.ts": {
+      "durationMs": 601,
+      "tests": 3
+    },
+    "wp14-publish-dialog.spec.ts": {
+      "durationMs": 561,
+      "tests": 1
+    },
+    "wp16-n-perf-budget.spec.ts": {
+      "durationMs": 561,
+      "tests": 1
+    },
+    "wp5-admin-settings.spec.ts": {
+      "durationMs": 551,
+      "tests": 1
+    },
+    "wp16-l1-shell-and-settings.spec.ts": {
+      "durationMs": 538,
+      "tests": 2
+    },
+    "wp17-4-account.spec.ts": {
+      "durationMs": 529,
+      "tests": 1
+    },
+    "wp17-8-appearance-v2.spec.ts": {
+      "durationMs": 495,
+      "tests": 1
+    },
+    "wp16-f-fixture.spec.ts": {
+      "durationMs": 487,
+      "tests": 1
+    },
+    "wp16-3-entries-list.spec.ts": {
+      "durationMs": 461,
+      "tests": 2
+    },
+    "wp17-7-pages-home.spec.ts": {
+      "durationMs": 455,
+      "tests": 1
+    },
+    "wp16-2-today-dashboard.spec.ts": {
+      "durationMs": 440,
+      "tests": 2
+    },
+    "providers.spec.ts": {
+      "durationMs": 433,
+      "tests": 3
+    },
+    "wp14-calibration-defaults.spec.ts": {
+      "durationMs": 428,
+      "tests": 1
+    },
+    "wp17-3-backups-visibility.spec.ts": {
+      "durationMs": 423,
+      "tests": 1
+    },
+    "visitor-time-travel.spec.ts": {
+      "durationMs": 414,
+      "tests": 4
+    },
+    "wp14-client-bundling.spec.ts": {
+      "durationMs": 362,
+      "tests": 2
+    },
+    "wp17-6-bookings-ventures.spec.ts": {
+      "durationMs": 361,
+      "tests": 1
+    },
+    "wp10-accessibility.spec.ts": {
+      "durationMs": 315,
+      "tests": 3
+    },
+    "wp16-7-retire-monolith.spec.ts": {
+      "durationMs": 310,
+      "tests": 1
+    },
+    "wp16-p0-editor-body.spec.ts": {
+      "durationMs": 287,
+      "tests": 1
+    },
+    "baselines-linux.spec.ts": {
+      "durationMs": 71,
+      "tests": 2
+    },
+    "wp17-contact-sheets.spec.ts": {
+      "durationMs": 39,
+      "tests": 1
+    },
+    "wp16-c-contact-sheets.spec.ts": {
+      "durationMs": 0,
+      "tests": 1
+    },
+    "wp16-l3-contact-sheets.spec.ts": {
+      "durationMs": 0,
+      "tests": 1
+    }
+  }
+}
