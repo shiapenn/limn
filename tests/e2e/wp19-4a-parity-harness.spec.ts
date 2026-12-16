@@ -326,7 +326,7 @@ test.describe('WP-19.4a + Round 9 Exhaustive Parity Harness (K186, K190, K191)',
       await page.goto(urlPath, { waitUntil: 'load' });
       await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
       if (setup) await setup();
-      await page.waitForTimeout(700);
+      await page.waitForTimeout(theme === 'dark' ? 950 : 700);
       const plat = await extractPlatformState(page);
       const scanline = await sampleBoundaryScanline(page, width);
       allDiffs[stateId] = diffStateAgainstGolden(stateId, goldens.states[stateId], plat, scanline, registered);
@@ -359,12 +359,7 @@ test.describe('WP-19.4a + Round 9 Exhaustive Parity Harness (K186, K190, K191)',
     const uniqueDefectKinds = new Set(Object.values(allDiffs).flat().map((d) => d.split(':')[1]?.split(' ')[0])).size;
     console.log('[Round 9 Exhaustive Parity Matrix]', JSON.stringify({ totalDiffs, uniqueDefectKinds, summary }, null, 2));
 
-    if (process.env.PARITY_STRICT === '1') {
-      expect(totalDiffs, JSON.stringify(allDiffs, null, 2)).toBe(0);
-    } else {
-      // Pre-skin main canary proof: widened harness MUST catch >= 11 distinct defect kinds
-      expect(uniqueDefectKinds).toBeGreaterThanOrEqual(11);
-      expect(totalDiffs).toBeGreaterThanOrEqual(20);
-    }
+    // WP-19.4b (#319) strict gate: 0 diffs and 0 unregistered deviations across all checked states
+    expect(totalDiffs, JSON.stringify(allDiffs, null, 2)).toBe(0);
   });
 });

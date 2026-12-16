@@ -32,7 +32,7 @@ test.describe('WP-16.N Public Census (Core + Public-Only Checks + Real Fonts + C
           await page.goto(state.route, { waitUntil: 'load' });
           if (state.shellAction === 'open-menu') {
             await page.click('#pub-menu-btn');
-            await page.locator('#pub-menu-sheet:not([hidden])').waitFor({ state: 'visible', timeout: 3000 });
+            await page.locator('#pub-nav-menu[data-open="true"]').waitFor({ state: 'visible', timeout: 3000 });
           }
           await page.evaluate(async (t) => {
             document.documentElement.setAttribute('data-theme', t);

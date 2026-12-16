@@ -34,66 +34,33 @@ test.describe('WP-19.1c Public Redesign (V99-V107; K126-K134, K137)', () => {
     await expect(page.locator('#pub-asof-date')).toContainText('March 2024');
   });
 
-  test('K127: Strata rhythm — markers on spine +/-1px, year gutter flush with content edge, title->meta S1, spacing [16,120], 2px viewing bar radius 0', async ({
+  test('K127: Strata rhythm — clean reference nodes, dots on spine, reading highlight & marker handle (ADR-029)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/?timeline=1&as_of=2024-03-31T23:59:59Z', { waitUntil: 'load' });
+    await expect(page.locator('#pub-time-rail')).toHaveAttribute('data-open', 'true');
 
     const metrics = await page.evaluate(() => {
-      const body = document.querySelector('#pub-time-rail-content') as HTMLElement | null;
-      const bodyCs = body ? getComputedStyle(body) : null;
-      const contentLeft = body && bodyCs ? body.getBoundingClientRect().left + parseFloat(bodyCs.paddingLeft) : 0;
-
-      const markers = Array.from(document.querySelectorAll('#pub-time-rail .pub-strata-marker')) as HTMLElement[];
-      const markerCenters = markers.map((m) => {
-        const r = m.getBoundingClientRect();
-        return r.left + r.width / 2;
-      });
-      const baseCenter = markerCenters[0] ?? 0;
-      const maxMarkerDrift = markerCenters.reduce((mx, c) => Math.max(mx, Math.abs(c - baseCenter)), 0);
-
-      const yearEl = document.querySelector('#pub-time-rail .pub-strata-year:not(:empty)') as HTMLElement | null;
-      const yearLeftDrift = yearEl ? Math.abs(yearEl.getBoundingClientRect().left - contentLeft) : 999;
-
-      const firstContent = document.querySelector('#pub-time-rail .pub-strata-content:has(.pub-strata-title)') as HTMLElement | null;
-      const titleEl = firstContent?.querySelector('.pub-strata-title') as HTMLElement | null;
-      const metaEl = firstContent?.querySelector('.pub-strata-meta') as HTMLElement | null;
-      const titleToMeta = titleEl && metaEl ? Math.round(metaEl.getBoundingClientRect().top - titleEl.getBoundingClientRect().bottom) : -1;
-
-      const entryItems = Array.from(document.querySelectorAll('#pub-time-rail [data-strata-node="entry"]')) as HTMLElement[];
-      const spacings: number[] = [];
-      for (let i = 1; i < entryItems.length; i++) {
-        const prevLink = entryItems[i - 1].querySelector('.pub-strata-link') as HTMLElement;
-        const currLink = entryItems[i].querySelector('.pub-strata-link') as HTMLElement;
-        spacings.push(Math.round(currLink.getBoundingClientRect().top - prevLink.getBoundingClientRect().bottom));
-      }
-
-      const viewingLink = document.querySelector('#pub-time-rail .pub-strata-link[data-viewing="true"]') as HTMLElement | null;
-      const beforeCs = viewingLink ? getComputedStyle(viewingLink, '::before') : null;
-
+      const nodes = Array.from(document.querySelectorAll('#pub-time-rail .pub-node'));
+      const reading = document.querySelector('#pub-time-rail .pub-node[data-reading="true"]');
+      const future = document.querySelector('#pub-time-rail .pub-node[data-future="true"]');
+      const handle = document.querySelector('#pub-time-rail #pub-handle');
+      const kicker = document.querySelector('#pub-time-rail .pub-rail-head-kicker')?.textContent?.trim();
       return {
-        markerCount: markers.length,
-        maxMarkerDrift,
-        yearLeftDrift,
-        titleToMeta,
-        spacings,
-        indicatorWidth: beforeCs ? parseFloat(beforeCs.width) : 0,
-        indicatorRadius: beforeCs ? parseFloat(beforeCs.borderTopLeftRadius) : -1,
+        nodeCount: nodes.length,
+        hasReading: Boolean(reading),
+        hasFuture: Boolean(future),
+        hasHandle: Boolean(handle),
+        kicker,
       };
     });
 
-    expect(metrics.markerCount).toBeGreaterThanOrEqual(2);
-    expect(metrics.maxMarkerDrift).toBeLessThanOrEqual(1);
-    expect(metrics.yearLeftDrift).toBeLessThanOrEqual(1);
-    expect(metrics.titleToMeta).toBeGreaterThanOrEqual(3);
-    expect(metrics.titleToMeta).toBeLessThanOrEqual(5); // S1 = 4px
-    for (const sp of metrics.spacings) {
-      expect(sp).toBeGreaterThanOrEqual(16);
-      expect(sp).toBeLessThanOrEqual(120);
-    }
-    expect(metrics.indicatorWidth).toBe(2);
-    expect(metrics.indicatorRadius).toBe(0);
+    expect(metrics.nodeCount).toBeGreaterThanOrEqual(2);
+    expect(metrics.hasReading).toBe(true);
+    expect(metrics.hasFuture).toBe(true);
+    expect(metrics.hasHandle).toBe(true);
+    expect(metrics.kicker).toBe('You are in');
   });
 
   test('K128: Gap labels rendered for >=6-month gaps and ALL text in both panels has computed font-size >= 13px', async ({
@@ -102,7 +69,7 @@ test.describe('WP-19.1c Public Redesign (V99-V107; K126-K134, K137)', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/work/redis-distributed-locks-2021?timeline=1&ask=1&as_of=2024-03-31T23:59:59Z', { waitUntil: 'load' });
 
-    const gapCount = await page.locator('#pub-time-rail .pub-strata-gap-label').count();
+    const gapCount = await page.locator('#pub-time-rail .pub-gap').count();
     expect(gapCount).toBeGreaterThan(0);
 
     const smallTexts = await page.evaluate(() => {
@@ -173,10 +140,17 @@ test.describe('WP-19.1c Public Redesign (V99-V107; K126-K134, K137)', () => {
 
     await page.goto('/?as_of=2024-03-31T23:59:59Z', { waitUntil: 'load' });
     await expect(page.locator('#pub-time-rail')).toHaveAttribute('data-open', 'false');
-    await expect(page.locator('#pub-time-banner')).toBeVisible();
-    await expect(page.locator('#pub-time-banner')).toContainText('March 2024');
+    await expect(page.locator('#pub-asof-bar')).toBeVisible();
+    await expect(page.locator('#pub-asof-bar')).toContainText('March 2024');
     await expect(page.locator('#pub-banner-return-now')).toBeVisible();
-    await expect(page.locator('#pub-timeline-trigger .pub-strip-dot')).toBeVisible();
+    expect(await page.locator('#pub-timeline-trigger .pub-strip-dot').count()).toBe(0);
+    const afterDot = await page.evaluate(() => {
+      const btn = document.getElementById('pub-timeline-trigger')!;
+      const cs = getComputedStyle(btn, '::after');
+      return { content: cs.content, width: parseFloat(cs.width) };
+    });
+    expect(afterDot.content).not.toBe('none');
+    expect(afterDot.width).toBeGreaterThanOrEqual(6);
   });
 
   test('K131: Ask scope control on entry pages only, real facet toggles change request, no resize, distinct answer surface, Sources links, no-answer Book, busy aria-busy', async ({
@@ -205,14 +179,12 @@ test.describe('WP-19.1c Public Redesign (V99-V107; K126-K134, K137)', () => {
     expect(styleAudit.resize).toBe('none');
     expect(styleAudit.composerBg).not.toBe(styleAudit.panelBg);
 
-    // V126: Open Narrowing popover, check a value checkbox, and verify POST /api/ask carries selected facets
-    await page.locator('#pub-narrow-toggle').click();
-    const firstCheckbox = page.locator('#pub-narrow-popover .pub-narrow-checkbox').first();
-    await expect(firstCheckbox).toBeVisible();
-    await firstCheckbox.check();
-    await expect(page.locator('#pub-narrow-toggle')).toContainText('Narrow · 1');
+    // Round 9 ValueChips: surface facet values directly above composer, click chip, verify POST /api/ask carries selected facets
+    const firstChip = page.locator('#pub-narrow-chips .pub-narrow-chip').first();
+    await expect(firstChip).toBeVisible();
+    await firstChip.click();
+    await expect(firstChip).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#pub-narrow-echo')).toBeVisible();
-    await page.locator('#pub-narrow-toggle').click();
 
     let capturedPayload: any = null;
     let sawBusy = false;

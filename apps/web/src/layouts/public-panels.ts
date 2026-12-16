@@ -385,8 +385,13 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     if (which === 'timeline') scrollSelectedStrataIntoView();
     var targetPanel = which === 'timeline' ? timeRail : askPanel;
     if (isOverlayViewport() && targetPanel) {
-      var focusables = getFocusable(targetPanel);
-      if (focusables.length) focusables[0].focus();
+      var focusOverlay = function() {
+        var focusables = getFocusable(targetPanel);
+        if (focusables.length) focusables[0].focus();
+      };
+      focusOverlay();
+      window.requestAnimationFrame(focusOverlay);
+      setTimeout(focusOverlay, 80);
     }
   }
 

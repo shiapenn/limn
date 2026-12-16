@@ -98,18 +98,19 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
       expect(Math.round(askBox.height)).toBe(800);
     }
 
-    // 900 & 320: closed panels are inert/off-screen; bottom sheets (62dvh) open from menu sheet, focus trap + Esc (ADR-029)
+    // 900 & 320: closed panels are inert/off-screen; bottom sheets (62dvh) open from corner toggle, focus trap + Esc (ADR-029)
     for (const width of [900, 320]) {
       await page.setViewportSize({ width, height: 700 });
       await page.goto('/', { waitUntil: 'load' });
       await expect(page.locator('#pub-time-rail')).toHaveAttribute('data-open', 'false');
       await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'false');
 
-      await page.click('#pub-menu-btn');
-      await expect(page.locator('#pub-menu-sheet')).toBeVisible();
-      await page.click('#pub-menu-ask-btn');
+      await page.click('#pub-ask-trigger');
       await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
-      await expect(page.locator('#pub-panel-scrim')).toBeVisible();
+      await expect(page.locator('#pub-panel-scrim')).toBeHidden();
+      await expect
+        .poll(async () => Math.round((await page.locator('#pub-ask-panel').boundingBox())?.height ?? 0))
+        .toBeGreaterThan(200);
 
       const overlayCheck = await page.evaluate(() => {
         const askEl = document.getElementById('pub-ask-panel')!;
@@ -132,11 +133,11 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
       );
       expect(trappedInside).toBe(true);
 
-      // Esc closes and returns focus to menu button
+      // Esc closes and returns focus to opener (#pub-ask-trigger)
       await page.keyboard.press('Escape');
       await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'false');
       const activeId = await page.evaluate(() => document.activeElement?.id);
-      expect(activeId).toBe('pub-menu-btn');
+      expect(activeId).toBe('pub-ask-trigger');
     }
   });
 
@@ -198,26 +199,17 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
     await expect(page.locator('header.pub-header .pub-rss-link')).toHaveCount(0);
     await expect(page.locator('header.pub-header #theme-toggle')).toHaveCount(0);
 
-    // Mobile 320
+    // Mobile 320: menu button opens organic-radius dropdown (#pub-nav-menu) with links + theme toggle (ADR-029)
     await page.setViewportSize({ width: 320, height: 640 });
     await expect(page.locator('header.pub-header .site-brand')).toBeVisible();
     await expect(page.locator('header.pub-header #pub-menu-btn')).toBeVisible();
-    await expect(page.locator('header.pub-header .pub-nav-links')).toBeHidden();
+    await expect(page.locator('header.pub-header #pub-nav-menu')).toBeHidden();
 
     await page.click('#pub-menu-btn');
-    const sheetOrder = await page.evaluate(() => {
-      const sections = Array.from(document.querySelectorAll('#pub-menu-sheet [data-menu-section]'));
-      return sections.map((s) => ({
-        name: s.getAttribute('data-menu-section'),
-        top: Math.round(s.getBoundingClientRect().top),
-      }));
-    });
-    expect(sheetOrder.map((s) => s.name)).toEqual(['timeline', 'tabs', 'ask']);
-    expect(sheetOrder[0].top).toBeLessThan(sheetOrder[1].top);
-    expect(sheetOrder[1].top).toBeLessThan(sheetOrder[2].top);
-
-    const mobileTabs = await page.locator('#pub-menu-sheet [data-menu-section="tabs"] a').allTextContents();
+    await expect(page.locator('header.pub-header #pub-nav-menu')).toBeVisible();
+    const mobileTabs = await page.locator('#pub-nav-menu > a').allTextContents();
     expect(mobileTabs).toEqual(['About', 'Work', 'Writing', 'Build', 'Book']);
+    await expect(page.locator('#pub-nav-menu #header-theme-toggle')).toBeVisible();
   });
 
   test('K121: Footer DOM & y order, divider, attribution hrefs, no legacy links, giant 40-char name containment at 320/1280/1920', async ({
@@ -308,7 +300,7 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
     const firstHref = await page.locator('#pub-time-rail .pub-strata-link[data-asof]').first().getAttribute('href');
     expect(firstHref).toBeTruthy();
     expect(firstHref).toMatch(/^\/work\?as_of=/);
-    await expect(page.locator('#pub-return-now')).toHaveAttribute('href', '/work');
+    await expect(page.locator('#pub-banner-return-now')).toHaveAttribute('href', '/work');
     await expect(page.locator('#pub-time-rail ol.pub-strata-list')).toBeVisible();
 
     // UX-44: API /api/v1/timeline?as_of=... resolves historical revision even when entry was later revised
@@ -402,7 +394,7 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
         await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
         if (state.shellAction === 'open-menu') {
           await page.click('#pub-menu-btn');
-          await page.locator('#pub-menu-sheet:not([hidden])').waitFor({ state: 'visible', timeout: 3000 });
+          await page.locator('#pub-nav-menu[data-open="true"]').waitFor({ state: 'visible', timeout: 3000 });
         }
         if (state.scrollToSelector) {
           await page.locator(state.scrollToSelector).scrollIntoViewIfNeeded();
