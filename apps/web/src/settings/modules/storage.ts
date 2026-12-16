@@ -1,5 +1,5 @@
-import { z } from '@living-portfolio/core';
-import { ADMIN_FORMAT_BYTES_SCRIPT, formatBytes } from '@living-portfolio/ui-core';
+import { z } from '@limn/core';
+import { ADMIN_FORMAT_BYTES_SCRIPT, formatBytes } from '@limn/ui-core';
 import {
   renderActionBar,
   renderField,

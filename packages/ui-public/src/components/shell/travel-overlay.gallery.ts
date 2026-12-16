@@ -1,6 +1,6 @@
 export const PUBLIC_TRAVELOVERLAY_GALLERY_ENTRY = {
   pack: 'public' as const,
-  package: '@living-portfolio/ui-public',
+  package: '@limn/ui-public',
   name: 'TravelOverlay',
   variants: ['idle', 'travelling'],
   gallerySampleId: 'gallery-pub-travel-overlay',

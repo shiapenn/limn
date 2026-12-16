@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Hono } from 'hono';
-import type { AppConfig } from '@living-portfolio/config';
-import type { IPortfolioRepository } from '@living-portfolio/db';
+import type { AppConfig } from '@limn/config';
+import type { IPortfolioRepository } from '@limn/db';
 import type { AuthManager } from '../auth/security.js';
 import type { MediaStorageAdapter } from '../media/storage.js';
 import {

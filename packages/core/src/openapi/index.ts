@@ -200,7 +200,7 @@ export function zodToOpenApi(schema: z.ZodTypeAny): OpenApiSchemaObject {
 }
 
 /**
- * Builds the canonical Living Portfolio OpenAPI 3.1.0 specification document.
+ * Builds the canonical Limn OpenAPI 3.1.0 specification document.
  */
 export function buildOpenApiDocument() {
   const schemas: Record<string, OpenApiSchemaObject> = {
@@ -327,12 +327,12 @@ export function buildOpenApiDocument() {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'Living Portfolio API',
+      title: 'Limn API',
       version: '1.0.0',
       description:
         'Dynamic professional identity system providing proof-first claims, query-guided interactive answers, NDA-safe confidential redacting, and multi-tier AI responses without vendor or domain lock-in.',
       contact: {
-        name: 'Living Portfolio Community',
+        name: 'Limn Community',
       },
       license: {
         name: 'MIT',
@@ -341,7 +341,7 @@ export function buildOpenApiDocument() {
     servers: [
       {
         url: '/api/v1',
-        description: 'Living Portfolio API v1 canonical endpoint',
+        description: 'Limn API v1 canonical endpoint',
       },
     ],
     components: {

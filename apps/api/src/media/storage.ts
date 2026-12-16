@@ -1,7 +1,7 @@
 import { createHash, createHmac } from 'node:crypto';
 import { mkdir, open, readFile, stat, unlink, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
-import { resolveMediaDir, type AppConfig } from '@living-portfolio/config';
+import { resolveMediaDir, type AppConfig } from '@limn/config';
 
 export interface MediaStorageAdapter {
   readonly kind: 'local' | 's3';

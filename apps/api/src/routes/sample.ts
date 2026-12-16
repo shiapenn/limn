@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { loadSampleContent, clearSampleContent, type IPortfolioRepository } from '@living-portfolio/db';
+import { loadSampleContent, clearSampleContent, type IPortfolioRepository } from '@limn/db';
 import type { AuthManager } from '../auth/security.js';
 import type { RuntimeSettingsState } from './settings.js';
 import type { RuntimeSettingsService } from '../settings/runtime-settings-service.js';

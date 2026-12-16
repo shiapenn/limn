@@ -115,7 +115,7 @@ export const CONFIG_SETTINGS_METADATA: readonly SettingMetadata[] = [
     category: 'deploy',
     description: 'Notification topic for escalations and operational digests (§13.9)',
     defaultValue: '',
-    exampleValue: 'living-portfolio-alerts',
+    exampleValue: 'limn-alerts',
     secret: false,
     public: false,
   },
@@ -377,9 +377,7 @@ export const AppConfigSchema = z
     PUBLIC_SITE_FOOTER_TEXT: z
       .string()
       .default('Powered by an open-source knowledge portfolio runtime (Apache-2.0).'),
-    PUBLIC_UNOFFICIAL_FORK_NOTICE: z
-      .string()
-      .default(''),
+    PUBLIC_UNOFFICIAL_FORK_NOTICE: z.string().default(''),
     SESSION_SECRET: z.string().default(''),
     SECRETS_MASTER_KEY: z.string().default(''),
     ADMIN_API_TOKEN: z.string().default(''),
@@ -522,10 +520,29 @@ export function loadConfig(options?: {
     }
   }
 
-  // 2. Environment variables and *_FILE mounted secrets
+  // 2. Environment variables, LIMN_* prefix, deprecated LIVING_PORTFOLIO_* aliases (WP-21.0 K180), and *_FILE mounted secrets
+  const deprecationLogged = new Set<string>();
+  const readEnvWithAliases = (key: string): string | undefined => {
+    const direct = env[key];
+    if (direct !== undefined && direct !== '') return direct;
+    const limnKey = `LIMN_${key}`;
+    if (env[limnKey] !== undefined && env[limnKey] !== '') return env[limnKey];
+    const legacyKey = `LIVING_PORTFOLIO_${key}`;
+    if (env[legacyKey] !== undefined && env[legacyKey] !== '') {
+      if (!deprecationLogged.has(legacyKey)) {
+        deprecationLogged.add(legacyKey);
+        console.warn(
+          `[DEPRECATION] Environment variable "${legacyKey}" is deprecated since WP-21.0; use "${limnKey}" or "${key}" instead.`
+        );
+      }
+      return env[legacyKey];
+    }
+    return undefined;
+  };
+
   for (const meta of CONFIG_SETTINGS_METADATA) {
     const fileEnvKey = `${meta.key}_FILE`;
-    const filePath = env[fileEnvKey];
+    const filePath = readEnvWithAliases(fileEnvKey);
     if (filePath && filePath.trim() !== '') {
       if (!existsSync(filePath)) {
         throw new ConfigValidationError([
@@ -533,8 +550,11 @@ export function loadConfig(options?: {
         ]);
       }
       mergedRaw[meta.key] = readFileSync(filePath, 'utf8').trim();
-    } else if (env[meta.key] !== undefined && env[meta.key] !== '') {
-      mergedRaw[meta.key] = env[meta.key];
+    } else {
+      const val = readEnvWithAliases(meta.key);
+      if (val !== undefined) {
+        mergedRaw[meta.key] = val;
+      }
     }
   }
 
@@ -594,8 +614,8 @@ export function assertNoSecretsInClientBundle(
  */
 export function generateEnvExample(): string {
   const lines: string[] = [
-    '# The Living Portfolio — Environment Configuration (§13.12, §13.13, OSR-03)',
-    '# Generated from @living-portfolio/config schema. Do not edit manually; run `pnpm config:generate-env`.',
+    '# Limn — Environment Configuration (§13.12, §13.13, OSR-03)',
+    '# Generated from @limn/config schema. Do not edit manually; run `pnpm config:generate-env`.',
     '',
   ];
 

@@ -1,21 +1,21 @@
 import { describe, it, expect, vi } from 'vitest';
-import { LivingPortfolioClient, createLivingPortfolioClient } from './client.js';
+import { LimnClient, createLimnClient } from './client.js';
 
-describe('LivingPortfolioClient (@living-portfolio/client, OSR-12)', () => {
+describe('LimnClient (@limn/client, OSR-12)', () => {
   it('normalizes base URLs correctly to canonical /api/v1 endpoint', () => {
-    const c1 = createLivingPortfolioClient({ baseUrl: 'https://example.com' });
+    const c1 = createLimnClient({ baseUrl: 'https://example.com' });
     expect(c1.getBaseUrl()).toBe('https://example.com/api/v1');
 
-    const c2 = createLivingPortfolioClient({ baseUrl: 'https://example.com/api/v1' });
+    const c2 = createLimnClient({ baseUrl: 'https://example.com/api/v1' });
     expect(c2.getBaseUrl()).toBe('https://example.com/api/v1');
 
-    const c3 = createLivingPortfolioClient({ baseUrl: 'https://example.com/api' });
+    const c3 = createLimnClient({ baseUrl: 'https://example.com/api' });
     expect(c3.getBaseUrl()).toBe('https://example.com/api/v1');
 
-    const c4 = createLivingPortfolioClient({ baseUrl: '/api/v1' });
+    const c4 = createLimnClient({ baseUrl: '/api/v1' });
     expect(c4.getBaseUrl()).toBe('/api/v1');
 
-    const c5 = createLivingPortfolioClient({ baseUrl: '' });
+    const c5 = createLimnClient({ baseUrl: '' });
     expect(c5.getBaseUrl()).toBe('/api/v1');
   });
 
@@ -26,7 +26,7 @@ describe('LivingPortfolioClient (@living-portfolio/client, OSR-12)', () => {
       json: async () => ({ status: 'healthy', version: '0.1.0' }),
     });
 
-    const client = new LivingPortfolioClient({
+    const client = new LimnClient({
       baseUrl: 'https://api.example.com',
       token: 'secret-token-123',
       csrfToken: 'csrf-xyz',
@@ -51,7 +51,7 @@ describe('LivingPortfolioClient (@living-portfolio/client, OSR-12)', () => {
       json: async () => ({ query_class: 'lookup', synthesis: 'Extracted fact', citations: [] }),
     });
 
-    const client = new LivingPortfolioClient({
+    const client = new LimnClient({
       baseUrl: 'https://api.example.com',
       fetch: mockFetch as any,
     });
@@ -79,7 +79,7 @@ describe('LivingPortfolioClient (@living-portfolio/client, OSR-12)', () => {
       json: async () => ({ error: 'Unauthorized: admin authentication required' }),
     });
 
-    const client = new LivingPortfolioClient({
+    const client = new LimnClient({
       baseUrl: 'https://api.example.com',
       fetch: mockFetch as any,
     });
@@ -96,7 +96,7 @@ describe('LivingPortfolioClient (@living-portfolio/client, OSR-12)', () => {
       json: async () => ({ entries: [] }),
     });
 
-    const client = new LivingPortfolioClient({
+    const client = new LimnClient({
       baseUrl: 'https://api.example.com',
       fetch: mockFetch as any,
     });

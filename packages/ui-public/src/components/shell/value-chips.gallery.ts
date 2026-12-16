@@ -1,6 +1,6 @@
 export const PUBLIC_VALUECHIPS_GALLERY_ENTRY = {
   pack: 'public' as const,
-  package: '@living-portfolio/ui-public',
+  package: '@limn/ui-public',
   name: 'ValueChips',
   variants: ['default', 'pressed'],
   gallerySampleId: 'gallery-pub-value-chips',

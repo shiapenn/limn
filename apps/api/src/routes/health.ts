@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import { existsSync } from 'node:fs';
-import { checkBackupFreshness } from '@living-portfolio/db';
-import type { BudgetGovernor, ModelProvider } from '@living-portfolio/ai';
-import type { ObservabilityAlert } from '@living-portfolio/core';
+import { checkBackupFreshness } from '@limn/db';
+import type { BudgetGovernor, ModelProvider } from '@limn/ai';
+import type { ObservabilityAlert } from '@limn/core';
 import type { MetricsCollector } from '../observability/metrics.js';
 
 export interface HealthRouteOptions {

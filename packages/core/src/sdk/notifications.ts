@@ -21,7 +21,7 @@ export class NtfyNotificationChannel implements NotificationChannel {
   private fetchFn: typeof fetch;
 
   constructor(config: NtfyConfig) {
-    this.endpoint = config.topicUrl || `${config.serverUrl || 'https://ntfy.sh'}/${config.topic || 'living-portfolio-alerts'}`;
+    this.endpoint = config.topicUrl || `${config.serverUrl || 'https://ntfy.sh'}/${config.topic || 'limn-alerts'}`;
     this.token = config.token;
     this.fetchFn = config.fetchFn || (globalThis.fetch ? globalThis.fetch.bind(globalThis) : async () => ({} as any));
   }

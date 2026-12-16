@@ -1,5 +1,5 @@
 {
-  "$schema": "living-portfolio.design-contract.buttons.v1",
+  "$schema": "limn.design-contract.buttons.v1",
   "version": "1.0.0",
   "variants": {
     "primary": { "class": "lp-btn-primary", "maxPerContext": 1, "description": "Single primary commitment per screen or dialog" },

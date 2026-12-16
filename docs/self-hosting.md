@@ -28,8 +28,8 @@ The fastest and most reliable deployment path is via Docker Compose:
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/shiapenn/living-portfolio.git
-   cd living-portfolio
+   git clone https://github.com/shiapenn/limn.git
+   cd limn
    ```
 
 2. **Generate configuration:**
@@ -53,7 +53,7 @@ The fastest and most reliable deployment path is via Docker Compose:
 
 ---
 
-## 4. Configuration Contract (`@living-portfolio/config`)
+## 4. Configuration Contract (`@limn/config`)
 
 All runtime settings are validated at boot by [`packages/config/src/index.ts`](../packages/config/src/index.ts). For complete contract definitions, see [`docs/G002-configuration-reference-and-environment-contract.md`](G002-configuration-reference-and-environment-contract.md).
 
@@ -61,7 +61,7 @@ All runtime settings are validated at boot by [`packages/config/src/index.ts`](.
 - `PORT`: Port the API HTTP server listens on (default: `4000`).
 - `ENABLE_BUNDLED_WEB`: Enables single-process bundled web server mode in `apps/api` (default: `true`). When enabled, the public site and admin workspace are served on `PORT` alongside the API routes.
 - `DEPLOYMENT_CLASS`: Operational environment classification (`development` | `staging` | `production`). Production enforces strict TLS origins and disallows default secrets.
-- `DATABASE_URL`: PostgreSQL connection string with pgvector (e.g. `postgresql://postgres:postgres@db:5432/living_portfolio`).
+- `DATABASE_URL`: PostgreSQL connection string with pgvector (e.g. `postgresql://postgres:postgres@db:5432/limn`).
 - `SITE_ORIGIN`: Public domain serving the frontend portfolio (e.g. `https://example.com`).
 - `ADMIN_ORIGIN`: Origin authorized to access the owner workspace (e.g. `https://example.com` or `https://admin.example.com`).
 

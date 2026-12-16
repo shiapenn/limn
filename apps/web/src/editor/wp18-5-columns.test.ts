@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { markdownToTiptapDoc, tiptapDocToMarkdown, normalizeMarkdown } from './markdown-bridge.js';
 import { getBlockByNodeType, validateBlockRegistry } from './block-registry.js';
 import { renderMarkdown } from '../markdown.js';
-import { PUBLIC_BUNDLE_CSS } from '@living-portfolio/ui-public';
+import { PUBLIC_BUNDLE_CSS } from '@limn/ui-public';
 
 describe('WP-18.5 Columns container directive canaries', () => {
   it('[1-COLUMNS-TIPTAP-AST] parses 2, 3, and 4 columns into structured columns/column nodes and round-trips 100% losslessly', () => {

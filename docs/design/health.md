@@ -17,7 +17,7 @@
 | Public CSS (core + public, gzip) | 13822 | 15360 | PASS |
 | Public WOFF2 Fonts (raw, 2 faces) | 73284 | 102400 | PASS |
 | Admin Entry CSS (core + admin, gzip) | 22929 | 30720 | PASS |
-| Admin Editor JS (gzip) | 149335 | 153600 | PASS |
+| Admin Editor JS (gzip) | 149326 | 153600 | PASS |
 
 ## Governance Coverage
 
@@ -25,4 +25,4 @@
 | --- | --- |
 | Registered UI Components | 38 |
 | Architecture Decision Records | 29 |
-| History Trend | Public CSS -421 B; Admin CSS +0 B |
+| History Trend | Public CSS +0 B; Admin CSS +0 B |

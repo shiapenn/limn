@@ -11,7 +11,7 @@
 
 ## 1. Overview and Architecture
 
-The Living Portfolio application suite is configured through a centralized, Zod-validated configuration package: [`@living-portfolio/config`](../packages/config).
+Limn application suite is configured through a centralized, Zod-validated configuration package: [`@limn/config`](../packages/config).
 
 The system adheres to twelve-factor configuration principles with strict production fail-fast assertions. Configuration is loaded synchronously during application boot across all runtime services (`apps/api`, `apps/web`, `apps/worker`), ensuring that missing required values or malformed parameters are flagged immediately before any network ports or database pools open.
 
@@ -20,7 +20,7 @@ The system adheres to twelve-factor configuration principles with strict product
 1. **Precedence Hierarchy:** Defaults < Configuration File < Environment Variables < `*_FILE` Secret Mounts.
 2. **Container Secret Isolation:** All sensitive credentials support Docker/Kubernetes secret mounts via standard `_FILE` suffixes (e.g. `DATABASE_URL_FILE`, `SESSION_SECRET_FILE`).
 3. **Client-Safe Secret Isolation:** Variables prefixed with `PUBLIC_` are explicitly extracted for browser consumption; non-`PUBLIC_` variables and secrets are completely isolated from client rendering bundles.
-4. **Zero-Drift Synchronization:** The root `.env.example` template is generated deterministically from `@living-portfolio/config` metadata and continuously verified in CI via `pnpm env:check`.
+4. **Zero-Drift Synchronization:** The root `.env.example` template is generated deterministically from `@limn/config` metadata and continuously verified in CI via `pnpm env:check`.
 
 ---
 

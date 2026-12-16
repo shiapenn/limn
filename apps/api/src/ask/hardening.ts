@@ -1,7 +1,7 @@
 import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { NoopChallengeProvider, type ChallengeProvider, type NotificationChannel } from '@living-portfolio/core';
+import { NoopChallengeProvider, type ChallengeProvider, type NotificationChannel } from '@limn/core';
 
 export interface AskSubmissionRecord {
   id: string;

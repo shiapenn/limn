@@ -2,8 +2,8 @@ import {
   ADMIN_CSS_FILENAME,
   ADMIN_EDITOR_CSS_FILENAME,
   ADMIN_GALLERY_CSS_FILENAME,
-} from '@living-portfolio/ui-admin';
-import { CORE_CSS_FILENAME, DEFAULT_ACCENT_CSS_FILENAME } from '@living-portfolio/ui-core';
+} from '@limn/ui-admin';
+import { CORE_CSS_FILENAME, DEFAULT_ACCENT_CSS_FILENAME } from '@limn/ui-core';
 import {
   COMPONENT_TOKEN_VALUES,
   PACK_RULES,
@@ -97,7 +97,7 @@ export function renderFoundationsGalleryPage(theme: 'light' | 'dark' = 'light'):
   const themeToggleLabel = theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
 
   const headerHtml = `<header class="lp-admin-header" role="banner">
-  <span class="lp-admin-header-brand">Living Portfolio Admin</span>
+  <span class="lp-admin-header-brand">Limn Admin</span>
   <nav class="lp-admin-header-nav" aria-label="Admin navigation">
     <a href="/admin" class="lp-admin-header-link" aria-current="page">Entries</a>
     <a href="/admin/import" class="lp-admin-header-link">Import</a>
@@ -236,7 +236,7 @@ export function renderFoundationsGalleryPage(theme: 'light' | 'dark' = 'light'):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Design Foundations Gallery — Living Portfolio</title>
+  <title>Design Foundations Gallery — Limn</title>
   <link rel="stylesheet" href="/assets/css/${CORE_CSS_FILENAME}" />
   <link rel="stylesheet" href="/assets/css/${ADMIN_CSS_FILENAME}" />
   <link rel="stylesheet" href="/assets/css/${ADMIN_EDITOR_CSS_FILENAME}" />

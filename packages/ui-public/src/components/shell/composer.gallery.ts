@@ -1,6 +1,6 @@
 export const PUBLIC_COMPOSER_GALLERY_ENTRY = {
   pack: 'public' as const,
-  package: '@living-portfolio/ui-public',
+  package: '@limn/ui-public',
   name: 'Composer',
   variants: ['active', 'disabled'],
   gallerySampleId: 'gallery-pub-composer',

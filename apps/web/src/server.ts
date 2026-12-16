@@ -1,5 +1,5 @@
 import { serve } from '@hono/node-server';
-import { loadConfig } from '@living-portfolio/config';
+import { loadConfig } from '@limn/config';
 import { createWebApp } from './app.js';
 
 const config = loadConfig();
@@ -8,7 +8,7 @@ const apiBaseUrl = process.env.PUBLIC_API_BASE_URL || `http://localhost:${config
 
 const { app } = createWebApp({ apiBaseUrl });
 
-console.log(`Starting The Living Portfolio Web App on port ${port} (API: ${apiBaseUrl})...`);
+console.log(`Starting Limn Web App on port ${port} (API: ${apiBaseUrl})...`);
 
 serve(
   {
@@ -16,6 +16,6 @@ serve(
     port,
   },
   (info) => {
-    console.log(`✓ Living Portfolio Web listening on http://localhost:${info.port}`);
+    console.log(`✓ Limn Web listening on http://localhost:${info.port}`);
   }
 );

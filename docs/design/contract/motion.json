@@ -1,5 +1,5 @@
 {
-  "$schema": "https://living-portfolio.local/schemas/motion-contract.v1.json",
+  "$schema": "https://limn.local/schemas/motion-contract.v1.json",
   "version": "1.0.0",
   "source": "Reference skin & motion parity (Round 8 Section 4)",
   "easing": {

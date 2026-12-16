@@ -1,5 +1,5 @@
 /**
- * Living Portfolio String Architecture & Canonical Catalogue (§12.6, §12.8, Finding 20261020-CP-06)
+ * Limn String Architecture & Canonical Catalogue (§12.6, §12.8, Finding 20261020-CP-06)
  *
  * Implements:
  * 1. Date localization via Intl.DateTimeFormat (Month Year formatting, e.g. "March 2024").

@@ -110,7 +110,7 @@ export const SETUP_SCRIPT_PART_2 = `              const qrBox = document.getElem
           downloadBtn.addEventListener('click', function() {
             const codes = (cachedSetupData && cachedSetupData.recoveryCodes) || [];
             const username = (cachedSetupData && cachedSetupData.username) || 'owner';
-            const text = 'Living Portfolio Emergency Recovery Codes\\n' +
+            const text = 'Limn Emergency Recovery Codes\\n' +
               'Account: ' + username + '\\n' +
               'Generated: ' + new Date().toISOString() + '\\n\\n' +
               'Each code can be used once if you lose access to your authenticator app:\\n\\n' +
@@ -119,7 +119,7 @@ export const SETUP_SCRIPT_PART_2 = `              const qrBox = document.getElem
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'living-portfolio-recovery-codes.txt';
+            a.download = 'limn-recovery-codes.txt';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);

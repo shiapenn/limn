@@ -1,9 +1,9 @@
-import { loadConfig } from '@living-portfolio/config';
+import { loadConfig } from '@limn/config';
 import {
   ADMIN_DATETIME_FORMATTER_SCRIPT,
   ADMIN_FORMAT_BYTES_SCRIPT,
   ADMIN_PLURAL_HELPER_SCRIPT,
-} from '@living-portfolio/ui-core';
+} from '@limn/ui-core';
 import { escapeHtml } from '../../lib/html.js';
 import { ADMIN_API_CLIENT_SCRIPT } from '../../lib/admin-api-client.js';
 import { renderAdminShell, renderPageTemplate } from '../../layouts/admin-shell.js';

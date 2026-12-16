@@ -6,7 +6,7 @@ import type {
   Claim,
   Evidence,
   Relation,
-} from "@living-portfolio/core";
+} from "@limn/core";
 
 export interface WebDataClient {
   entries?: {
@@ -35,8 +35,8 @@ export interface WebDataClient {
 
 /**
  * Normalizes input data source to standard client / repository methods.
- * Supports LivingPortfolioClient directly over HTTP/fetch, and provides
- * backward compatibility for existing in-memory tests without requiring @living-portfolio/db imports.
+ * Supports LimnClient directly over HTTP/fetch, and provides
+ * backward compatibility for existing in-memory tests without requiring @limn/db imports.
  */
 export function adaptDataSource(source: any): WebDataClient {
   if (!source) return source;
@@ -55,7 +55,7 @@ export function adaptDataSource(source: any): WebDataClient {
     return source;
   }
 
-  // If source already has .entries.list, it's a LivingPortfolioClient!
+  // If source already has .entries.list, it's a LimnClient!
   if (source.entries && typeof source.entries.list === 'function') {
     return {
       ...source,

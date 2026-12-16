@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Living Portfolio Document Allocator & Scaffolder (`scripts/docs-new`)
+ * Limn Document Allocator & Scaffolder (`scripts/docs-new`)
  * Implements IAHP Section 3 and Section 5.
  *
  * Usage:

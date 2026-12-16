@@ -1,4 +1,4 @@
-import { ADMIN_DATETIME_FORMATTER_SCRIPT, ADMIN_PLURAL_HELPER_SCRIPT } from '@living-portfolio/ui-core';
+import { ADMIN_DATETIME_FORMATTER_SCRIPT, ADMIN_PLURAL_HELPER_SCRIPT } from '@limn/ui-core';
 import { ADMIN_API_CLIENT_SCRIPT } from '../../lib/admin-api-client.js';
 
 export const IMPORT_SCRIPT = `

@@ -1,14 +1,14 @@
 # Design System Map & Governance
 
-> **Principle (`D-M0`, amended by `ADR-023`):** One unified design framework (shared token contract, rules, shared components in `@living-portfolio/ui-core`, and tooling) governing two differentiated design languages (`@living-portfolio/ui-admin` and `@living-portfolio/ui-public`).
+> **Principle (`D-M0`, amended by `ADR-023`):** One unified design framework (shared token contract, rules, shared components in `@limn/ui-core`, and tooling) governing two differentiated design languages (`@limn/ui-admin` and `@limn/ui-public`).
 
 ## 1. Which Language to Use Where
 
 | Surface | Package | Token Pack | Class / Var Prefix | Governance Mode |
 | --- | --- | --- | --- | --- |
-| Shared framework & primitives (a11y, theme, layout, icons, button, link, tag, field, choice, notice) | `@living-portfolio/ui-core` | `packs/core.json` + contract | `lp-core-*` / `--lp-core-*` | Semver-versioned; uses contract tokens only; requires both admin and public suites green |
-| Admin workspace (`/admin/*`) | `@living-portfolio/ui-admin` | `packs/admin.json` | `lp-*` / `--lp-*` | **System mode (`D-J`, `ADR-023`)**: no new component without L approval; variants only |
-| Public site (`/`, `/work`, `/writing`, `/build`, `/timeline`, `/ask`, `/book`) | `@living-portfolio/ui-public` | `packs/public.json` | `pub-*` / `--pub-*` | **Expressive mode (`D-M3`, `ADR-023`)**: brief recorded in PR, reviewed after the fact |
+| Shared framework & primitives (a11y, theme, layout, icons, button, link, tag, field, choice, notice) | `@limn/ui-core` | `packs/core.json` + contract | `lp-core-*` / `--lp-core-*` | Semver-versioned; uses contract tokens only; requires both admin and public suites green |
+| Admin workspace (`/admin/*`) | `@limn/ui-admin` | `packs/admin.json` | `lp-*` / `--lp-*` | **System mode (`D-J`, `ADR-023`)**: no new component without L approval; variants only |
+| Public site (`/`, `/work`, `/writing`, `/build`, `/timeline`, `/ask`, `/book`) | `@limn/ui-public` | `packs/public.json` | `pub-*` / `--pub-*` | **Expressive mode (`D-M3`, `ADR-023`)**: brief recorded in PR, reviewed after the fact |
 
 ## 2. How to Choose a Token, Component, and Template
 
@@ -21,7 +21,7 @@
    - Admin pages must only emit registered `data-c` components and `lp-*` class families.
    - Public pages may introduce `pub-*` components with a recorded PR brief (purpose, why no existing component fits, accessibility, performance cost, tokens used, gallery sample).
 3. **Promotion Rule (`D-M1`)**:
-   - A component moves into `@living-portfolio/ui-core` only when both languages genuinely need it, via a semver-versioned change that passes both admin and public regression suites.
+   - A component moves into `@limn/ui-core` only when both languages genuinely need it, via a semver-versioned change that passes both admin and public regression suites.
 
 ## 3. Lifecycle & Deprecation (`D-M6`)
 

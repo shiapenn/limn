@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { PUBLIC_BUNDLE_CSS, PUBLIC_CSS_HASH, renderPublicCard, PUBLIC_SHELL_GALLERY_ENTRY } from './index.js';
 
-describe('@living-portfolio/ui-public (D-M1 public language pack)', () => {
+describe('@limn/ui-public (D-M1 public language pack)', () => {
   it('compiles public CSS in cascade layers with zero admin lp- component leakage', () => {
     expect(PUBLIC_BUNDLE_CSS).toContain('@layer reset, tokens, base, primitives, components, patterns, templates, pages, utilities, user-theme;');
     expect(PUBLIC_BUNDLE_CSS).toContain('--pub-color-surface-canvas');

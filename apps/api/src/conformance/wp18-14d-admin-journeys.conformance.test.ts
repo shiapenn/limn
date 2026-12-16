@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createApp } from '../app.js';
 import { mountBundledWeb } from '../adapter/bundled-web.js';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
-import { BudgetGovernor } from '@living-portfolio/ai';
+import { InMemoryPortfolioRepository } from '@limn/db';
+import { BudgetGovernor } from '@limn/ai';
 import { base32ToHex } from '../auth/totp.js';
 import { computeTotpCode } from '../auth/security.js';
 // @ts-ignore

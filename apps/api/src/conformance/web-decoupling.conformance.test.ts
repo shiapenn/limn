@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createApp } from '../app.js';
 import { mountBundledWeb } from '../adapter/bundled-web.js';
-import { InMemoryPortfolioRepository, seedDemoPortfolio } from '@living-portfolio/db';
-import { createLivingPortfolioClient } from '@living-portfolio/client';
-import { createWebApp } from '@living-portfolio/web';
+import { InMemoryPortfolioRepository, seedDemoPortfolio } from '@limn/db';
+import { createLimnClient } from '@limn/client';
+import { createWebApp } from '@limn/web';
 
 const ROOT = resolve(import.meta.dirname, '../../../..');
 
@@ -81,12 +81,12 @@ describe('OSR-13: Frontend & Backend Decoupling Conformance Gate (Gate G2, Spec 
   });
 
   describe('3. Standalone apps/web Running Against Remote API over HTTP', () => {
-    it('renders complete Strata site and feed via @living-portfolio/client HTTP calls to decoupled API', async () => {
+    it('renders complete Strata site and feed via @limn/client HTTP calls to decoupled API', async () => {
       // 1. Create pure API application (no web renderer)
       const { app: apiApp } = createApp(repo);
 
       // 2. Create typed client calling pure API via fetch
-      const client = createLivingPortfolioClient({
+      const client = createLimnClient({
         baseUrl: 'http://localhost:3000/api/v1',
         fetch: apiApp.fetch.bind(apiApp) as any,
       });
@@ -132,24 +132,24 @@ describe('OSR-13: Frontend & Backend Decoupling Conformance Gate (Gate G2, Spec 
       });
       expect(output).toContain('zero database dependencies');
       expect(output).toContain('0 database imports found');
-      expect(output).toContain('0 static imports of @living-portfolio/web');
+      expect(output).toContain('0 static imports of @limn/web');
       expect(output).toContain('All frontend & backend decoupling dependency rules PASSED');
     });
 
     it('verifies apps/web/package.json has zero database dependencies', () => {
       const webPkg = JSON.parse(readFileSync(resolve(ROOT, 'apps/web/package.json'), 'utf8'));
       const deps = { ...(webPkg.dependencies || {}), ...(webPkg.devDependencies || {}) };
-      expect(deps['@living-portfolio/db']).toBeUndefined();
+      expect(deps['@limn/db']).toBeUndefined();
       expect(deps['pg']).toBeUndefined();
       expect(deps['pgvector']).toBeUndefined();
       expect(deps['pg-boss']).toBeUndefined();
-      expect(deps['@living-portfolio/client']).toBeDefined();
+      expect(deps['@limn/client']).toBeDefined();
     });
 
-    it('verifies apps/api/src/app.ts has zero static imports of @living-portfolio/web', () => {
+    it('verifies apps/api/src/app.ts has zero static imports of @limn/web', () => {
       const appContent = readFileSync(resolve(ROOT, 'apps/api/src/app.ts'), 'utf8');
       const lines = appContent.split('\n');
-      const webImports = lines.filter((l) => /^\s*import\b.*from\s*['"]@living-portfolio\/web['"]/.test(l));
+      const webImports = lines.filter((l) => /^\s*import\b.*from\s*['"]@limn\/web['"]/.test(l));
       expect(webImports).toHaveLength(0);
     });
   });

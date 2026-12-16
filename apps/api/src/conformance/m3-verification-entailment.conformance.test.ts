@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { InMemoryPortfolioRepository, seedDemoPortfolio } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository, seedDemoPortfolio } from '@limn/db';
 import {
   MockModelProvider,
   type ModelProvider,
   type CompletionRequest,
   type CompletionResponse,
-} from '@living-portfolio/ai';
+} from '@limn/ai';
 import { createApp } from '../app.js';
 
 describe('M3 Conformance: Pre-delivery verification entailment judge, assertion stripping, citedScopes, and reconstruction labeling (§10.6, §10.8, Fix 14)', () => {

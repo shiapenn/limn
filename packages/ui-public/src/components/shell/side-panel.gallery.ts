@@ -1,6 +1,6 @@
 export const PUBLIC_SIDEPANEL_GALLERY_ENTRY = {
   pack: 'public' as const,
-  package: '@living-portfolio/ui-public',
+  package: '@limn/ui-public',
   name: 'SidePanel',
   variants: ['closed', 'open', 'sheet'],
   gallerySampleId: 'gallery-pub-side-panel',

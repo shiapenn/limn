@@ -11,7 +11,7 @@ import {
   loadConfig,
 } from './index.js';
 
-describe('@living-portfolio/config (OSR-02, OSR-03, OSR-09)', () => {
+describe('@limn/config (OSR-02, OSR-03, OSR-09)', () => {
   it('boots from environment defaults in development mode', () => {
     const cfg = loadConfig({ env: {} });
     expect(cfg.PORT).toBe(4000);

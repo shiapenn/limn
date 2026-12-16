@@ -1,6 +1,6 @@
 export const PUBLIC_TIMEREEL_GALLERY_ENTRY = {
   pack: 'public' as const,
-  package: '@living-portfolio/ui-public',
+  package: '@limn/ui-public',
   name: 'TimeReel',
   variants: ['default-strand', 'future-blurred', 'reading'],
   gallerySampleId: 'gallery-pub-time-reel',

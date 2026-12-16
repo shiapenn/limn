@@ -26,7 +26,7 @@ Everything below the line is the template. Replace each `{{placeholder}}`, delet
 
 **Start prompt (give this to the new session):**
 
-> You are taking over the Living Portfolio implementation. Read `{{path of this file}}`, then `docs/plans/execution-protocol.md`, and nothing else. Do not explore the repo. Run `pnpm handover:verify {{H_ID}}`. If any halt condition in section 8 applies, stop and report it to L. Otherwise execute Immediate Next Action 1 in section 4. Follow the execution protocol exactly: one task per PR, tests included, Rebase and merge, receipt as a file, no edits to earlier reports.
+> You are taking over the Limn implementation. Read `{{path of this file}}`, then `docs/plans/execution-protocol.md`, and nothing else. Do not explore the repo. Run `pnpm handover:verify {{H_ID}}`. If any halt condition in section 8 applies, stop and report it to L. Otherwise execute Immediate Next Action 1 in section 4. Follow the execution protocol exactly: one task per PR, tests included, Rebase and merge, receipt as a file, no edits to earlier reports.
 
 ## 1. Mission and constitution
 
@@ -40,7 +40,7 @@ Everything below the line is the template. Replace each `{{placeholder}}`, delet
 
 | Topic | Where | How to query |
 | --- | --- | --- |
-| Product spec | `docs/spec/The_Living_Portfolio_Open_Source_Spec.md` | Read by section number only |
+| Product spec | `docs/spec/The_Limn_Open_Source_Spec.md` | Read by section number only |
 | UX audit findings | `docs/audits/2026-10-20-ux-specification-audit/report.md` | Parts 2, 3, 3b by finding ID |
 | Finding register | `docs/audits/register.yml` | {{command to list open findings}} |
 | Work plan and tranches | `docs/plans/remediation-plan-AUD-2026-10-19.md`, `docs/plans/osr-001-open-source-release.md` | {{anchor or section}} |

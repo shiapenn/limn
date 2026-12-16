@@ -5,7 +5,7 @@
  * to read the owner display name from request-scoped settings with PUBLIC_OWNER_NAME fallback.
  */
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { loadConfig } from '@living-portfolio/config';
+import { loadConfig } from '@limn/config';
 
 const publicSettingsStore = new AsyncLocalStorage<Record<string, unknown>>();
 

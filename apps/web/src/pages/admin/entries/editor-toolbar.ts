@@ -1,4 +1,4 @@
-import { resolveEntrySection } from '@living-portfolio/core';
+import { resolveEntrySection } from '@limn/core';
 import { escapeHtml } from '../../../lib/html.js';
 import {
   renderButton,

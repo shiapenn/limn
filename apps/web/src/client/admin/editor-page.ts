@@ -4,7 +4,7 @@ import {
   initTabs,
   updateStatusLine,
 } from '../containers.js';
-import { resolveEntrySection } from '@living-portfolio/core/sections';
+import { resolveEntrySection } from '@limn/core/sections';
 import { EDITOR_STRINGS } from '../../strings/admin/editor.js';
 import { mountTiptapEditor, type MountedTiptapController } from './tiptap-editor.js';
 import { initEditorMedia } from './editor-media.js';

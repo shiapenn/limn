@@ -1,5 +1,5 @@
 {
-  "$schema": "living-portfolio.design-contract.extension-slots.v1",
+  "$schema": "limn.design-contract.extension-slots.v1",
   "version": "1.0.0",
   "contractVersionsSupported": [1, 2],
   "sourceOfTruth": "docs/design/contract/extension-slots.json",

@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import type { IPortfolioRepository } from '@living-portfolio/db';
-import { BookingCreateSchema } from '@living-portfolio/core';
+import type { IPortfolioRepository } from '@limn/db';
+import { BookingCreateSchema } from '@limn/core';
 
 export function createBookRoutes(repo: IPortfolioRepository) {
   const router = new Hono();

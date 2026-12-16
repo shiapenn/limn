@@ -46,7 +46,7 @@ jobs:
         run: node scripts/generate-sbom sbom.spdx.json
 
       - name: Package pinned source archive (code.zip §13.13)
-        run: git archive --format=zip --prefix=living-portfolio-${{ github.ref_name }}/ -o code.zip HEAD
+        run: git archive --format=zip --prefix=limn-${{ github.ref_name }}/ -o code.zip HEAD
 
       - name: Install Cosign for container signing
         uses: sigstore/cosign-installer@d7d6bc7722e3daa8354c50bcb52f4837da5e9b6a # v3.8.1
@@ -88,6 +88,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "${{ github.ref_name }}" \
-            --title "Living Portfolio ${{ github.ref_name }}" \
+            --title "Limn ${{ github.ref_name }}" \
             code.zip sbom.spdx.json \
             --generate-notes

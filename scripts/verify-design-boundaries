@@ -5,8 +5,8 @@
  * Enforces:
  * 1. .dependency-cruiser.cjs exists and is valid.
  * 2. Package boundary rules:
- *    - packages/ui-admin never imports @living-portfolio/ui-public or packages/ui-public.
- *    - packages/ui-public never imports @living-portfolio/ui-admin or packages/ui-admin.
+ *    - packages/ui-admin never imports @limn/ui-public or packages/ui-public.
+ *    - packages/ui-public never imports @limn/ui-admin or packages/ui-admin.
  *    - packages/ui-core never imports ui-admin or ui-public.
  *    - apps/* never deep-import packages/* /src/*.
  *    - Downward-only tier imports within packages/ui-*.
@@ -62,7 +62,7 @@ const adminAppFiles = [
 for (const f of uiCoreFiles) {
   const rel = relative(ROOT, f);
   const txt = readFileSync(f, 'utf8');
-  if (/@living-portfolio\/ui-(admin|public)|packages\/ui-(admin|public)/.test(txt)) {
+  if (/@limn\/ui-(admin|public)|packages\/ui-(admin|public)/.test(txt)) {
     errors.push(`[BOUNDARY] ${rel}: ui-core must not import ui-admin or ui-public.`);
   }
 }
@@ -70,7 +70,7 @@ for (const f of uiCoreFiles) {
 for (const f of [...uiAdminFiles, ...adminAppFiles]) {
   const rel = relative(ROOT, f);
   const txt = readFileSync(f, 'utf8');
-  if (/@living-portfolio\/ui-public|packages\/ui-public/.test(txt)) {
+  if (/@limn\/ui-public|packages\/ui-public/.test(txt)) {
     errors.push(`[BOUNDARY] ${rel}: admin code must not import ui-public.`);
   }
   // Allow gallery/foundations specimen files to reference public pack tokens for display
@@ -84,7 +84,7 @@ for (const f of [...uiAdminFiles, ...adminAppFiles]) {
 for (const f of uiPublicFiles) {
   const rel = relative(ROOT, f);
   const txt = readFileSync(f, 'utf8');
-  if (/@living-portfolio\/ui-admin|packages\/ui-admin/.test(txt)) {
+  if (/@limn\/ui-admin|packages\/ui-admin/.test(txt)) {
     errors.push(`[BOUNDARY] ${rel}: ui-public must not import ui-admin.`);
   }
   if (/--lp-(?!core-)[a-z0-9-]+|\blp-(?!core-)[a-z0-9-]+/.test(txt)) {

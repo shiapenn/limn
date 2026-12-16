@@ -1,5 +1,5 @@
 /**
- * Shared ThemeToggle icon button primitive in @living-portfolio/ui-core (WP-19.1a / V49, Round 10 F8).
+ * Shared ThemeToggle icon button primitive in @limn/ui-core (WP-19.1a / V49, Round 10 F8).
  * Uses the reference half-filled circle icon, aria-label, aria-pressed, and menu text label
  * ("Dark theme" / "Light theme") across header, menu, and footer toggles.
  */

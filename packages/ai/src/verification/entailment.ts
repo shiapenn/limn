@@ -1,4 +1,4 @@
-import type { Span } from '@living-portfolio/core';
+import type { Span } from '@limn/core';
 import type { ModelProvider } from '../providers/types.js';
 
 export type EntailmentStatus = 'entailed' | 'contradicted' | 'unsupported';

@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import type { PortfolioWorker, WorkerQueueManager } from '@living-portfolio/worker';
-import type { IPortfolioRepository } from '@living-portfolio/db';
+import type { PortfolioWorker, WorkerQueueManager } from '@limn/worker';
+import type { IPortfolioRepository } from '@limn/db';
 
 /**
  * §8 & §13.7 Publish and Background Enrichment Routes (Finding 20261020-UX-05 / WP-11.1)

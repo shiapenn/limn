@@ -9,8 +9,8 @@ import {
   encryptWithAge,
   decryptWithAge,
   InMemoryPortfolioRepository,
-} from '@living-portfolio/db';
-import { PortfolioWorker } from '@living-portfolio/worker';
+} from '@limn/db';
+import { PortfolioWorker } from '@limn/worker';
 import { createApp } from '../app.js';
 
 describe('Database Backup, Restore Drill, Retention & Freshness Conformance (§13.9, §18.1, §20, OSR-20, M8)', () => {

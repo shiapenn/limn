@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import type { IPortfolioRepository } from '@living-portfolio/db';
-import { resolveRevisionAsOf } from '@living-portfolio/core';
+import type { IPortfolioRepository } from '@limn/db';
+import { resolveRevisionAsOf } from '@limn/core';
 
 export function createTimelineRoutes(repo: IPortfolioRepository) {
   const router = new Hono();

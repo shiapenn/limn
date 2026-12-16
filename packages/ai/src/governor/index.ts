@@ -3,7 +3,7 @@ import type {
   DegradationStep,
   ObservabilityAlert,
   BudgetUtilization,
-} from '@living-portfolio/core';
+} from '@limn/core';
 import type { ModelProvider } from '../providers/types.js';
 import { isPolicyAllowedForDataClass } from '../providers/types.js';
 

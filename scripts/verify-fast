@@ -25,7 +25,7 @@ function mapFilesToFilters(files) {
   for (const f of files) {
     const m = f.match(/^(packages|apps)\/([^/]+)\//);
     if (m) {
-      filters.add(`@living-portfolio/${m[2]}`);
+      filters.add(`@limn/${m[2]}`);
     }
   }
   return Array.from(filters);
@@ -35,7 +35,7 @@ const t0 = Date.now();
 const changed = getChangedFiles();
 const filters = mapFilesToFilters(changed);
 
-console.log('=== Living Portfolio Fast Verification (pnpm verify:fast) ===');
+console.log('=== Limn Fast Verification (pnpm verify:fast) ===');
 console.log(`Changed files: ${changed.length}; affected packages: ${filters.length ? filters.join(', ') : '(none — running guards + build)'}\n`);
 
 const steps = [

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Living Portfolio - Demo Data Seeder CLI (OSR-04 §3.3)
+ * Limn - Demo Data Seeder CLI (OSR-04 §3.3)
  * Seeds synthetic demo portfolio entries into Postgres or In-Memory repository.
  */
 import { PostgresPortfolioRepository, InMemoryPortfolioRepository, seedDemoPortfolio } from '../packages/db/dist/index.js';

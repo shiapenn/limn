@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import type { IPortfolioRepository } from '@living-portfolio/db';
-import type { AnswerCache } from '@living-portfolio/ai';
+import type { IPortfolioRepository } from '@limn/db';
+import type { AnswerCache } from '@limn/ai';
 import {
   AnnotationUpdateSchema,
   BUILTIN_PROFILES,
@@ -8,7 +8,7 @@ import {
   EvidenceUpsertSchema,
   FacetUpsertSchema,
   RelationUpsertSchema,
-} from '@living-portfolio/core';
+} from '@limn/core';
 
 export function createStructureRoutes(repo: IPortfolioRepository, answerCache?: AnswerCache) {
   const router = new Hono();

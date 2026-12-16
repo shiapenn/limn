@@ -2,15 +2,15 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { InMemoryPortfolioRepository, seedDemoPortfolio } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository, seedDemoPortfolio } from '@limn/db';
 import {
   BudgetGovernor,
   MockModelProvider,
   type ModelProvider,
   type CompletionRequest,
   type CompletionResponse,
-} from '@living-portfolio/ai';
-import type { NotificationChannel, AlertPayload } from '@living-portfolio/core';
+} from '@limn/ai';
+import type { NotificationChannel, AlertPayload } from '@limn/core';
 import { createApp } from '../app.js';
 import { MetricsCollector } from '../observability/metrics.js';
 

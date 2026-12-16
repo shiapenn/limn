@@ -7,7 +7,7 @@ import {
   validateAppearanceManifest,
   validateAppearanceZipEntries,
   CONTRAST_GATE_WARNING,
-} from '@living-portfolio/core';
+} from '@limn/core';
 
 function computePackContentHash(files: Record<string, string>): string {
   const hash = createHash('sha256');

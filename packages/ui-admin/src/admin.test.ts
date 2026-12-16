@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { ADMIN_BASE_CSS, ADMIN_CSS_HASH, BUTTON_GALLERY_ENTRY } from './index.js';
 
-describe('@living-portfolio/ui-admin (D-M1 admin language pack)', () => {
+describe('@limn/ui-admin (D-M1 admin language pack)', () => {
   it('compiles admin CSS in cascade layers with zero pub- leakage', () => {
     expect(ADMIN_BASE_CSS).toContain('@layer reset, tokens, base, primitives, components, patterns, templates, pages, utilities, user-theme;');
     expect(ADMIN_BASE_CSS).toContain('--lp-color-surface-l0');

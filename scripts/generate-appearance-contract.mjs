@@ -28,7 +28,7 @@ const safeOrnamentValuePattern = '^(?!.*(?i:url\\s*\\(|@import|expression\\s*\\(
 
 const manifestSchema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
-  $id: 'https://living-portfolio.dev/schemas/appearance-manifest.v1.json',
+  $id: 'https://limn.dev/schemas/appearance-manifest.v1.json',
   title: 'Appearance Pack Manifest',
   description: 'Generated from docs/design/contract/extension-slots.json (WP-19.3a V138).',
   type: 'object',

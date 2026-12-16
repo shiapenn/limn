@@ -1,6 +1,6 @@
 import type { Hono } from 'hono';
-import type { IPortfolioRepository } from '@living-portfolio/db';
-import { DEFAULT_ACCENT_CSS_FILENAME, resolveAdminThemeCssAsset } from '@living-portfolio/ui-core';
+import type { IPortfolioRepository } from '@limn/db';
+import { DEFAULT_ACCENT_CSS_FILENAME, resolveAdminThemeCssAsset } from '@limn/ui-core';
 import {
   createWebApp,
   renderAdminEntriesPage,
@@ -23,7 +23,7 @@ import {
   renderAdminSetupPage,
   renderAdminStatusPage,
   renderNotFoundPage,
-} from '@living-portfolio/web';
+} from '@limn/web';
 import type { AuthManager } from '../auth/security.js';
 
 /**
@@ -164,7 +164,7 @@ export function mountBundledWeb(
       )
     );
     app.get('/admin/media', auth.requireAdminMiddleware(), async (c) => {
-      const { renderAdminMediaPage } = await import('@living-portfolio/web');
+      const { renderAdminMediaPage } = await import('@limn/web');
       return c.html(
         await renderAdminMediaPage(repo, {
           status: c.req.query('status'),
@@ -202,14 +202,14 @@ export function mountBundledWeb(
       c.redirect('/admin/entries/import', 301)
     );
     app.get('/admin/quick-log', auth.requireAdminMiddleware(), async (c) => {
-      const { renderAdminQuickLogPage } = await import('@living-portfolio/web');
+      const { renderAdminQuickLogPage } = await import('@limn/web');
       return c.html(await renderAdminQuickLogPage(repo));
     });
     app.get('/quick-log', auth.requireAdminMiddleware(), (c) => c.redirect('/admin/quick-log', 302));
     app.get('/manifest.webmanifest', (c) => {
       c.header('Content-Type', 'application/manifest+json; charset=utf-8');
       return c.json({
-        name: 'Living Portfolio',
+        name: 'Limn',
         short_name: 'Portfolio',
         start_url: '/admin',
         display: 'standalone',

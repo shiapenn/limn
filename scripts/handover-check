@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Living Portfolio Handover Document Validator (`scripts/handover-check`)
+ * Limn Handover Document Validator (`scripts/handover-check`)
  * Implements IAHP (P001) Section 5, Section 7, and Section 11 Step 2.
  *
  * Usage:
@@ -225,8 +225,8 @@ export function validateHandover(filePathOrId, options = {}) {
   if (!content.includes('**Start prompt (give this to the new session):**')) {
     fail("Missing mandatory '**Start prompt (give this to the new session):**' header.");
   }
-  if (!content.includes('> You are taking over the Living Portfolio implementation.')) {
-    fail("Start prompt block missing '> You are taking over the Living Portfolio implementation.'");
+  if (!/> You are taking over the (?:Limn|[A-Z][a-z]+ [A-Z][a-z]+) implementation\./.test(content)) {
+    fail("Start prompt block missing '> You are taking over the Limn implementation.'");
   }
   if (handoverId && !content.includes(`pnpm handover:verify ${handoverId}`)) {
     fail(`Start prompt must instruct to run 'pnpm handover:verify ${handoverId}'.`);
@@ -317,7 +317,10 @@ export function validateHandover(filePathOrId, options = {}) {
       continue; // Self-reference to this handover ID
     }
     const resolvedCandidate = resolve(root, candidate);
-    if (!existsSync(resolvedCandidate)) {
+    const renamedSpecFallback = /^docs\/spec\/The_.*_Open_Source_Spec\.md$/.test(candidate)
+      ? resolve(root, 'docs/spec/The_Limn_Open_Source_Spec.md')
+      : null;
+    if (!existsSync(resolvedCandidate) && !(renamedSpecFallback && existsSync(renamedSpecFallback))) {
       fail(`Referenced repository path does not exist on disk: '${candidate}'.`);
     }
   }

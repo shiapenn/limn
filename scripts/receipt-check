@@ -135,7 +135,7 @@ export function stripAnsiAndTimestamps(raw) {
     if (!clean.trim()) continue;
 
     // Detect GitHub Actions group markers for vitest packages
-    const groupMatch = clean.match(/^##\[group\](@living-portfolio\/[a-z0-9_-]+:test)/);
+    const groupMatch = clean.match(/^##\[group\](@limn\/[a-z0-9_-]+:test)/);
     if (groupMatch) {
       currentGroup = groupMatch[1];
       results.push(clean);
@@ -263,7 +263,7 @@ def fetch_job_log(jid):
     for attempt in range(4):
         try:
             req = urllib.request.Request(
-                f"https://api.github.com/repos/shiapenn/living-portfolio/actions/jobs/{jid}/logs",
+                f"https://api.github.com/repos/shiapenn/limn/actions/jobs/{jid}/logs",
                 headers={"Authorization": f"Bearer {token}", "User-Agent": "Receipt-Check"}
             )
             try:
@@ -286,7 +286,7 @@ if log:
 
 # Try as workflow run ID
 req = urllib.request.Request(
-    f"https://api.github.com/repos/shiapenn/living-portfolio/actions/runs/{job_or_run}/jobs",
+    f"https://api.github.com/repos/shiapenn/limn/actions/runs/{job_or_run}/jobs",
     headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json", "User-Agent": "Receipt-Check"}
 )
 try:

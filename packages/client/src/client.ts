@@ -10,7 +10,7 @@ import type {
   AskQueryInput,
   BookingCreateInput,
   RoutingConfigInput,
-} from '@living-portfolio/core';
+} from '@limn/core';
 import type {
   ClientOptions,
   HealthResponse,
@@ -27,7 +27,7 @@ import type {
   PublishNowResponse,
 } from './types.js';
 
-export class LivingPortfolioClient {
+export class LimnClient {
   private baseApiUrl: string;
   private token?: string;
   private csrfToken?: string;
@@ -551,6 +551,6 @@ export class LivingPortfolioClient {
   }
 }
 
-export function createLivingPortfolioClient(options: ClientOptions): LivingPortfolioClient {
-  return new LivingPortfolioClient(options);
+export function createLimnClient(options: ClientOptions): LimnClient {
+  return new LimnClient(options);
 }

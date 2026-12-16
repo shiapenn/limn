@@ -115,7 +115,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (update) {
     const res = evaluateFormLiterals({ rootDir, baseline: { count: 999999 } });
     const obj = {
-      $schema: 'living-portfolio.i11-literals-baseline.v1',
+      $schema: 'limn.i11-literals-baseline.v1',
       updated: new Date().toISOString().slice(0, 10),
       note: 'I11 ratchet baseline: hardcoded form values / data literals in page/settings/pattern modules; count may only decrease.',
       count: res.count,

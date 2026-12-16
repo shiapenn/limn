@@ -1,5 +1,5 @@
 {
-  "$schema": "living-portfolio.design-contract.typography.v1",
+  "$schema": "limn.design-contract.typography.v1",
   "version": "1.0.0",
   "roles": {
     "page-title": { "sizeToken": "--lp-font-size-22", "lineHeightToken": "--lp-font-line-28", "weightToken": "--lp-font-weight-700", "familyToken": "--lp-font-family-ui" },

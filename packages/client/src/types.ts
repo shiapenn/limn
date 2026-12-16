@@ -20,7 +20,7 @@ import type {
   ObservabilityMetrics,
   ObservabilityAlert,
   BudgetUtilization,
-} from '@living-portfolio/core';
+} from '@limn/core';
 
 export interface ClientOptions {
   /**

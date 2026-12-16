@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import type { IPortfolioRepository } from '@living-portfolio/db';
-import { mineScopedConstraintFromRejection } from '@living-portfolio/core';
+import type { IPortfolioRepository } from '@limn/db';
+import { mineScopedConstraintFromRejection } from '@limn/core';
 
 export function createInboxRoutes(repo: IPortfolioRepository) {
   const router = new Hono();

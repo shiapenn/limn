@@ -17,11 +17,11 @@ import {
   createDbPool,
   runMigrations,
   verifySchemaVersion,
-} from '@living-portfolio/db';
-import { checkGate } from '@living-portfolio/core';
-import { MockModelProvider, OpenAICompatibleProvider, verifyAnswerBeforeDelivery } from '@living-portfolio/ai';
-import { PortfolioWorker } from '@living-portfolio/worker';
-import { renderAskPage, renderEntryDetailPage } from '@living-portfolio/web';
+} from '@limn/db';
+import { checkGate } from '@limn/core';
+import { MockModelProvider, OpenAICompatibleProvider, verifyAnswerBeforeDelivery } from '@limn/ai';
+import { PortfolioWorker } from '@limn/worker';
+import { renderAskPage, renderEntryDetailPage } from '@limn/web';
 import { mountBundledWeb } from '../adapter/bundled-web.js';
 
 const rootDir = resolve(import.meta.dirname, '../../../..');

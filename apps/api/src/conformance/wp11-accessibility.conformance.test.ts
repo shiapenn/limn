@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository } from '@limn/db';
 import {
   renderHomePage,
   renderEntryDetailPage,
@@ -7,8 +7,8 @@ import {
   renderVerticalStrataRailHtml,
   renderAdminSettingsPage,
   STRATA_DESIGN_SYSTEM_CSS,
-} from '@living-portfolio/web';
-import { chunkMarkdown } from '@living-portfolio/core';
+} from '@limn/web';
+import { chunkMarkdown } from '@limn/core';
 
 describe('WP-11.3 Conformance: Accessibility Mechanics (UX-15) & Structured View Repair (UX-16)', () => {
   let repo: InMemoryPortfolioRepository;

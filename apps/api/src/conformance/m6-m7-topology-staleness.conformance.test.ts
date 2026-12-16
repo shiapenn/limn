@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createApp } from '../app.js';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository } from '@limn/db';
 
 describe('WP-10.4: Dynamic Topology Audit & Staleness Scope Overlap (Findings M6, M7 / Fix 17, Fix 18, §10.7, §11, §18.1)', () => {
   let repo: InMemoryPortfolioRepository;

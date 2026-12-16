@@ -1,4 +1,4 @@
-import { z } from '@living-portfolio/core';
+import { z } from '@limn/core';
 import {
   BUILTIN_THEME_PACKS_V2,
   DEFAULT_ADMIN_THEME_PACK,
@@ -6,7 +6,7 @@ import {
   THEME_CANVAS,
   contrastRatio,
   type ThemePackV2,
-} from '@living-portfolio/ui-core';
+} from '@limn/ui-core';
 import { renderActionBar, renderChoiceGroup, renderField, renderFormSection, renderText } from '../../primitives/index.js';
 import { renderStatusLine, renderTable } from '../../components/index.js';
 import type { SettingsModuleManifest } from '../registry.js';

@@ -15,7 +15,7 @@ const current = readFileSync(target, 'utf8');
 const expected = JSON.stringify(buildOpenApiDocument(), null, 2) + '\n';
 
 if (current !== expected) {
-  console.error('✗ docs/spec/openapi.json has drifted from @living-portfolio/core schemas!');
+  console.error('✗ docs/spec/openapi.json has drifted from @limn/core schemas!');
   console.error('Run "node scripts/generate-openapi" to update the committed specification.');
   process.exit(1);
 }

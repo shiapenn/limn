@@ -51,7 +51,7 @@ describe('Receipt Check Conformance (Task WP-1.1b)', () => {
 | Author | Implementer |
 | Task ID | WP-1.1 |
 | Evidence SHA | 34f984b |
-| CI run | https://github.com/shiapenn/living-portfolio/actions/runs/1 |
+| CI run | https://github.com/shiapenn/limn/actions/runs/1 |
 | Verified By | null |
 
 ---
@@ -83,7 +83,7 @@ describe('Receipt Check Conformance (Task WP-1.1b)', () => {
 | Author | Implementer |
 | Task ID | WP-1.1 |
 | Evidence SHA | 34f984b |
-| CI run | https://github.com/shiapenn/living-portfolio/actions/runs/1 |
+| CI run | https://github.com/shiapenn/limn/actions/runs/1 |
 | Verified By | null |
 
 ---
@@ -112,7 +112,7 @@ describe('Receipt Check Conformance (Task WP-1.1b)', () => {
 | Author | Implementer |
 | Task ID | WP-1.1b |
 | Evidence SHA | 34f984b |
-| CI run | https://github.com/shiapenn/living-portfolio/actions/runs/1 |
+| CI run | https://github.com/shiapenn/limn/actions/runs/1 |
 | Verified By | null |
 
 ---
@@ -155,7 +155,7 @@ Test Files  99 passed (99)
 | Author | Implementer |
 | Task ID | WP-1.1b |
 | Evidence SHA | 34f984b |
-| CI run | https://github.com/shiapenn/living-portfolio/actions/runs/1 |
+| CI run | https://github.com/shiapenn/limn/actions/runs/1 |
 | Verified By | null |
 
 ---
@@ -163,8 +163,8 @@ Test Files  99 passed (99)
 ## 2. CI Evidence
 ### 2.2 Verbatim Vitest Results per Package (Job 12345)
 \`\`\`
-@living-portfolio/ai:test:       Tests  4 passed (4)
-@living-portfolio/worker:test:       Tests  5 passed (5)
+@limn/ai:test:       Tests  4 passed (4)
+@limn/worker:test:       Tests  5 passed (5)
 \`\`\`
 
 ## 4. Files Touched
@@ -176,10 +176,10 @@ Test Files  99 passed (99)
     // Actual CI log: ai has 5 tests, worker has 4 tests (same numbers, but receipt has them swapped!)
     writeFileSync(
       fixtureLog,
-      `2026-10-22T03:47:42.000Z ##[group]@living-portfolio/ai:test\n` +
+      `2026-10-22T03:47:42.000Z ##[group]@limn/ai:test\n` +
       `2026-10-22T03:47:42.100Z Tests  5 passed (5)\n` +
       `2026-10-22T03:47:42.200Z ##[endgroup]\n` +
-      `2026-10-22T03:47:43.000Z ##[group]@living-portfolio/worker:test\n` +
+      `2026-10-22T03:47:43.000Z ##[group]@limn/worker:test\n` +
       `2026-10-22T03:47:43.100Z Tests  4 passed (4)\n` +
       `2026-10-22T03:47:43.200Z ##[endgroup]\n`,
       'utf8'
@@ -188,7 +188,7 @@ Test Files  99 passed (99)
     const res = runReceiptCheck([mockReceipt, '--skip-git', '--fixture-log', fixtureLog]);
     expect(res.status).toBe(1);
     expect(res.stderr).toContain('[VERBATIM-CHECK]');
-    expect(res.stderr).toContain('@living-portfolio/ai:test:       Tests  4 passed (4)');
+    expect(res.stderr).toContain('@limn/ai:test:       Tests  4 passed (4)');
   });
 
   it('passes check (b) when all lines in verbatim block exist in fixture CI log (no network fixture)', () => {
@@ -204,7 +204,7 @@ Test Files  99 passed (99)
 | Author | Implementer |
 | Task ID | WP-1.1b |
 | Evidence SHA | 34f984b |
-| CI run | https://github.com/shiapenn/living-portfolio/actions/runs/1 |
+| CI run | https://github.com/shiapenn/limn/actions/runs/1 |
 | Verified By | null |
 
 ---
@@ -246,7 +246,7 @@ Test Files  1 passed (1)
 | Author | Implementer |
 | Task ID | WP-1.1b |
 | Evidence SHA | 34f984b |
-| CI run | https://github.com/shiapenn/living-portfolio/actions/runs/1 |
+| CI run | https://github.com/shiapenn/limn/actions/runs/1 |
 | Verified By | null |
 
 ---
@@ -281,7 +281,7 @@ Any unverified text
 | Author | Implementer |
 | Task ID | PROC-1 |
 | Evidence SHA | 34f984b |
-| CI run | https://github.com/shiapenn/living-portfolio/actions/runs/1 |
+| CI run | https://github.com/shiapenn/limn/actions/runs/1 |
 | Verified By | null |
 
 ---
@@ -321,7 +321,7 @@ Any unverified text
 | Author | Implementer |
 | Task ID | PROC-1 |
 | Evidence SHA | 34f984b |
-| CI run | https://github.com/shiapenn/living-portfolio/actions/runs/1 |
+| CI run | https://github.com/shiapenn/limn/actions/runs/1 |
 | Verified By | null |
 
 ---
@@ -359,7 +359,7 @@ All receipt checks PASSED for A013.
 | Author | Implementer |
 | Task ID | PROC-1 |
 | Evidence SHA | 34f984b |
-| CI run | https://github.com/shiapenn/living-portfolio/actions/runs/1 |
+| CI run | https://github.com/shiapenn/limn/actions/runs/1 |
 | Verified By | null |
 
 ---
@@ -397,7 +397,7 @@ Incomplete output without passed line
 | Author | Implementer |
 | Task ID | PROC-1 |
 | Evidence SHA | 34f984b |
-| CI run | https://github.com/shiapenn/living-portfolio/actions/runs/1 |
+| CI run | https://github.com/shiapenn/limn/actions/runs/1 |
 | Verified By | null |
 
 ---

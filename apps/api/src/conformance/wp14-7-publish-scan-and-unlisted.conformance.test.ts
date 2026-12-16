@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createApp } from '../app.js';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
-import { MockModelProvider } from '@living-portfolio/ai';
+import { InMemoryPortfolioRepository } from '@limn/db';
+import { MockModelProvider } from '@limn/ai';
 import { mountBundledWeb } from '../adapter/bundled-web.js';
 
 describe('WP-14.7 Conformance: Server-side Publish Scan Enforcement & Unlisted Visibility (UX-57, UX-59)', () => {

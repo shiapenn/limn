@@ -12,7 +12,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 
 const CIPHER_PREFIX = 'enc:v1:';
-const DEV_FALLBACK_SEED = 'living-portfolio-dev-secrets-master-key-do-not-use-in-prod';
+const DEV_FALLBACK_SEED = 'limn-dev-secrets-master-key-do-not-use-in-prod';
 
 export const SECRET_KEY_INVALID_STATUS = 'Key invalid' as const;
 

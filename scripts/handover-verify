@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Living Portfolio Handover Verification Harness (`scripts/handover-verify`)
+ * Limn Handover Verification Harness (`scripts/handover-verify`)
  * Implements IAHP (P001) Section 6 (Entry routine) and Section 11 Step 2.
  *
  * Usage:
@@ -38,7 +38,7 @@ export function verifyHandover(filePathOrId, options = {}) {
   const content = readFileSync(absPath, 'utf8');
   const evidenceSha = validation.evidenceSha;
 
-  console.log(`=== Living Portfolio Handover Verification (${validation.id || relPath}) ===\n`);
+  console.log(`=== Limn Handover Verification (${validation.id || relPath}) ===\n`);
 
   // 2. Halt Condition 1: Check Git commit genealogy and docs-only drift
   if (!skipGit && evidenceSha) {

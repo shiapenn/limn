@@ -1,6 +1,6 @@
 export const PUBLIC_SCOPETABS_GALLERY_ENTRY = {
   pack: 'public' as const,
-  package: '@living-portfolio/ui-public',
+  package: '@limn/ui-public',
   name: 'ScopeTabs',
   variants: ['entry', 'everything'],
   gallerySampleId: 'gallery-pub-scope-tabs',

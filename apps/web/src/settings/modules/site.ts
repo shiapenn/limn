@@ -1,4 +1,4 @@
-import { z } from '@living-portfolio/core';
+import { z } from '@limn/core';
 import { renderActionBar, renderChoiceGroup, renderField, renderFormSection } from '../../primitives/index.js';
 import { WIZARD_STRINGS } from '../../strings.js';
 import type { SettingsModuleManifest } from '../registry.js';

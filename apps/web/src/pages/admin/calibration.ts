@@ -1,4 +1,4 @@
-import { loadConfig } from '@living-portfolio/config';
+import { loadConfig } from '@limn/config';
 import { escapeHtml } from '../../lib/html.js';
 import { ADMIN_API_CLIENT_SCRIPT } from '../../lib/admin-api-client.js';
 import { renderAdminShell, renderPageTemplate } from '../../layouts/admin-shell.js';

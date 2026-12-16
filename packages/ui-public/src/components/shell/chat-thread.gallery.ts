@@ -1,6 +1,6 @@
 export const PUBLIC_CHAT_THREAD_GALLERY_ENTRY = {
   pack: 'public' as const,
-  package: '@living-portfolio/ui-public',
+  package: '@limn/ui-public',
   name: 'ChatThread',
   variants: ['default', 'empty'],
   gallerySampleId: 'gallery-pub-chat-thread',
