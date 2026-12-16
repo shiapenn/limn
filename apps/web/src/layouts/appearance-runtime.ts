@@ -51,27 +51,39 @@ export const APPEARANCE_RUNTIME_JS = `
   }
 
   // Platform-owned declarative drifting-motes strand painter (ADR-027 Amendment 2, zero pack JS)
+  // Matches reference strand.js geometry: dedicated 64px left lane, marker at 26% height, entry-gathered motes.
   function createMotesPainter(strandCfg) {
     var rail = document.getElementById('pub-time-rail');
-    if (!rail || !strandCfg || strandCfg.kind !== 'motes') return null;
+    var host = document.getElementById('pub-track') || rail;
+    if (!host || !strandCfg || strandCfg.kind !== 'motes') return null;
     var sc = document.createElement('canvas');
     sc.id = 'pub-strand-canvas';
     sc.className = 'pub-strand-canvas';
     sc.setAttribute('aria-hidden', 'true');
     sc.setAttribute('data-strand-kind', 'motes');
-    rail.style.position = 'relative';
-    rail.prepend(sc);
+    sc.style.position = 'absolute';
+    sc.style.left = '0';
+    sc.style.top = '0';
+    sc.style.width = 'var(--pub-space-atmosphere)';
+    sc.style.height = '100%';
+    sc.style.pointerEvents = 'none';
+    host.style.position = 'relative';
+    host.prepend(sc);
+    if (rail) rail.classList.add('pub-has-strand');
     var ctx = sc.getContext('2d');
     if (!ctx) return null;
     var seed = 7;
     var rnd = function() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     var motes = [];
     for (var i = 0; i < 360; i++) {
+      var gathered = i < 100;
       motes.push({
         at: rnd(),
+        gathered: gathered,
+        entryIdx: i % 16,
         jitter: rnd() - 0.5,
         spread: rnd() < 0.1 ? 2.4 : 1,
-        size: Math.pow(rnd(), 2.4) * (i < 100 ? 9 : 6) + 1,
+        size: Math.pow(rnd(), 2.4) * (gathered ? 9 : 6) + 1,
         phase: rnd() * 7,
         rate: 0.2 + rnd() * 0.7,
       });
@@ -94,19 +106,32 @@ export const APPEARANCE_RUNTIME_JS = `
       return c;
     }
     return function paintStrand(time, energy, isDark) {
-      var rect = rail.getBoundingClientRect();
-      var w = Math.max(1, Math.floor(rect.width));
+      var rect = host.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = 64;
       var h = Math.max(1, Math.floor(rect.height));
-      if (sc.width !== w || sc.height !== h) { sc.width = w; sc.height = h; }
+      if (sc.width !== Math.floor(w * dpr) || sc.height !== Math.floor(h * dpr)) {
+        sc.width = Math.floor(w * dpr);
+        sc.height = Math.floor(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       var inkHex = strandCfg.ink && (isDark ? strandCfg.ink.dark : strandCfg.ink.light);
       if (!inkHex) return;
       var sp = getSprite(inkHex);
-      var marker = h * 0.36;
+      var marker = h * 0.26;
+      var nodes = host.querySelectorAll('[data-strata-node="entry"], .pub-node');
+      var entryYs = [];
+      for (var n = 0; n < nodes.length; n++) {
+        var nr = nodes[n].getBoundingClientRect();
+        if (nr.height > 0) entryYs.push(nr.top - rect.top + 14);
+      }
       var strandX = function(y) { return 32 + Math.sin(y * 0.026 + time * 0.31) * 4 + Math.sin(y * 0.071 - time * 0.47) * 2; };
       for (var j = 0; j < motes.length; j++) {
         var m = motes[j];
-        var base = m.at * h;
+        var base = (m.gathered && entryYs.length > 0)
+          ? (entryYs[m.entryIdx % entryYs.length] + m.jitter * 18)
+          : (m.at * h);
         var y = base + Math.sin(time * m.rate + m.phase) * 3;
         if (y < -20 || y > h + 20) continue;
         var near = Math.exp(-Math.pow((y - marker) / 40, 2));
