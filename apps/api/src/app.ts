@@ -23,6 +23,7 @@ import { createHealthRoutes } from './routes/health.js';
 import { createEntriesRoutes } from './routes/entries.js';
 import { createStructureRoutes } from './routes/structure.js';
 import { createAskRoutes } from './routes/ask.js';
+import { createAppearanceRoutes } from './routes/appearance.js';
 import { createTimelineRoutes } from './routes/timeline.js';
 import { createInboxRoutes } from './routes/inbox.js';
 import { createCalibrationRoutes } from './routes/calibration.js';
@@ -302,6 +303,10 @@ export function createApp(
   apiV1.use('/publish/now', auth.requireAdminMiddleware());
   apiV1.use('/publish/enrich', auth.requireAdminMiddleware());
   apiV1.route('/publish', createPublishRoutes(worker, repo, options?.queueManager));
+
+  // WP-19.3b: Appearance pack immutable asset serving + owner-authenticated validation
+  app.use('/api/settings/appearance/*', auth.requireAdminMiddleware());
+  app.route('/', createAppearanceRoutes());
 
   // Admin-only routes protected by default-deny auth middleware (Fix 1 / S1, S2)
   apiV1.use('/structure/*', auth.requireAdminMiddleware());

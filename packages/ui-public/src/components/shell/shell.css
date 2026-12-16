@@ -1375,6 +1375,67 @@
   .pub-menu-sheet[hidden] {
     display: none;
   }
+  .pub-appearance-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: var(--lp-core-z-base);
+    opacity: 0;
+    transition: opacity var(--pub-motion-duration-900) var(--pub-motion-easing-settle);
+  }
+  .pub-appearance-canvas[data-visible="true"] {
+    opacity: 1;
+  }
+  .pub-frame[data-appearance-active="true"] {
+    position: relative;
+    z-index: var(--lp-core-z-raised);
+  }
+  .pub-frame[data-appearance-visible="true"] {
+    background: transparent;
+  }
+  .pub-frame[data-appearance-visible="true"] :where(.pub-frame-story, .pub-header) {
+    background: color-mix(in srgb, var(--pub-color-surface-canvas) var(--pub-overlay-page), transparent);
+    transition: background var(--pub-motion-duration-900) var(--pub-motion-easing-settle);
+  }
+  :where(.pub-frame[data-appearance-visible="true"][data-travelling="true"]) :where(.pub-frame-story, .pub-header) {
+    background: color-mix(in srgb, var(--pub-color-surface-canvas) var(--pub-overlay-travelling), transparent);
+  }
+  .pub-frame[data-appearance-visible="true"] :where(.pub-time-rail, .pub-rail-panel, .pub-ask-panel) {
+    background: color-mix(in srgb, var(--pub-color-surface-canvas) var(--pub-overlay-side), transparent);
+  }
+  .pub-strand-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: var(--lp-core-z-base);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pub-appearance-canvas {
+      transition: none;
+    }
+  }
+  .pub-pause-motion-btn {
+    position: fixed;
+    bottom: var(--pub-space-stack-sm);
+    right: var(--pub-space-stack-sm);
+    z-index: var(--lp-core-z-overlay);
+    background: var(--pub-color-surface-canvas);
+    border: var(--pub-border-hairline) solid var(--pub-color-border-rule);
+    border-radius: var(--pub-radius-pill);
+    padding: var(--pub-space-stack-xs) var(--pub-space-stack-sm);
+    margin-inline-start: 0;
+  }
+  @media (max-width: 900px) {
+    :where(.pub-frame[data-timeline-open="true"]) ~ .pub-pause-motion-btn {
+      top: calc(38dvh + var(--pub-space-stack-sm));
+      bottom: auto;
+      right: var(--pub-space-stack-md);
+    }
+  }
   .pub-menu-sheet-scrim {
     position: fixed;
     inset: 0;

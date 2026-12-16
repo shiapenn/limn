@@ -38,6 +38,7 @@ import {
 import { registerAdminDevRoutes } from './routes/admin-dev-routes.js';
 import { registerPublicRoutes } from './routes/public-routes.js';
 import { deliveryMiddleware } from './middleware/delivery.js';
+import { APPEARANCE_RUNTIME_JS } from './layouts/appearance-runtime.js';
 
 export interface WebAppOptions {
   client?: LivingPortfolioClient | WebDataClient;
@@ -189,6 +190,15 @@ export function createWebApp(options?: WebAppOptions) {
     const previewPack: ThemePackV2 = { ...base, accent, density: (c.req.query('density') || base.density) as DensityChoice, radiusScale: (c.req.query('radius') || base.radiusScale) as RadiusScaleChoice, fontFamily: (c.req.query('font') || base.fontFamily) as VettedFontChoice };
     return c.body(buildThemePreviewCss(previewPack), 200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-store' });
   });
+
+  // WP-19.3b: opt-in Appearance runtime, fetched only when ?appearance=<pack> is present (zero default bytes)
+  app.get('/assets/js/appearance-runtime.js', (c) =>
+    c.body(APPEARANCE_RUNTIME_JS, 200, {
+      'Content-Type': 'text/javascript; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+      'X-Content-Type-Options': 'nosniff',
+    })
+  );
 
   app.get('/assets/css/:filename', async (c) => {
     const filename = c.req.param('filename');

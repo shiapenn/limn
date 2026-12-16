@@ -183,6 +183,15 @@ ${footerSlotHtml}          <div class="pub-footer-top">
       ${PUBLIC_SHELL_INTERACTION_SCRIPT}
       ${FOOTER_FIT_TEXT_SCRIPT}
 
+      // WP-19.3b: loader only; the runtime is fetched when ?appearance=<pack> is set (zero default cost)
+      (function() {
+        var p = new URLSearchParams(window.location.search).get('appearance');
+        if (!p || p === 'none' || !/^[a-z0-9-]+$/.test(p)) return;
+        var s = document.createElement('script');
+        s.src = '/assets/js/appearance-runtime.js';
+        document.head.appendChild(s);
+      })();
+
       document.addEventListener('click', function(ev) {
         const target = ev.target && ev.target.closest ? ev.target.closest('.pub-embed-load-btn') : null;
         if (!target) return;

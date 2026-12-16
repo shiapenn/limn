@@ -16,5 +16,6 @@ export * from './openapi/index.js';
 export * from './sdk/index.js';
 export * from './origin.js';
 export * from './ports/challenge-provider.js';
+export * from './appearance/index.js';
 export { parse as parseYaml } from 'yaml';
 export { z } from 'zod';

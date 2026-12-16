@@ -95,3 +95,15 @@ Every pack slot fails independently back to its platform default without breakin
 | Example packs (`examples/appearance/time-warp`, `editorial-grain`, `starter-template`) | ~200 LOC | Reference packs outside runtime bundle |
 
 **Required WP-19.3b tests:** schema canaries, 10 malicious manifest fixtures (path traversal `../`, remote URL, `url(` in ornaments, over-size, disallowed CSS property, resolution > 0.5, overlay < 30, `unsafe-eval`, invalid version, missing fields), shader compile failure fallback, slow-shader 24 ms watchdog downscale & disable, WCAG contrast rejection < 4.5:1, and `prefers-reduced-motion` / Pause motion persistence.
+
+## Round 7 Amendments (WP-19.3b)
+
+1. **Not Adopted — Reference No-Scroll Rule:** The reference Spacetime HTML disables vertical page scroll; the platform explicitly rejects this and keeps normal document scrolling (V101).
+2. **Declarative Strand Proposal:** Proposed in `docs/design/briefs/appearance-declarative-strand.md` (platform-owned painter configured by manifest `count`, `size`, `drift`, `ink`, zero pack JS; awaiting L decision before implementation). Scripted strands wait for contract v2.
+3. **Zip Upload Safety (Streaming):** Upload validation rejects absolute paths, `..`, symlinks, duplicate filenames, `> 8` files, and `> 256 KB` uncompressed total, enforced incrementally while reading (not after extraction).
+4. **Portable `colors.firstStop`:** `colors.firstStop` accepts either an absolute year (`1970..2100`) or an offset relative to the owner's earliest entry (`{ offsetYears: number }`).
+5. **Private Shader Compile Logs:** WebGL shader compile logs are visible only in the owner's Settings preview, never in public HTTP responses or public browser console logs.
+6. **Content-Hash Immutable Serving:** Active pack files are served at `/api/appearance/packs/:id/:hash/:file` with `Cache-Control: public, max-age=31536000, immutable`; the default `'none'` pack emits 0 bytes and makes 0 appearance requests.
+7. **Verification Matrix:** Covered by zero-request default network assertion, zip-slip/bomb unit fixtures, and deterministic frozen-time frame test (`?freeze_appearance=1` + `prefers-reduced-motion` + CI software-GL check).
+8. **WCAG 2.2.2 Pause Motion Control:** Whenever a pack is active on public pages, a keyboard-reachable `Pause motion` button is visible and remembered in `localStorage`.
+9. **Contrast Gate Wording:** The Settings UI retains the exact caveat beside the contrast result: *"The contrast gate at upload does not prove readability of the rendered shader."*
