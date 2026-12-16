@@ -316,19 +316,28 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     }
   }
 
+  var reelSheet = null;
+  try {
+    if (typeof CSSStyleSheet === 'function' && 'adoptedStyleSheets' in document) {
+      reelSheet = new CSSStyleSheet();
+      document.adoptedStyleSheets = [].concat(document.adoptedStyleSheets, [reelSheet]);
+    }
+  } catch (_) {}
+
   function alignTimelineReel() {
     var track = document.getElementById('pub-track');
     var nodes = document.getElementById('pub-nodes');
-    var handle = document.getElementById('pub-handle');
     if (!track || !nodes) return;
     var h = track.clientHeight;
     if (!h) return;
     var markerY = h * 0.26;
-    if (handle) handle.style.top = markerY.toFixed(1) + 'px';
     var readingNode = nodes.querySelector('[data-reading="true"], .reading') || nodes.querySelector('.pub-node');
     if (!readingNode) return;
     var dotOffset = readingNode.offsetTop + 13;
-    nodes.style.transform = 'translate3d(0, ' + (markerY - dotOffset).toFixed(1) + 'px, 0)';
+    var shift = (markerY - dotOffset).toFixed(1);
+    if (reelSheet) {
+      reelSheet.replaceSync('#pub-nodes { transform: translate3d(0, ' + shift + 'px, 0); }');
+    }
   }
   var pubTrackEl = document.getElementById('pub-track');
   if (pubTrackEl && typeof ResizeObserver === 'function') {
