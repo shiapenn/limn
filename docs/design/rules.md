@@ -5,10 +5,10 @@
 
 | Metric | Value |
 | --- | --- |
-| Accepted ADRs | 27 |
+| Accepted ADRs | 28 |
 | Superseded ADRs (excluded) | 1 |
-| Effective Rules | 45 |
-| Areas Covered | 15 |
+| Effective Rules | 46 |
+| Areas Covered | 16 |
 
 ## architecture
 
@@ -95,6 +95,12 @@
 | Rule | Requirement | Source ADR | Enforced By |
 | --- | --- | --- | --- |
 | `R-007-1` | Public neutrals stay strictly chroma-neutral (OKLCH chroma <= 0.01) with real self-hosted WOFF2 editorial fonts and CJK :lang(zh) support | [ADR-007](../adr/ADR-007-public-direction-quiet-editorial-neutral.md) | `packages/design-tokens/src/rules.test.ts` |
+
+## public-reference-parity
+
+| Rule | Requirement | Source ADR | Enforced By |
+| --- | --- | --- | --- |
+| `R-029-1` | Public shell, toggles, panels, as-of bar, and Ask chrome match the reference skin and motion contract; any difference must be registered in docs/design/parity-deviations.json. | [ADR-029](../adr/ADR-029-reference-supersedes.md) | `tests/e2e/wp19-4a-parity-harness.spec.ts` |
 
 ## security
 

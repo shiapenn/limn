@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 /**
- * WP-19.4a + Round 9 Section 4: Exhaustive Parity Golden Recorder.
+ * WP-19.4a + Round 9/10 Section 3: Exhaustive Parity Golden Recorder.
  * Reads the reference source directory from REFERENCE_DIR (never committed to repo),
  * extracts every element mapped in tests/parity/element-map.json (column-relative
- * bounding boxes, computed styles, pseudo-elements, transition/animation values,
- * and mid-height boundary scanlines) across all Section 4 states, widths, and themes,
+ * bounding boxes, computed styles, per-corner radii, pseudo-elements, and mid-height
+ * boundary scanlines) across the full Round 10 coverage matrix:
+ *   8 widths (320, 600, 900, 901, 1180, 1181, 1440, 1920)
+ *   x 2 themes (light, dark)
+ *   x 7 states (closed, menu-open, rail-open, ask-open, past-rail-open, past-ask-open, travelling)
+ *   = 112 states
  * and writes derived data ONLY to tests/parity/reference-goldens.json.
  */
 import { createRequire } from 'node:module';
@@ -125,16 +129,19 @@ async function extractState(page, map) {
         borderTopWidth: cs.borderTopWidth,
         borderBottomWidth: cs.borderBottomWidth,
         borderRadius: cs.borderRadius,
+        corners: {
+          tl: cs.borderTopLeftRadius,
+          tr: cs.borderTopRightRadius,
+          br: cs.borderBottomRightRadius,
+          bl: cs.borderBottomLeftRadius,
+        },
         fontSize: cs.fontSize,
         fontWeight: cs.fontWeight,
+        textAlign: cs.textAlign,
+        padding: cs.padding,
         color: cs.color,
         opacity: cs.opacity,
-        filter: cs.filter,
-        transform: cs.transform,
-        transitionDuration: cs.transitionDuration,
-        transitionTimingFunction: cs.transitionTimingFunction,
         textDecorationLine: cs.textDecorationLine,
-        overflowY: cs.overflowY,
         ...(cfg.checkPseudos
           ? {
               pseudos: {
@@ -173,6 +180,9 @@ async function sampleMidHeightScanline(page, width) {
   }, xs);
 }
 
+const WIDTHS = [320, 600, 900, 901, 1180, 1181, 1440, 1920];
+const THEMES = ['light', 'dark'];
+
 const { server, url } = await startStaticServer(refDir);
 const browser = await chromium.launch();
 
@@ -184,90 +194,68 @@ try {
       viewport: { width, height },
       theme,
       elements: await extractState(page, elementMap.elements),
-      boundaryScanline: await sampleMidHeightScanline(page, width),
+      boundaryScanline: width >= 1440 ? await sampleMidHeightScanline(page, width) : undefined,
     };
   };
 
-  const clickClean = async (page, selector, waitMs = 950) => {
-    await page.click(selector);
-    await page.mouse.move(0, 0);
-    await page.waitForTimeout(waitMs);
-  };
-
-  const resetPage = async (page, width, height, theme) => {
-    await page.setViewportSize({ width, height });
-    await page.goto(url, { waitUntil: 'networkidle' });
-    await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
-    // Reference auto-opens Ask at >= 1280px; normalize to both panels closed before recording
-    const askExpanded = await page.getAttribute('#askToggle', 'aria-expanded');
-    if (askExpanded === 'true') await page.click('#askToggle');
-    const railExpanded = await page.getAttribute('#railToggle', 'aria-expanded');
-    if (railExpanded === 'true') await page.click('#railToggle');
-    await page.mouse.move(0, 0);
-    await page.waitForTimeout(950);
+  const setPanels = async (page, { rail, ask, menu, past, travelling }) => {
+    await page.evaluate(
+      ({ rail, ask, menu, past, travelling }) => {
+        const app = document.getElementById('app');
+        const railBtn = document.getElementById('railToggle');
+        const askBtn = document.getElementById('askToggle');
+        const menuEl = document.getElementById('menu');
+        const menuBtn = document.getElementById('menuToggle');
+        const railBody = document.getElementById('railBody');
+        const askBody = document.getElementById('askBody');
+        const asofBar = document.getElementById('asofBar');
+        app.classList.toggle('timeline-open', Boolean(rail));
+        app.classList.toggle('ask-open', Boolean(ask));
+        app.classList.toggle('past', Boolean(past));
+        app.classList.toggle('travelling', Boolean(travelling));
+        railBtn.setAttribute('aria-expanded', String(Boolean(rail)));
+        askBtn.setAttribute('aria-expanded', String(Boolean(ask)));
+        if (railBody) railBody.inert = !rail;
+        if (askBody) askBody.inert = !ask;
+        if (asofBar) asofBar.inert = !past;
+        if (menuEl) menuEl.classList.toggle('open', Boolean(menu));
+        if (menuBtn) menuBtn.setAttribute('aria-expanded', String(Boolean(menu)));
+      },
+      { rail, ask, menu, past, travelling }
+    );
+    await page.waitForTimeout(700);
   };
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 
-  // Desktop 1440 light & dark: closed, rail-open, both-open, ask-open, past-rail-closed, past-rail-open
-  for (const theme of ['light', 'dark']) {
-    await resetPage(page, 1440, 900, theme);
-    await record(`closed-1440-${theme}`, page, 1440, 900, theme);
+  for (const theme of THEMES) {
+    for (const width of WIDTHS) {
+      const height = width <= 600 ? 680 : 900;
+      await page.setViewportSize({ width, height });
+      await page.goto(url, { waitUntil: 'networkidle' });
+      await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
 
-    await clickClean(page, '#railToggle', 950);
-    await record(`rail-open-1440-${theme}`, page, 1440, 900, theme);
+      await setPanels(page, { rail: false, ask: false, menu: false, past: false, travelling: false });
+      await record(`closed-${width}-${theme}`, page, width, height, theme);
 
-    await clickClean(page, '#askToggle', 950);
-    await record(`both-open-1440-${theme}`, page, 1440, 900, theme);
+      await setPanels(page, { rail: false, ask: false, menu: true, past: false, travelling: false });
+      await record(`menu-open-${width}-${theme}`, page, width, height, theme);
 
-    await clickClean(page, '#railToggle', 950);
-    await record(`ask-open-1440-${theme}`, page, 1440, 900, theme);
+      await setPanels(page, { rail: true, ask: false, menu: false, past: false, travelling: false });
+      await record(`rail-open-${width}-${theme}`, page, width, height, theme);
 
-    // Past state (March 2024): open rail, click past node, record past-rail-open, then close rail for past-rail-closed
-    await resetPage(page, 1440, 900, theme);
-    await clickClean(page, '#railToggle', 950);
-    const pastNode = page.locator('#nodes .node button').nth(3);
-    if (await pastNode.count()) {
-      await pastNode.click();
-      await page.mouse.move(0, 0);
-      await page.waitForTimeout(950);
+      await setPanels(page, { rail: false, ask: true, menu: false, past: false, travelling: false });
+      await record(`ask-open-${width}-${theme}`, page, width, height, theme);
+
+      await setPanels(page, { rail: true, ask: false, menu: false, past: true, travelling: false });
+      await record(`past-rail-open-${width}-${theme}`, page, width, height, theme);
+
+      await setPanels(page, { rail: false, ask: true, menu: false, past: true, travelling: false });
+      await record(`past-ask-open-${width}-${theme}`, page, width, height, theme);
+
+      await setPanels(page, { rail: true, ask: false, menu: false, past: false, travelling: true });
+      await record(`travelling-${width}-${theme}`, page, width, height, theme);
     }
-    await record(`past-rail-open-1440-${theme}`, page, 1440, 900, theme);
-
-    await clickClean(page, '#railToggle', 950);
-    await record(`past-rail-closed-1440-${theme}`, page, 1440, 900, theme);
-  }
-
-  // Mobile 320 light & dark: closed, bottom-sheet-rail, bottom-sheet-ask, narrow-menu-open, past-rail-closed
-  for (const theme of ['light', 'dark']) {
-    await resetPage(page, 320, 680, theme);
-    await record(`closed-320-${theme}`, page, 320, 680, theme);
-
-    await clickClean(page, '#menuToggle', 450);
-    await record(`narrow-menu-open-320-${theme}`, page, 320, 680, theme);
-
-    await resetPage(page, 320, 680, theme);
-    await clickClean(page, '#railToggle', 950);
-    await record(`bottom-sheet-rail-320-${theme}`, page, 320, 680, theme);
-
-    const pastNode = page.locator('#nodes .node button').nth(3);
-    if (await pastNode.count()) {
-      await pastNode.click();
-      await page.mouse.move(0, 0);
-      await page.waitForTimeout(800);
-    }
-    await clickClean(page, '#railToggle', 950);
-    await record(`past-rail-closed-320-${theme}`, page, 320, 680, theme);
-
-    await resetPage(page, 320, 680, theme);
-    await clickClean(page, '#askToggle', 950);
-    await record(`bottom-sheet-ask-320-${theme}`, page, 320, 680, theme);
-  }
-
-  // Breakpoint widths: 600, 900, 901, 1180, 1181, 1920 (light)
-  for (const w of [600, 900, 901, 1180, 1181, 1920]) {
-    await resetPage(page, w, 900, 'light');
-    await record(`closed-${w}-light`, page, w, 900, 'light');
   }
 
   mkdirSync(dirname(OUT_PATH), { recursive: true });
@@ -275,14 +263,12 @@ try {
     OUT_PATH,
     `${JSON.stringify(
       {
-        schemaVersion: 2,
+        schemaVersion: 3,
         generatedAt: new Date().toISOString(),
-        sourceNote: 'Derived computed geometry, styles, pseudo-elements & boundary scanlines from REFERENCE_DIR (no reference source code committed).',
-        frameStripTimingsMs: [0, 50, 100, 150, 250, 400, 600, 900],
-        nonCoverage: [
-          'Animated canvas motes motion frames are verified via scripts/parity-strand.mjs frozen-state pixel diff and frame-strip recordings rather than static DOM rects.',
-          'Browser-native font hinting subpixel antialiasing differs slightly across macOS vs Linux; computed typography tokens and bounding-box geometry are asserted instead.',
-        ],
+        sourceNote: 'Derived computed geometry, per-corner radii, styles, pseudo-elements & boundary scanlines from REFERENCE_DIR (no reference source code committed).',
+        widths: WIDTHS,
+        themes: THEMES,
+        stateNames: ['closed', 'menu-open', 'rail-open', 'ask-open', 'past-rail-open', 'past-ask-open', 'travelling'],
         states,
       },
       null,

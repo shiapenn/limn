@@ -1627,6 +1627,191 @@
         "registeredComponents": 30,
         "adrCount": 28
       }
+    },
+    {
+      "recordedAt": "2026-12-15",
+      "tokens": {
+        "core": {
+          "primitive": 35,
+          "semanticLight": 0,
+          "semanticDark": 0,
+          "component": 0,
+          "aliases": 0
+        },
+        "admin": {
+          "primitive": 206,
+          "semanticLight": 66,
+          "semanticDark": 66,
+          "component": 139,
+          "aliases": 49
+        },
+        "public": {
+          "primitive": 133,
+          "semanticLight": 31,
+          "semanticDark": 31,
+          "component": 85,
+          "aliases": 9
+        }
+      },
+      "budgets": {
+        "publicCssGzipBytes": 12588,
+        "publicFontsRawBytes": 73284,
+        "publicFontFaces": 2,
+        "adminEntryCssGzipBytes": 22727,
+        "editorJsGzipBytes": 147996
+      },
+      "governance": {
+        "registeredComponents": 30,
+        "adrCount": 28
+      }
+    },
+    {
+      "recordedAt": "2026-12-15",
+      "tokens": {
+        "core": {
+          "primitive": 35,
+          "semanticLight": 0,
+          "semanticDark": 0,
+          "component": 0,
+          "aliases": 0
+        },
+        "admin": {
+          "primitive": 206,
+          "semanticLight": 66,
+          "semanticDark": 66,
+          "component": 139,
+          "aliases": 49
+        },
+        "public": {
+          "primitive": 133,
+          "semanticLight": 31,
+          "semanticDark": 31,
+          "component": 85,
+          "aliases": 9
+        }
+      },
+      "budgets": {
+        "publicCssGzipBytes": 12588,
+        "publicFontsRawBytes": 73284,
+        "publicFontFaces": 2,
+        "adminEntryCssGzipBytes": 22929,
+        "editorJsGzipBytes": 149335
+      },
+      "governance": {
+        "registeredComponents": 37,
+        "adrCount": 29
+      }
+    },
+    {
+      "recordedAt": "2026-12-16",
+      "tokens": {
+        "core": {
+          "primitive": 35,
+          "semanticLight": 0,
+          "semanticDark": 0,
+          "component": 0,
+          "aliases": 0
+        },
+        "admin": {
+          "primitive": 206,
+          "semanticLight": 66,
+          "semanticDark": 66,
+          "component": 139,
+          "aliases": 49
+        },
+        "public": {
+          "primitive": 133,
+          "semanticLight": 31,
+          "semanticDark": 31,
+          "component": 85,
+          "aliases": 9
+        }
+      },
+      "budgets": {
+        "publicCssGzipBytes": 13512,
+        "publicFontsRawBytes": 73284,
+        "publicFontFaces": 2,
+        "adminEntryCssGzipBytes": 22929,
+        "editorJsGzipBytes": 149335
+      },
+      "governance": {
+        "registeredComponents": 37,
+        "adrCount": 29
+      }
+    },
+    {
+      "recordedAt": "2026-12-16",
+      "tokens": {
+        "core": {
+          "primitive": 35,
+          "semanticLight": 0,
+          "semanticDark": 0,
+          "component": 0,
+          "aliases": 0
+        },
+        "admin": {
+          "primitive": 206,
+          "semanticLight": 66,
+          "semanticDark": 66,
+          "component": 139,
+          "aliases": 49
+        },
+        "public": {
+          "primitive": 133,
+          "semanticLight": 31,
+          "semanticDark": 31,
+          "component": 85,
+          "aliases": 9
+        }
+      },
+      "budgets": {
+        "publicCssGzipBytes": 13554,
+        "publicFontsRawBytes": 73284,
+        "publicFontFaces": 2,
+        "adminEntryCssGzipBytes": 22929,
+        "editorJsGzipBytes": 149335
+      },
+      "governance": {
+        "registeredComponents": 38,
+        "adrCount": 29
+      }
+    },
+    {
+      "recordedAt": "2026-12-16",
+      "tokens": {
+        "core": {
+          "primitive": 35,
+          "semanticLight": 0,
+          "semanticDark": 0,
+          "component": 0,
+          "aliases": 0
+        },
+        "admin": {
+          "primitive": 206,
+          "semanticLight": 66,
+          "semanticDark": 66,
+          "component": 139,
+          "aliases": 49
+        },
+        "public": {
+          "primitive": 134,
+          "semanticLight": 31,
+          "semanticDark": 31,
+          "component": 103,
+          "aliases": 10
+        }
+      },
+      "budgets": {
+        "publicCssGzipBytes": 13932,
+        "publicFontsRawBytes": 73284,
+        "publicFontFaces": 2,
+        "adminEntryCssGzipBytes": 22929,
+        "editorJsGzipBytes": 149335
+      },
+      "governance": {
+        "registeredComponents": 38,
+        "adrCount": 29
+      }
     }
   ]
 }

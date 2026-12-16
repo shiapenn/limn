@@ -5,7 +5,7 @@ import { renderPublicTimeBanner } from '../components/feedback.js';
 import { formatMonthYear, STRINGS_EN } from '../strings.js';
 
 const ICON_SEND =
-  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V6m-5.5 5L12 5.5 17.5 11"/></svg>';
 
 const ICON_CLOCK =
   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
@@ -19,7 +19,15 @@ const ICON_MENU =
 const ICON_RSS =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>';
 
-export { ICON_CLOCK, ICON_ASK, ICON_MENU, ICON_RSS };
+const ICON_CLOSE =
+  '<svg class="pub-blob-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6l-12 12"/></svg>';
+
+export { ICON_CLOCK, ICON_ASK, ICON_MENU, ICON_RSS, ICON_CLOSE };
+
+export function renderCornerTogglesHtml(_frameCtx?: PublicFrameContext): string {
+  return `<button type="button" id="pub-timeline-trigger" data-c="Toggle" class="pub-blob-btn pub-blob-btn-left pub-panel-toggle" aria-label="Toggle time rail" aria-expanded="false" aria-controls="pub-time-rail-content" title="Time rail"><span class="pub-blob-glyph">${ICON_CLOCK}</span>${ICON_CLOSE}</button>
+    <button type="button" id="pub-ask-trigger" data-c="Toggle" class="pub-blob-btn pub-blob-btn-right pub-panel-toggle" aria-label="Toggle conversation panel" aria-expanded="false" aria-controls="pub-ask-panel-content" title="Ask"><span class="pub-blob-glyph">${ICON_ASK}</span>${ICON_CLOSE}</button>`;
+}
 
 export function extractEntryScopeSlug(activePath: string): string | null {
   const m = /^\/(?:work|writing|build)\/([^/?#]+)/.exec(activePath);
@@ -31,9 +39,10 @@ export function renderTimeBannerHtml(
   activePath: string = '/'
 ): string {
   const asOfInfo = frameCtx?.strataTimelineData?.asOfInfo ?? parseAsOfDate(frameCtx?.asOfParam);
-  if (!asOfInfo || !asOfInfo.valid) return '';
+  const isPast = Boolean(asOfInfo && asOfInfo.valid);
   const safePath = (frameCtx?.currentPath || activePath || '/').split('?')[0] || '/';
-  return renderPublicTimeBanner(formatMonthYear(asOfInfo.raw), safePath);
+  const label = isPast && asOfInfo ? formatMonthYear(asOfInfo.raw) : 'Today';
+  return renderPublicTimeBanner(label, safePath, { isPast });
 }
 
 export function renderTimeRailPanelHtml(
@@ -43,16 +52,18 @@ export function renderTimeRailPanelHtml(
   const currentPath = frameCtx?.currentPath || activePath || '/';
   const asOfInfo = frameCtx?.strataTimelineData?.asOfInfo ?? parseAsOfDate(frameCtx?.asOfParam);
   const isHistorical = Boolean(asOfInfo && asOfInfo.valid);
+  const dateLabel = isHistorical && asOfInfo ? formatMonthYear(asOfInfo.raw) : 'Today';
   const bodyHtml = renderVerticalStrataRailHtml(frameCtx?.strataTimelineData, currentPath);
-  const dotHtml = isHistorical ? '<span class="pub-strip-dot" aria-hidden="true"></span>' : '';
 
-  return `<aside id="pub-time-rail" data-c="Panel" data-panel="timeline" data-open="false" data-asof-active="${isHistorical ? 'true' : 'false'}" class="pub-side-panel pub-time-rail" aria-label="Time rail">
-    <div class="pub-side-panel-top pub-time-rail-top">
-      <button type="button" id="pub-timeline-trigger" class="pub-icon-btn pub-panel-toggle" aria-label="Toggle time rail" aria-expanded="false" aria-controls="pub-time-rail-content" title="Time rail">${ICON_CLOCK}${dotHtml}</button>
-      <h2 class="pub-side-panel-title">Time rail</h2>
-    </div>
-    <div id="pub-time-rail-content" class="pub-side-panel-body" hidden>
-      ${bodyHtml}
+  return `<aside id="pub-time-rail" data-c="SidePanel" data-panel="timeline" data-open="false" data-asof-active="${isHistorical ? 'true' : 'false'}" class="pub-side-panel pub-time-rail" aria-label="Timeline">
+    <div id="pub-time-rail-content" class="pub-time-rail-body" inert>
+      <div class="pub-rail-head">
+        <p class="pub-rail-head-kicker">You are in</p>
+        <strong id="pub-rail-date" class="pub-rail-head-date">${escapeHtml(dateLabel)}</strong>
+      </div>
+      <div class="pub-track" id="pub-track" data-c="TimeReel">
+        ${bodyHtml}
+      </div>
     </div>
   </aside>`;
 }
@@ -63,7 +74,7 @@ export function splitFacetValues(facets: Array<{ key: string; value: string }>):
     const key = String(f.key || '').trim();
     if (!key) continue;
     const parts = String(f.value || '')
-      .split(',')
+      .split(/[,+]/)
       .map((s) => s.trim())
       .filter(Boolean);
     if (parts.length === 0) continue;
@@ -98,42 +109,19 @@ export function renderAskPanelHtml(
       </div>`
     : '';
 
-  const formatFacetGroupLabel = (rawKey: string): string => {
-    const MAP: Record<string, string> = {
-      team_size: 'Team size',
-      database: 'Database',
-      role: 'Role',
-      domain: 'Domain',
-      timeframe: 'Timeframe',
-      stack: 'Stack',
-      scale: 'Scale',
-      region: 'Region',
-      language: 'Language',
-      outcome: 'Outcome',
-    };
-    const k = String(rawKey || '').trim().toLowerCase();
-    if (MAP[k]) return MAP[k];
-    const spaced = k.replace(/[_-]+/g, ' ').trim();
-    return spaced ? spaced.charAt(0).toUpperCase() + spaced.slice(1) : 'Detail';
-  };
   const groupedFacets = splitFacetValues(effectiveEntry?.facets ?? []);
   const hasFacets = groupedFacets.length > 0 && hasPublishedEntries;
-  const narrowingPopoverHtml = hasFacets
-    ? `<div id="pub-narrow-popover" class="pub-narrow-popover" role="dialog" aria-label="${escapeHtml(chatCopy.narrowPopoverTitle)}" hidden>
+  const narrowChipsHtml = hasFacets
+    ? `<div id="pub-narrow-chips" data-c="ValueChips" class="pub-narrow-chips" role="group" aria-label="${escapeHtml(chatCopy.narrowPopoverTitle)}">
         ${groupedFacets
-          .map(
-            (group) => `<fieldset class="pub-narrow-group">
-          <legend class="pub-narrow-key">${escapeHtml(formatFacetGroupLabel(group.key))}</legend>
-          ${group.values
-            .map(
-              (val, idx) => `<label class="pub-narrow-choice"><input type="checkbox" class="pub-narrow-checkbox" data-facet-key="${escapeHtml(group.key)}" data-facet-value="${escapeHtml(val)}" id="pub-narrow-${escapeHtml(group.key.replace(/[^a-z0-9]/gi, '_'))}-${idx}" /><span>${escapeHtml(val)}</span></label>`
+          .flatMap((group) =>
+            group.values.map(
+              (val) => `<button type="button" class="pub-narrow-chip" aria-pressed="false" data-facet-key="${escapeHtml(group.key)}" data-facet-value="${escapeHtml(val)}">${escapeHtml(val)}</button>`
             )
-            .join('\n          ')}
-        </fieldset>`
           )
           .join('\n        ')}
       </div>`
-    : '';
+    : `<div id="pub-narrow-chips" data-c="ValueChips" class="pub-narrow-chips" role="group" aria-label="${escapeHtml(chatCopy.narrowPopoverTitle)}"></div>`;
 
   const defaultPlaceholder = !hasPublishedEntries
     ? chatCopy.placeholderShort
@@ -150,38 +138,25 @@ export function renderAskPanelHtml(
 
   const initialSendReason = hasPublishedEntries ? chatCopy.composerDisabledBlank : chatCopy.composerDisabledEmpty;
 
-  return `<aside id="pub-ask-panel" data-c="Panel" data-panel="ask" data-open="false" data-has-entries="${hasPublishedEntries ? 'true' : 'false'}" data-asof-display="${escapeHtml(asOfDisplay)}" class="pub-side-panel pub-ask-panel" aria-label="Conversation panel"${scopeAttr} data-active-scope="${isEntryPage ? 'entry' : 'everything'}">
-    <div class="pub-side-panel-top pub-ask-panel-top">
-      <h2 class="pub-side-panel-title">Ask</h2>
-      <div class="pub-ask-head-actions">
-        <button type="button" id="pub-ask-new-conv" class="pub-text-btn" hidden>${escapeHtml(chatCopy.newConversation)}</button>
-        <button type="button" id="pub-ask-trigger" class="pub-icon-btn pub-panel-toggle" aria-label="Toggle conversation panel" aria-expanded="false" aria-controls="pub-ask-panel-content" title="Ask">${ICON_ASK}</button>
-      </div>
-    </div>
-    <div id="pub-ask-panel-content" class="pub-ask-panel-body" hidden inert>
+  return `<aside id="pub-ask-panel" data-c="SidePanel" data-panel="ask" data-open="false" data-has-entries="${hasPublishedEntries ? 'true' : 'false'}" data-asof-display="${escapeHtml(asOfDisplay)}" class="pub-side-panel pub-ask-panel" aria-label="Conversation panel"${scopeAttr} data-active-scope="${isEntryPage ? 'entry' : 'everything'}">
+    <div id="pub-ask-panel-content" class="pub-ask-panel-body" inert>
       <div class="pub-ask-context-bar">
-        ${scopeControlHtml}
         <div class="pub-ask-asof-row">
-          <div class="pub-ask-asof-meta">
-            <span class="pub-panel-label">${escapeHtml(chatCopy.asOfHeadingPrefix)}</span>
-            <span id="pub-ask-date-badge" class="pub-ask-asof-value">${escapeHtml(asOfDisplay)}</span>
-          </div>
-          <button type="button" id="pub-ask-change-date" class="pub-text-btn">Change</button>
+          <h2 class="pub-ask-head-title">${escapeHtml(chatCopy.asOfHeadingPrefix)}
+            <button type="button" id="pub-ask-date-badge" class="pub-ask-head-date-btn" title="Change viewing date">${escapeHtml(asOfDisplay)}</button>
+          </h2>
+          <button type="button" id="pub-ask-change-date" class="visually-hidden">Change</button>
         </div>
+        ${scopeControlHtml}
       </div>
       <div id="pub-ask-thread" data-c="ChatThread" role="log" aria-live="polite" aria-label="Conversation" class="pub-chat-thread">
         ${initialThreadHtml}
       </div>
       <div id="pub-ask-composer-wrap" data-c="Composer" class="pub-composer-wrap">
-        <div id="pub-narrow-echo" class="pub-narrow-echo" hidden>
-          <span id="pub-narrow-echo-text" class="pub-narrow-echo-text"></span>
-          <button type="button" id="pub-narrow-clear" class="pub-text-btn">${escapeHtml(chatCopy.narrowClear)}</button>
-        </div>
-        ${narrowingPopoverHtml}
+        ${narrowChipsHtml}
         <form id="pub-ask-panel-form" action="/" method="get" class="pub-composer">
           <input type="hidden" name="ask" value="1" />
-          <div id="pub-composer-toolbar" class="pub-composer-toolbar"${hasFacets ? '' : ' hidden'}>
-            ${hasFacets ? `<button type="button" id="pub-narrow-toggle" class="pub-text-btn" aria-expanded="false" aria-controls="pub-narrow-popover">${escapeHtml(chatCopy.narrowLabel)}</button>` : ''}
+          <div id="pub-composer-toolbar" class="pub-composer-toolbar" hidden>
             <span id="pub-ask-char-count" class="pub-composer-counter" hidden></span>
           </div>
           <div class="pub-composer-input-row">
@@ -242,6 +217,7 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
   var timeTrigger = document.getElementById('pub-timeline-trigger');
   var askTrigger = document.getElementById('pub-ask-trigger');
   var menuBtn = document.getElementById('pub-menu-btn');
+  var navMenu = document.getElementById('pub-nav-menu');
   var menuSheet = document.getElementById('pub-menu-sheet');
   var menuTimelineBtn = document.getElementById('pub-menu-timeline-btn');
   var menuAskBtn = document.getElementById('pub-menu-ask-btn');
@@ -253,8 +229,8 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
   var panelOpeners = { timeline: null, ask: null };
   var menuOpener = null;
 
-  function isOverlayViewport() { return window.innerWidth < 1024; }
-  function isSinglePushViewport() { return window.innerWidth >= 1024 && window.innerWidth < 1280; }
+  function isOverlayViewport() { return window.innerWidth <= 900; }
+  function isSinglePushViewport() { return window.innerWidth > 900 && window.innerWidth <= 1180; }
 
   function getFocusable(root) {
     if (!root) return [];
@@ -340,6 +316,51 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     }
   }
 
+  var reelSheet = null;
+  try {
+    if (typeof CSSStyleSheet === 'function' && 'adoptedStyleSheets' in document) {
+      reelSheet = new CSSStyleSheet();
+      document.adoptedStyleSheets = [].concat(document.adoptedStyleSheets, [reelSheet]);
+    }
+  } catch (_) {}
+
+  function alignTimelineReel() {
+    var track = document.getElementById('pub-track');
+    var nodes = document.getElementById('pub-nodes');
+    if (!track || !nodes) return;
+    var h = track.clientHeight;
+    if (!h) return;
+    var markerY = h * 0.26;
+    var readingNode = nodes.querySelector('[data-reading="true"], .reading') || nodes.querySelector('.pub-node');
+    if (!readingNode) return;
+    var dotOffset = readingNode.offsetTop + 13;
+    var shift = (markerY - dotOffset).toFixed(1);
+    if (reelSheet) {
+      reelSheet.replaceSync('#pub-nodes { transform: translate3d(0, ' + shift + 'px, 0); }');
+    }
+  }
+  var pubTrackEl = document.getElementById('pub-track');
+  if (pubTrackEl && typeof ResizeObserver === 'function') {
+    new ResizeObserver(alignTimelineReel).observe(pubTrackEl);
+  }
+  if (frame && typeof MutationObserver === 'function') {
+    new MutationObserver(function() {
+      if (frame.getAttribute('data-timeline-open') === 'true') alignTimelineReel();
+      if (navMenu) {
+        var menuOpen = navMenu.getAttribute('data-open') === 'true';
+        if (frame.getAttribute('data-menu-open') !== String(menuOpen)) {
+          frame.setAttribute('data-menu-open', String(menuOpen));
+        }
+      }
+    }).observe(frame, { attributes: true, attributeFilter: ['data-timeline-open', 'data-menu-open'] });
+  }
+  if (navMenu && frame && typeof MutationObserver === 'function') {
+    new MutationObserver(function() {
+      var menuOpen = navMenu.getAttribute('data-open') === 'true';
+      frame.setAttribute('data-menu-open', String(menuOpen));
+    }).observe(navMenu, { attributes: true, attributeFilter: ['data-open'] });
+  }
+
   function syncUI() {
     if (isSinglePushViewport() && state.timeline && state.ask) {
       var oldest = openStack[0] === 'ask' ? 'ask' : 'timeline';
@@ -349,34 +370,35 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     if (frame) {
       frame.setAttribute('data-timeline-open', state.timeline ? 'true' : 'false');
       frame.setAttribute('data-ask-open', state.ask ? 'true' : 'false');
+      frame.setAttribute('data-menu-open', state.menu ? 'true' : 'false');
     }
     if (timeRail) {
       timeRail.setAttribute('data-open', state.timeline ? 'true' : 'false');
       if (timeContent) {
-        if (state.timeline) { timeContent.removeAttribute('hidden'); timeContent.inert = false; }
-        else { timeContent.setAttribute('hidden', ''); timeContent.inert = true; }
+        timeContent.inert = !state.timeline;
       }
     }
     if (askPanel) {
       askPanel.setAttribute('data-open', state.ask ? 'true' : 'false');
       if (askContent) {
-        if (state.ask) { askContent.removeAttribute('hidden'); askContent.inert = false; }
-        else { askContent.setAttribute('hidden', ''); askContent.inert = true; }
+        askContent.inert = !state.ask;
       }
     }
     if (timeTrigger) timeTrigger.setAttribute('aria-expanded', state.timeline ? 'true' : 'false');
     if (askTrigger) askTrigger.setAttribute('aria-expanded', state.ask ? 'true' : 'false');
     if (scrim) {
-      var showScrim = isOverlayViewport() && (state.timeline || state.ask);
-      if (showScrim) scrim.removeAttribute('hidden');
-      else scrim.setAttribute('hidden', '');
+      scrim.setAttribute('hidden', '');
     }
-    if (menuSheet && menuBtn) {
-      if (state.menu) menuSheet.removeAttribute('hidden');
-      else menuSheet.setAttribute('hidden', '');
+    if (navMenu && menuBtn) {
+      navMenu.classList.toggle('open', state.menu);
+      navMenu.setAttribute('data-open', state.menu ? 'true' : 'false');
       menuBtn.setAttribute('aria-expanded', state.menu ? 'true' : 'false');
     }
+    if (menuSheet) {
+      menuSheet.setAttribute('hidden', '');
+    }
     syncOverlayAttrs();
+    if (state.timeline) alignTimelineReel();
   }
 
   function openPanel(which, trigger) {
@@ -395,8 +417,13 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     if (which === 'timeline') scrollSelectedStrataIntoView();
     var targetPanel = which === 'timeline' ? timeRail : askPanel;
     if (isOverlayViewport() && targetPanel) {
-      var focusables = getFocusable(targetPanel);
-      if (focusables.length) focusables[0].focus();
+      var focusOverlay = function() {
+        var focusables = getFocusable(targetPanel);
+        if (focusables.length) focusables[0].focus();
+      };
+      focusOverlay();
+      window.requestAnimationFrame(focusOverlay);
+      setTimeout(focusOverlay, 80);
     }
   }
 
@@ -422,12 +449,9 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
 
   function openMenu() {
     menuOpener = menuBtn;
-    state.timeline = false;
-    state.ask = false;
-    openStack = [];
     state.menu = true;
     syncUI();
-    var focusables = getFocusable(menuSheet);
+    var focusables = getFocusable(navMenu);
     if (focusables.length) focusables[0].focus();
   }
 
@@ -437,6 +461,13 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     if (restoreFocus && menuOpener && typeof menuOpener.focus === 'function') menuOpener.focus();
     menuOpener = null;
   }
+
+  document.addEventListener('click', function(e) {
+    if (!state.menu || !navMenu || !menuBtn) return;
+    if (!navMenu.contains(e.target) && !menuBtn.contains(e.target)) {
+      closeMenu(true);
+    }
+  });
 
   if (timeTrigger) {
     timeTrigger.addEventListener('click', function(e) {
@@ -512,6 +543,12 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
       openPanel('timeline', askChangeDateBtn);
     });
   }
+  var askDateBadgeBtn = document.getElementById('pub-ask-date-badge');
+  if (askDateBadgeBtn) {
+    askDateBadgeBtn.addEventListener('click', function() {
+      openPanel('timeline', askDateBadgeBtn);
+    });
+  }
 
   var askScopeBtns = askPanel ? Array.prototype.slice.call(askPanel.querySelectorAll('.pub-ask-scope-btn')) : [];
   var askInput = document.getElementById('pub-ask-panel-q');
@@ -519,15 +556,10 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
   var askSubmit = document.getElementById('pub-ask-panel-submit');
   var askSendReason = document.getElementById('pub-ask-send-reason');
   var askThread = document.getElementById('pub-ask-thread');
-  var askNewConvBtn = document.getElementById('pub-ask-new-conv');
   var askCharCount = document.getElementById('pub-ask-char-count');
   var composerToolbar = document.getElementById('pub-composer-toolbar');
-  var narrowToggle = document.getElementById('pub-narrow-toggle');
-  var narrowPopover = document.getElementById('pub-narrow-popover');
-  var narrowEcho = document.getElementById('pub-narrow-echo');
-  var narrowEchoText = document.getElementById('pub-narrow-echo-text');
-  var narrowClear = document.getElementById('pub-narrow-clear');
-  var narrowCheckboxes = askPanel ? Array.prototype.slice.call(askPanel.querySelectorAll('.pub-narrow-checkbox')) : [];
+  var narrowChipsWrap = document.getElementById('pub-narrow-chips');
+  var narrowChips = askPanel ? Array.prototype.slice.call(askPanel.querySelectorAll('.pub-narrow-chip')) : [];
 
   var askBusy = false;
   var threadItems = [];
@@ -546,7 +578,7 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
         if (composerToolbar) composerToolbar.removeAttribute('hidden');
       } else {
         askCharCount.setAttribute('hidden', '');
-        if (composerToolbar && (!narrowToggle || narrowToggle.hasAttribute('hidden'))) {
+        if (composerToolbar) {
           composerToolbar.setAttribute('hidden', '');
         }
       }
@@ -682,15 +714,10 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     if (!askThread || !hasPublishedEntries) return;
     askThread.innerHTML = '';
     visitorTurnCount = 0;
-    if (threadItems.length === 0) {
-      if (askNewConvBtn) askNewConvBtn.setAttribute('hidden', '');
-    } else {
-      threadItems.forEach(function(item) {
-        if (item.kind === 'message' && item.role === 'visitor') visitorTurnCount++;
-        askThread.appendChild(renderThreadItemNode(item));
-      });
-      if (askNewConvBtn) askNewConvBtn.removeAttribute('hidden');
-    }
+    threadItems.forEach(function(item) {
+      if (item.kind === 'message' && item.role === 'visitor') visitorTurnCount++;
+      askThread.appendChild(renderThreadItemNode(item));
+    });
     updateSendAvailability();
     scrollThreadToBottom();
   }
@@ -725,55 +752,12 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     } catch (_) {}
   }
 
-  if (askNewConvBtn) {
-    askNewConvBtn.addEventListener('click', function() {
-      threadItems = [];
-      visitorTurnCount = 0;
-      try { sessionStorage.removeItem(ASK_STORAGE_KEY); } catch (_) {}
-      renderThread();
+  narrowChips.forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      var pressed = chip.getAttribute('aria-pressed') === 'true';
+      chip.setAttribute('aria-pressed', pressed ? 'false' : 'true');
     });
-  }
-
-  function syncNarrowingUI() {
-    var selectedValues = [];
-    narrowCheckboxes.forEach(function(cb) {
-      if (cb.checked) selectedValues.push(cb.getAttribute('data-facet-value') || '');
-    });
-    if (narrowToggle) {
-      narrowToggle.textContent = selectedValues.length > 0 ? ('Narrow · ' + selectedValues.length) : 'Narrow';
-    }
-    if (narrowEcho && narrowEchoText) {
-      if (selectedValues.length > 0) {
-        narrowEchoText.textContent = 'Narrowed to ' + selectedValues.join(', ');
-        narrowEcho.removeAttribute('hidden');
-      } else {
-        narrowEchoText.textContent = '';
-        narrowEcho.setAttribute('hidden', '');
-      }
-    }
-  }
-
-  if (narrowToggle && narrowPopover) {
-    narrowToggle.addEventListener('click', function() {
-      var isOpen = !narrowPopover.hasAttribute('hidden');
-      if (isOpen) {
-        narrowPopover.setAttribute('hidden', '');
-        narrowToggle.setAttribute('aria-expanded', 'false');
-      } else {
-        narrowPopover.removeAttribute('hidden');
-        narrowToggle.setAttribute('aria-expanded', 'true');
-      }
-    });
-  }
-  narrowCheckboxes.forEach(function(cb) {
-    cb.addEventListener('change', syncNarrowingUI);
   });
-  if (narrowClear) {
-    narrowClear.addEventListener('click', function() {
-      narrowCheckboxes.forEach(function(cb) { cb.checked = false; });
-      syncNarrowingUI();
-    });
-  }
 
   askScopeBtns.forEach(function(btn) {
     btn.addEventListener('click', function() {
@@ -785,15 +769,11 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
       if (askInput && hasPublishedEntries) {
         askInput.setAttribute('placeholder', val === 'entry' ? 'Ask about this entry...' : 'Ask about this portfolio...');
       }
-      if (narrowToggle) {
+      if (narrowChipsWrap) {
         if (val === 'everything') {
-          narrowToggle.setAttribute('hidden', '');
-          if (narrowPopover) { narrowPopover.setAttribute('hidden', ''); narrowToggle.setAttribute('aria-expanded', 'false'); }
-          if (narrowEcho) narrowEcho.setAttribute('hidden', '');
+          narrowChipsWrap.setAttribute('hidden', '');
         } else {
-          narrowToggle.removeAttribute('hidden');
-          if (composerToolbar) composerToolbar.removeAttribute('hidden');
-          syncNarrowingUI();
+          narrowChipsWrap.removeAttribute('hidden');
         }
       }
       if (val !== lastContextScope) {
@@ -813,6 +793,11 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
       openPanel('ask', btn);
       if (askInput && !askInput.disabled) {
         try { askInput.focus({ preventScroll: true }); } catch (e) {}
+        setTimeout(function() {
+          if (askInput && !askInput.disabled) {
+            try { askInput.focus({ preventScroll: true }); } catch (e) {}
+          }
+        }, 50);
       }
     });
   });
@@ -839,10 +824,10 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
 
     var selectedFacets = {};
     if (activeScope === 'entry') {
-      narrowCheckboxes.forEach(function(cb) {
-        if (cb.checked) {
-          var k = cb.getAttribute('data-facet-key');
-          var v = cb.getAttribute('data-facet-value');
+      narrowChips.forEach(function(chip) {
+        if (chip.getAttribute('aria-pressed') === 'true') {
+          var k = chip.getAttribute('data-facet-key');
+          var v = chip.getAttribute('data-facet-value');
           if (k && v) {
             if (!selectedFacets[k]) selectedFacets[k] = [];
             selectedFacets[k].push(v);
@@ -974,7 +959,7 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
       }
     }
     if (e.key === 'Tab') {
-      var activeOverlay = state.menu ? menuSheet : (isOverlayViewport() ? (state.ask ? askPanel : (state.timeline ? timeRail : null)) : null);
+      var activeOverlay = state.menu ? navMenu : (isOverlayViewport() ? (state.ask ? askPanel : (state.timeline ? timeRail : null)) : null);
       if (!activeOverlay) return;
       var focusables = getFocusable(activeOverlay);
       if (!focusables.length) return;

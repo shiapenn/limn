@@ -55,8 +55,7 @@
     "sheet": { "token": "--pub-radius-sheet", "value": "26px 22px 0 0", "usage": "Mobile bottom sheet top corners (<= 900px)" },
     "composer": { "token": "--pub-radius-composer", "value": "26px", "usage": "Ask composer outer container" },
     "bubbleVisitor": { "token": "--pub-radius-bubble-visitor", "value": "20px 20px 5px 20px", "usage": "Visitor question bubble" },
-    "bubbleReply": { "token": "--pub-radius-bubble-reply", "value": "6px 24px 24px 24px", "usage": "Assistant answer bubble" },
-    "bubbleSuggest": { "token": "--pub-radius-bubble-suggest", "value": "22px 22px 22px 6px", "usage": "Owner-authored suggested prompt chip" }
+    "bubbleReply": { "token": "--pub-radius-bubble-reply", "value": "6px 24px 24px 24px", "usage": "Assistant answer bubble" }
   },
   "patterns": [
     {

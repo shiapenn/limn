@@ -1,12 +1,6 @@
 import { chunkMarkdown } from '@living-portfolio/core';
 import type { IPortfolioRepository } from './repository.js';
 
-export const SAMPLE_SUGGESTED_PROMPTS = [
-  'Why did you drop Redis for Postgres advisory locks?',
-  'What went wrong with the 2022 microservice split?',
-  'How did you keep local CPU embeddings fast on Arm64?',
-] as const;
-
 export interface SampleEntrySpec {
   slug: string;
   title: string;
@@ -193,7 +187,6 @@ export async function loadSampleContent(repo: IPortfolioRepository): Promise<{
   created: number;
   skipped: number;
   slugs: string[];
-  suggestedPrompts: readonly string[];
 }> {
   const existing = await repo.listEntries({ visibility: ['public', 'unlisted', 'private'] });
   const bySlug = new Map(existing.map((e) => [e.slug, e]));
@@ -304,7 +297,6 @@ export async function loadSampleContent(repo: IPortfolioRepository): Promise<{
     created,
     skipped,
     slugs: [...SAMPLE_ENTRY_SLUGS],
-    suggestedPrompts: SAMPLE_SUGGESTED_PROMPTS,
   };
 }
 

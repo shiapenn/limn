@@ -21,7 +21,7 @@ describe('WP-11.2 Conformance: Navigation Redesign & System States (20261020-UX-
     // 1. Verify Primary Navigation nav bar
     expect(html).toContain('aria-label="Primary navigation"');
     // Primary links in Spec order: Work, Writing, Build, Timeline, Ask
-    const navRegex = /<nav class="site-nav[^"]*"[^>]*>[\s\S]*?<div class="nav-links[^"]*">([\s\S]*?)<\/div>/;
+    const navRegex = /<nav class="site-nav[^"]*"[^>]*>[\s\S]*?<div[^>]*class="nav-links[^"]*"[^>]*>([\s\S]*?)<\/div>/;
     const match = html.match(navRegex);
     expect(match).toBeTruthy();
     const navContent = match![1];
@@ -61,17 +61,17 @@ describe('WP-11.2 Conformance: Navigation Redesign & System States (20261020-UX-
     // /work sets aria-current="page" on Work link
     const workRes = await app.request('/work');
     const workHtml = await workRes.text();
-    expect(workHtml).toContain('<a href="/work" aria-current="page">Work</a>');
+    expect(workHtml).toContain('<a href="/work" aria-current="page" class="pub-nav-link">Work</a>');
 
     // /writing sets aria-current="page" on Writing link
     const writingRes = await app.request('/writing');
     const writingHtml = await writingRes.text();
-    expect(writingHtml).toContain('<a href="/writing" aria-current="page">Writing</a>');
+    expect(writingHtml).toContain('<a href="/writing" aria-current="page" class="pub-nav-link">Writing</a>');
 
     // /build sets aria-current="page" on Build link
     const buildRes = await app.request('/build');
     const buildHtml = await buildRes.text();
-    expect(buildHtml).toContain('<a href="/build" aria-current="page">Build</a>');
+    expect(buildHtml).toContain('<a href="/build" aria-current="page" class="pub-nav-link">Build</a>');
 
     // /timeline and /ask redirect (301) to Home with panel query flags (V61)
     const timelineRes = await app.request('/timeline');
@@ -112,7 +112,7 @@ describe('WP-11.2 Conformance: Navigation Redesign & System States (20261020-UX-
     const html = await res.text();
     expect(html).toContain('Strata Core Engine');
     expect(html).toContain('Live site');
-    expect(html).toContain('<a href="/build" aria-current="page">Build</a>');
+    expect(html).toContain('<a href="/build" aria-current="page" class="pub-nav-link">Build</a>');
 
     // 2. Unknown slug -> 404 Not Found page
     const missingRes = await app.request('/build/non-existent-build-slug');
@@ -168,7 +168,7 @@ describe('WP-11.2 Conformance: Navigation Redesign & System States (20261020-UX-
     expect(freeformRes.status).toBe(200);
     const freeformHtml = await freeformRes.text();
     expect(freeformHtml).toContain('Reflections on Engineering');
-    expect(freeformHtml).toContain('<a href="/writing" aria-current="page">Writing</a>');
+    expect(freeformHtml).toContain('<a href="/writing" aria-current="page" class="pub-nav-link">Writing</a>');
   });
 
   it('[UX-13] supports all four outcome filters on /work and highlights the active chip', async () => {

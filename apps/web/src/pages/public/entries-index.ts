@@ -109,12 +109,8 @@ export async function renderWorkOrWritingPage(
       ? renderPublicEmptyState(mode)
       : renderPublicNoResultsState(mode, `/${mode}`);
 
-  const asOfBanner = asOfInfo && asOfInfo.valid && totalSectionEntries > 0
-    ? `<div class="as-of-banner pub-mb-md" role="status">
-         <span><strong>Viewing as of ${escapeHtml(asOfInfo.raw.slice(0, 10))}</strong> — Entries written after this date are excluded.</span>
-         <a href="${mode === 'work' ? '/work' : '/writing'}">Reset to present</a>
-       </div>`
-    : '';
+  // Single animated As-Of bar lives in public-shell.ts (.pub-asof); do not stack a second banner here.
+  const asOfBanner = '';
 
   const content = `
     <h1 class="pub-m-0">${escapeHtml(title)}</h1>
@@ -130,5 +126,5 @@ export async function renderWorkOrWritingPage(
     ` : (hasFiltersActive && totalSectionEntries > 0 ? renderPublicNoResultsState(mode, `/${mode}`) : emptyBlock)}
   `;
 
-  return renderLayout(title, `/${mode}`, content);
+  return renderLayout(title, `/${mode}`, content, { asOfParam });
 }

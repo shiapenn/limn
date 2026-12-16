@@ -327,7 +327,7 @@ test.describe('WP-19.0 Generic Invariants (I1-I6, Admin + Public, V34/V36)', () 
         await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
         if (state.shellAction === 'open-menu') {
           await page.click('#pub-menu-btn');
-          await page.locator('#pub-menu-sheet:not([hidden])').waitFor({ state: 'visible', timeout: 3000 });
+          await page.locator('#pub-nav-menu[data-open="true"]').waitFor({ state: 'visible', timeout: 3000 });
         }
 
         const res = await page.evaluate(

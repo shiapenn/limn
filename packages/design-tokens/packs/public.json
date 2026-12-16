@@ -52,6 +52,7 @@
       120,
       160,
       200,
+      250,
       300,
       320,
       350,
@@ -190,6 +191,7 @@
       "duration-fast": "120ms",
       "duration-panel": "160ms",
       "duration-base": "200ms",
+      "duration-250": "250ms",
       "duration-slow": "320ms",
       "duration-editorial": "480ms",
       "easing-standard": "cubic-bezier(0.2, 0, 0, 1)",
@@ -358,7 +360,25 @@
     "radius.composer": "26px",
     "radius.bubble-visitor": "20px 20px 5px 20px",
     "radius.bubble-reply": "6px 24px 24px 24px",
-    "radius.bubble-suggest": "22px 22px 22px 6px",
+    "z.content": "1",
+    "z.sheet": "2",
+    "z.toggles": "5",
+    "z.menu": "10",
+    "size.menu-theme-h": "46px",
+    "font.size-owner": "19px",
+    "font.size-owner-mobile": "17px",
+    "font.size-nav": "14.5px",
+    "font.size-menu-link": "17px",
+    "font.size-ask-mobile-head": "14px",
+    "font.size-ask-mobile-date": "18px",
+    "font.size-fine": "12px",
+    "font.size-node-title": "15px",
+    "font.weight-650": "650",
+    "space.menu-pad": "10px",
+    "space.menu-link-y": "11px",
+    "space.menu-link-x": "14px",
+    "space.menu-offset": "6px",
+    "motion.duration-250": "{primitive.motion.duration-250}",
     "motion.duration-300": "{primitive.motion.duration-300}",
     "motion.duration-350": "{primitive.motion.duration-350}",
     "motion.duration-450": "{primitive.motion.duration-450}",
@@ -418,6 +438,10 @@
       "overlay.side": {
         "aliasOf": "overlay.page",
         "reason": "Default side-column overlay is 100% solid base; appearance packs lower it independently"
+      },
+      "font.size-menu-link": {
+        "aliasOf": "font.size-owner-mobile",
+        "reason": "Narrow menu link size (17px) is semantically distinct from mobile owner title (17px)"
       }
     }
   },

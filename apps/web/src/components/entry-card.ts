@@ -112,7 +112,7 @@ export function renderEntryRow(entry: any, opts?: EntryRowOptions): string {
 
   return `<${tag} class="entry-row"${langAttr}>
   <div class="entry-row-top">
-    <a href="${href}" class="entry-title-link">${title}</a>
+    <a href="${href}" class="entry-title-link" data-pub-entry-title="true">${title}</a>
     <div class="entry-meta tabular-nums">
       ${dateLabel ? `${renderStrataDateGlyph(entry.valid_from, entry.written_at || rawDate, opts?.isHindsight ?? entry.is_hindsight)}<time datetime="${dateLabel}">${escapeHtml(formatMonthYear(rawDate))}</time>` : ''}
       ${levelBadge}

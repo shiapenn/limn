@@ -322,7 +322,7 @@ export function evaluateCssArchitecture({ rootDir = DEFAULT_ROOT, baseline } = {
       const zMatches = [...rule.body.matchAll(/\bz-index\s*:\s*([^;}\n]+)/gi)];
       for (const zm of zMatches) {
         const val = zm[1].trim().replace(/\s*!important$/i, '').trim();
-        if (val !== '0' && val !== 'auto' && !/^var\(--(?:lp-(?:core-)?)?z-/.test(val)) {
+        if (val !== '0' && val !== 'auto' && !/^var\(--(?:lp-(?:core-)?|pub-)?z-/.test(val)) {
           violations['no-literal-z-index'].push({
             file: relPath,
             line: rule.line,

@@ -32,9 +32,9 @@ test.describe('WP-19.1a/b Public Shell, Shared ThemeToggle, Header & Panels', ()
     const menuBtn = page.locator('#pub-menu-btn');
     await expect(menuBtn).toBeVisible();
     await menuBtn.click();
-    await expect(page.locator('#pub-menu-sheet')).toBeVisible();
+    await expect(page.locator('#pub-nav-menu[data-open="true"]')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.locator('#pub-menu-sheet')).toBeHidden();
+    await expect(page.locator('#pub-nav-menu')).toBeHidden();
     const focusedId = await page.evaluate(() => document.activeElement?.id);
     expect(focusedId).toBe('pub-menu-btn');
   });
@@ -65,15 +65,13 @@ test.describe('WP-19.1a/b Public Shell, Shared ThemeToggle, Header & Panels', ()
     await expect(page.locator('#pub-time-rail')).toHaveAttribute('data-open', 'true');
     await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'false');
 
-    // At 320px (< 1024px), overlay reached from menu sheet with scrim and Esc closes
+    // At 320px (<= 900px), bottom sheet opens from corner toggle without dark scrim and Esc closes (ADR-029)
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/', { waitUntil: 'load' });
-    await page.click('#pub-menu-btn');
-    await page.click('#pub-menu-ask-btn');
+    await page.click('#pub-ask-trigger');
     await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
-    await expect(page.locator('#pub-panel-scrim')).toBeVisible();
+    await expect(page.locator('#pub-panel-scrim')).toBeHidden();
     await page.keyboard.press('Escape');
     await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'false');
-    await expect(page.locator('#pub-panel-scrim')).toBeHidden();
   });
 });

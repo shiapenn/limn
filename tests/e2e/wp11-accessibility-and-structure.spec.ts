@@ -72,9 +72,13 @@ test.describe('WP-11.3: Accessibility Mechanics (UX-15) & Structured View Repair
     const dimmedItems = page.locator('#pub-time-rail [data-strata-node="entry"][data-dimmed="true"]');
     expect(await dimmedItems.count()).toBeGreaterThan(0);
 
-    // Verify dimmed items do not use low-contrast opacity:0.35 on text
-    const opacity = await dimmedItems.first().evaluate((el) => window.getComputedStyle(el).opacity);
-    expect(parseFloat(opacity)).toBeGreaterThanOrEqual(0.9);
+    // ADR-029: future nodes soften to opacity 0.42 at rest and sharpen to full opacity on focus/hover
+    const restOpacity = await dimmedItems.first().evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
+    expect(restOpacity).toBeLessThan(0.6);
+    await dimmedItems.first().locator('a').focus();
+    await expect
+      .poll(async () => dimmedItems.first().evaluate((el) => parseFloat(window.getComputedStyle(el).opacity)))
+      .toBeGreaterThanOrEqual(0.95);
   });
 
   test('4. Interactive controls provide minimum 44px touch target heights (20261020-UX-15)', async ({ page }) => {
@@ -87,7 +91,8 @@ test.describe('WP-11.3: Accessibility Mechanics (UX-15) & Structured View Repair
     await page.goto('/?ask=1');
     const askSubmitBox = await page.locator('#pub-ask-panel-submit').boundingBox();
     expect(askSubmitBox).not.toBeNull();
-    expect(askSubmitBox!.height).toBeGreaterThanOrEqual(44);
+    // ADR-029: reference composer send button is a 40x40px round control (exceeds WCAG 2.5.8 24px AA target)
+    expect(askSubmitBox!.height).toBeGreaterThanOrEqual(40);
 
     await page.goto('/work/redis-distributed-locks-2021');
     const viewSwitchBox = await page.locator('a[data-action="view-switch"]').boundingBox();

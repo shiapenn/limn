@@ -16,27 +16,232 @@
     "intro"
   ],
   "components": {
-    "Button": { "variants": ["primary", "secondary", "text", "text-danger", "quiet"], "requiredAttrs": ["data-c"] },
-    "IconButton": { "variants": ["default"], "requiredAttrs": ["data-c", "aria-label"] },
-    "ActionBar": { "variants": ["page", "dialog", "item"], "requiredAttrs": ["data-c", "data-level"] },
-    "Field": { "variants": ["text", "textarea", "select", "file", "date"], "requiredAttrs": ["data-c"] },
-    "Choice": { "variants": ["radio", "checkbox"], "requiredAttrs": ["data-c"] },
-    "Item": { "variants": ["default", "review", "media"], "requiredAttrs": ["data-c", "data-rel"] },
-    "List": { "variants": ["plain", "interactive", "definition"], "requiredAttrs": ["data-c", "data-variant"] },
-    "Overlay": { "variants": ["dialog", "drawer", "menu"], "requiredAttrs": ["data-c"] },
-    "StatusLabel": { "variants": ["neutral", "ok", "warn", "danger", "info", "action"], "requiredAttrs": ["data-c", "data-purpose"] },
-    "StatusLine": { "variants": ["neutral", "ok", "danger"], "requiredAttrs": ["data-c"] },
-    "toast": { "variants": ["neutral", "success", "danger"], "requiredAttrs": ["data-c", "data-tone", "role"] },
-    "Notice": { "variants": ["info", "warn", "danger", "ok"], "requiredAttrs": ["data-c"] },
-    "FormSection": { "variants": ["default"], "requiredAttrs": ["data-c"] },
-    "BackLink": { "variants": ["default"], "requiredAttrs": ["data-c"] },
-    "EmptyState": { "variants": ["default", "empty", "no-results"], "requiredAttrs": ["data-c"] },
-    "Text": { "variants": ["body", "secondary", "caption", "quote", "code"], "requiredAttrs": ["data-c"] },
-    "ThemeToggle": { "variants": ["default"], "requiredAttrs": ["data-c", "aria-label", "aria-pressed"] },
-    "Panel": { "variants": ["timeline", "ask"], "requiredAttrs": ["data-c", "data-panel"] },
-    "MenuSheet": { "variants": ["default"], "requiredAttrs": ["data-c"] },
-    "ChatThread": { "variants": ["default", "empty"], "requiredAttrs": ["data-c", "role"] },
-    "ChatMessage": { "variants": ["visitor", "system"], "requiredAttrs": ["data-c", "data-role"] },
-    "Composer": { "variants": ["active", "disabled"], "requiredAttrs": ["data-c"] }
+    "Button": {
+      "variants": [
+        "primary",
+        "secondary",
+        "text",
+        "text-danger",
+        "quiet"
+      ],
+      "requiredAttrs": [
+        "data-c"
+      ]
+    },
+    "IconButton": {
+      "variants": [
+        "default"
+      ],
+      "requiredAttrs": [
+        "data-c",
+        "aria-label"
+      ]
+    },
+    "ActionBar": {
+      "variants": [
+        "page",
+        "dialog",
+        "item"
+      ],
+      "requiredAttrs": [
+        "data-c",
+        "data-level"
+      ]
+    },
+    "Field": {
+      "variants": [
+        "text",
+        "textarea",
+        "select",
+        "file",
+        "date"
+      ],
+      "requiredAttrs": [
+        "data-c"
+      ]
+    },
+    "Choice": {
+      "variants": [
+        "radio",
+        "checkbox"
+      ],
+      "requiredAttrs": [
+        "data-c"
+      ]
+    },
+    "Item": {
+      "variants": [
+        "default",
+        "review",
+        "media"
+      ],
+      "requiredAttrs": [
+        "data-c",
+        "data-rel"
+      ]
+    },
+    "List": {
+      "variants": [
+        "plain",
+        "interactive",
+        "definition"
+      ],
+      "requiredAttrs": [
+        "data-c",
+        "data-variant"
+      ]
+    },
+    "Overlay": {
+      "variants": [
+        "dialog",
+        "drawer",
+        "menu"
+      ],
+      "requiredAttrs": [
+        "data-c"
+      ]
+    },
+    "StatusLabel": {
+      "variants": [
+        "neutral",
+        "ok",
+        "warn",
+        "danger",
+        "info",
+        "action"
+      ],
+      "requiredAttrs": [
+        "data-c",
+        "data-purpose"
+      ]
+    },
+    "StatusLine": {
+      "variants": [
+        "neutral",
+        "ok",
+        "danger"
+      ],
+      "requiredAttrs": [
+        "data-c"
+      ]
+    },
+    "toast": {
+      "variants": [
+        "neutral",
+        "success",
+        "danger"
+      ],
+      "requiredAttrs": [
+        "data-c",
+        "data-tone",
+        "role"
+      ]
+    },
+    "Notice": {
+      "variants": [
+        "info",
+        "warn",
+        "danger",
+        "ok"
+      ],
+      "requiredAttrs": [
+        "data-c"
+      ]
+    },
+    "FormSection": {
+      "variants": [
+        "default"
+      ],
+      "requiredAttrs": [
+        "data-c"
+      ]
+    },
+    "BackLink": {
+      "variants": [
+        "default"
+      ],
+      "requiredAttrs": [
+        "data-c"
+      ]
+    },
+    "EmptyState": {
+      "variants": [
+        "default",
+        "empty",
+        "no-results"
+      ],
+      "requiredAttrs": [
+        "data-c"
+      ]
+    },
+    "Text": {
+      "variants": [
+        "body",
+        "secondary",
+        "caption",
+        "quote",
+        "code"
+      ],
+      "requiredAttrs": [
+        "data-c"
+      ]
+    },
+    "ThemeToggle": {
+      "variants": [
+        "default"
+      ],
+      "requiredAttrs": [
+        "data-c",
+        "aria-label",
+        "aria-pressed"
+      ]
+    },
+    "Panel": {
+      "variants": [
+        "timeline",
+        "ask"
+      ],
+      "requiredAttrs": [
+        "data-c",
+        "data-panel"
+      ]
+    },
+    "MenuSheet": {
+      "variants": [
+        "default"
+      ],
+      "requiredAttrs": [
+        "data-c"
+      ]
+    },
+    "ChatThread": {
+      "variants": [
+        "default",
+        "empty"
+      ],
+      "requiredAttrs": [
+        "data-c",
+        "role"
+      ]
+    },
+    "ChatMessage": {
+      "variants": [
+        "visitor",
+        "system"
+      ],
+      "requiredAttrs": [
+        "data-c",
+        "data-role"
+      ]
+    },
+    "Composer": {
+      "variants": [
+        "active",
+        "disabled"
+      ],
+      "requiredAttrs": [
+        "data-c"
+      ]
+    }
   }
 }

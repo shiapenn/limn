@@ -340,4 +340,7 @@
 | `L081` | Admin Modules Jobs To Be Done | `active` | [jtbd-admin-modules.md](design/briefs/jtbd-admin-modules.md) | — |
 | `L-reference-gaps` | Reference Skin & Motion Gap Audit (WP-19.4a) | `active` | [reference-gaps.md](design/reference-gaps.md) | — |
 | `L-motion-spec` | Public Motion & Shape Specification (Generated) | `active` | [motion.md](design/motion.md) | — |
+| `L-adr-029` | ADR-029: Reference Supersedes Prior Public Layout & Control Decisions (WP-19.4b) | `active` | [ADR-029-reference-supersedes.md](adr/ADR-029-reference-supersedes.md) | — |
+| `L-asof-bar-brief` | Brief — Single As-Of Bar & Historical Date Notice Placement (WP-19.4b) | `active` | [asof-bar-single-notice.md](design/briefs/asof-bar-single-notice.md) | — |
+| `L-public-ref-components` | Public Reference Component Specifications (WP-19.4b) | `active` | [public-reference-components.md](design/briefs/public-reference-components.md) | — |
 

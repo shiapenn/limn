@@ -171,7 +171,7 @@ test.describe('WP-18.13d Manifest-Driven Contact Sheets Capture (Admin + Public 
         await page.goto(pub.route, { waitUntil: 'load' });
         if (pub.shellAction === 'open-menu') {
           await page.click('#pub-menu-btn');
-          await page.locator('#pub-menu-sheet:not([hidden])').waitFor({ state: 'visible', timeout: 3000 });
+          await page.locator('#pub-nav-menu[data-open="true"]').waitFor({ state: 'visible', timeout: 3000 });
         }
         const bg = await prepCleanShot(page, s.theme);
         const key = `${pub.id}:${s.width}`;

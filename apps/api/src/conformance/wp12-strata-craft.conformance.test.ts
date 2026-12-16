@@ -142,16 +142,16 @@ Always use transaction-scoped locks with pooling.`;
       expect(html).toContain('data-gap-months=');
     });
 
-    it('2. Section is encoded by marker shapes (circle, diamond, square) and meta text', async () => {
+    it('2. Section is encoded by data-section and editorial meta text (ADR-029)', async () => {
       const data = await buildStrataTimelineData(repo as any);
       const html = renderVerticalStrataRailHtml(data, '/');
 
       expect(html).toContain('data-section="work"');
-      expect(html).toContain('data-shape="circle"');
+      expect(html).toContain('Work, ');
       expect(html).toContain('data-section="writing"');
-      expect(html).toContain('data-shape="diamond"');
+      expect(html).toContain('Writing, ');
       expect(html).toContain('data-section="build"');
-      expect(html).toContain('data-shape="square"');
+      expect(html).toContain('Build, ');
     });
 
     it('3. Spacing tiers use tokenized classes with zero inline style attributes', async () => {
@@ -162,14 +162,14 @@ Always use transaction-scoped locks with pooling.`;
       expect(html).not.toContain('style="');
     });
 
-    it('4. Historical as_of highlights the viewing layer and shows Return to now', async () => {
+    it('4. Historical as_of highlights the reading layer and blurs future entries (ADR-029)', async () => {
       const data = await buildStrataTimelineData(repo as any, '2024-03-15T00:00:00Z');
       const html = renderVerticalStrataRailHtml(data, '/');
 
-      expect(html).toContain('March 2024');
-      expect(html).toContain('id="pub-return-now"');
+      expect(html).toContain('Writing, Mar 2024, reading');
       expect(html).toContain('data-viewing="true"');
-      expect(html).toContain('· Viewing');
+      expect(html).toContain('data-reading="true"');
+      expect(html).toContain('data-future="true"');
     });
 
     it('5. Keyboard navigation in Time rail supports ArrowUp/ArrowDown/Home/End/Enter', async () => {

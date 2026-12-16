@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { loadSampleContent, clearSampleContent, SAMPLE_SUGGESTED_PROMPTS, type IPortfolioRepository } from '@living-portfolio/db';
+import { loadSampleContent, clearSampleContent, type IPortfolioRepository } from '@living-portfolio/db';
 import type { AuthManager } from '../auth/security.js';
 import type { RuntimeSettingsState } from './settings.js';
 import type { RuntimeSettingsService } from '../settings/runtime-settings-service.js';
@@ -18,19 +18,11 @@ export function createSampleRoutes(
 
   router.post('/load', async (c) => {
     const res = await loadSampleContent(repo);
-    if (settingsState) {
-      (settingsState as any).suggestedPrompts = [...SAMPLE_SUGGESTED_PROMPTS];
-      if (settingsService) await settingsService.persistGroup('home');
-    }
     return c.json({ ok: true, ...res }, 200);
   });
 
   router.post('/clear', async (c) => {
     const res = await clearSampleContent(repo);
-    if (settingsState) {
-      (settingsState as any).suggestedPrompts = [];
-      if (settingsService) await settingsService.persistGroup('home');
-    }
     return c.json({ ok: true, ...res }, 200);
   });
 

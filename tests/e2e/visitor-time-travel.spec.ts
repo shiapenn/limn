@@ -6,7 +6,7 @@ test.describe.serial('WP-4.3: Time-Travel Correctness and Navigation Links (2026
 
     // Redirects to Home with Time rail open showing Today (V61, V99)
     await expect(page.locator('#pub-time-rail')).toHaveAttribute('data-open', 'true');
-    await expect(page.locator('#pub-time-status-date')).toContainText('Today');
+    await expect(page.locator('#pub-rail-date')).toContainText('Today');
 
     // Entries are visible
     const entries = page.locator('.entry-row');
@@ -15,7 +15,7 @@ test.describe.serial('WP-4.3: Time-Travel Correctness and Navigation Links (2026
 
     // Navigate with invalid date string (e.g., as_of=garbage-date) without crashing
     await page.goto('/timeline?as_of=garbage-date');
-    await expect(page.locator('#pub-time-status-date')).toContainText('Today');
+    await expect(page.locator('#pub-rail-date')).toContainText('Today');
     const presentEntries = page.locator('.entry-row');
     expect(await presentEntries.count()).toBeGreaterThan(0);
   });
@@ -86,10 +86,10 @@ test.describe.serial('WP-4.3: Time-Travel Correctness and Navigation Links (2026
     await entryLink.click();
     await expect(page).toHaveURL(new RegExp(`/work/redis-distributed-locks-2021\\?as_of=${encodedDate}`));
 
-    // 2. Entry detail renders sticky .as-of-banner and scoped ask pill trigger (no legacy inline form)
-    const stickyBanner = page.locator('.as-of-banner[role="status"]');
+    // 2. Entry detail renders single animated As-Of bar (#pub-asof-bar) and scoped ask pill trigger (ADR-029)
+    const stickyBanner = page.locator('#pub-time-banner[role="status"]');
     await expect(stickyBanner).toBeVisible();
-    await expect(stickyBanner).toContainText('Viewing as of 2022-06-01');
+    await expect(stickyBanner).toContainText('Viewing as it was in June 2022');
 
     const askTrigger = page.locator('aside.margin-rail [data-pub-open-ask="entry"]');
     await expect(askTrigger).toBeVisible();

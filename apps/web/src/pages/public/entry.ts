@@ -257,29 +257,11 @@ export async function renderEntryDetailPage(
       : '';
 
   let asOfBannerHtml = '';
-  if (asOfInfo) {
-    if (!asOfInfo.valid) {
-      asOfBannerHtml = `<div class="as-of-banner as-of-banner-sticky pub-mb-md" role="alert">
-        <span><strong>Invalid as-of date ("${escapeHtml(asOfInfo.raw)}")</strong> — Showing present revision.</span>
-        <a href="/work/${entry.slug}">Reset to present</a>
-      </div>`;
-    } else if (notYetWritten) {
-      asOfBannerHtml = `<div class="as-of-banner as-of-banner-sticky pub-mb-md" role="status">
-        <span><strong>Viewing as of ${escapeHtml(asOfInfo.raw.slice(0, 10))}</strong> — This entry had not yet been recorded as of this date. Showing original revision from ${escapeHtml(result.currentRevision.written_at.slice(0, 10))}.</span>
-        <div class="pub-row pub-mt-md">
-          <a href="/work/${entry.slug}">View present revision</a>
-          <a href="/timeline?as_of=${encodeURIComponent(asOfInfo.raw)}">Back to timeline</a>
-        </div>
-      </div>`;
-    } else {
-      asOfBannerHtml = `<div class="as-of-banner as-of-banner-sticky pub-mb-md" role="status">
-        <span><strong>Viewing as of ${escapeHtml(asOfInfo.raw.slice(0, 10))}</strong> — Showing the revision active as of this date${isHistoricalRevision ? ' (historical revision)' : ' (latest revision)'}.</span>
-        <div class="pub-row pub-mt-md">
-          <a href="/work/${entry.slug}">View present revision</a>
-          <a href="/timeline?as_of=${encodeURIComponent(asOfInfo.raw)}">Back to timeline</a>
-        </div>
-      </div>`;
-    }
+  if (asOfInfo && !asOfInfo.valid) {
+    asOfBannerHtml = `<div class="as-of-banner as-of-banner-sticky pub-mb-md" role="alert">
+      <span><strong>Invalid as-of date ("${escapeHtml(asOfInfo.raw)}")</strong> — Showing present revision.</span>
+      <a href="/work/${entry.slug}">Reset to present</a>
+    </div>`;
   }
 
   const zhSampleHtml =
@@ -335,6 +317,7 @@ export async function renderEntryDetailPage(
   return {
     status: 200,
     html: renderLayout(entry.title, `${activeSection}/${entry.slug}`, content, {
+      asOfParam,
       askEntryContext: {
         title: entry.title,
         href: `${activeSection}/${entry.slug}`,

@@ -158,22 +158,10 @@ export function renderVerticalStrataRailHtml(
   const safePath = currentPath && currentPath.startsWith('/') ? currentPath.split('?')[0] : '/';
   const asOfInfo = data?.asOfInfo ?? null;
   const isHistorical = Boolean(asOfInfo && asOfInfo.valid);
-  const activeDateLabel = isHistorical && asOfInfo ? formatMonthYear(asOfInfo.raw) : 'Today';
   const entries = data?.entries ?? [];
 
-  const returnNowHtml = isHistorical
-    ? `<a id="pub-return-now" href="${escapeHtml(safePath)}" class="pub-text-btn pub-time-return">Return to now</a>`
-    : '';
-
-  const statusHtml = `<div class="pub-time-status">
-    <span class="pub-time-status-label">Viewing this site as of</span>
-    <p id="pub-time-status-date" class="pub-time-status-date">${escapeHtml(activeDateLabel)}</p>
-    ${returnNowHtml}
-  </div>`;
-
   if (entries.length === 0) {
-    return `${statusHtml}
-      <div class="pub-empty-state">Your timeline appears once you publish.</div>`;
+    return `<div class="pub-empty-state">Your timeline appears once you publish.</div>`;
   }
 
   const asOfYm = isHistorical && asOfInfo ? asOfInfo.raw.slice(0, 7) : null;
@@ -183,56 +171,43 @@ export function renderVerticalStrataRailHtml(
     if (viewingIndex === -1) viewingIndex = entries.length - 1;
   }
 
-  const nowItemHtml = `<li class="pub-strata-item pub-strata-now-item" data-strata-node="now">
-    <a href="${escapeHtml(`${safePath}?timeline=1`)}" class="pub-strata-link pub-strata-now-link"${!isHistorical ? ' aria-current="true" data-viewing="true"' : ''} data-strata-focusable="true">
-      <span class="pub-strata-year" aria-hidden="true"></span>
-      <span class="pub-strata-spine" aria-hidden="true"><span class="pub-strata-marker pub-strata-marker-now"></span></span>
-      <span class="pub-strata-content"><span class="pub-strata-now-label">Now</span></span>
+  const nowDateLabel = formatMonthYear(new Date().toISOString().slice(0, 10)) || 'December 2026';
+  const nowItemHtml = `<li class="pub-node pub-strata-item${!isHistorical ? ' reading' : ''}" data-strata-node="now"${!isHistorical ? ' data-reading="true"' : ''}>
+    <a href="${escapeHtml(`${safePath}?timeline=1`)}" class="pub-strata-link pub-node-link"${!isHistorical ? ' aria-current="true" data-viewing="true"' : ''} data-strata-focusable="true">
+      <span class="pub-node-title pub-strata-title">Now</span>
+      <span class="pub-node-meta pub-strata-meta">${escapeHtml(nowDateLabel)}${!isHistorical ? ', reading' : ''}</span>
     </a>
   </li>`;
 
-  let lastYear: number | null = null;
   const entryItemsHtml = entries
     .map((entry, idx) => {
-      const showYear = entry.year !== lastYear;
-      lastYear = entry.year;
       const prev = idx > 0 ? entries[idx - 1] : null;
       const gapMonths = prev ? Math.max(0, (prev.year - entry.year) * 12 + (prev.month - entry.month)) : 0;
       const tier = idx === 0 ? 16 : quantizeSpacingTier(gapMonths);
       const hasGapLabel = idx > 0 && gapMonths >= 6;
-      const gapHtml = hasGapLabel
-        ? `<div class="pub-strata-gap pub-strata-gap-${tier}" data-gap-months="${gapMonths}">
-            <span class="pub-strata-year" aria-hidden="true"></span>
-            <span class="pub-strata-gap-spine" aria-hidden="true"></span>
-            <span class="pub-strata-gap-label">${escapeHtml(formatGapLabel(gapMonths))}</span>
-          </div>`
+      const gapLiHtml = hasGapLabel
+        ? `<li class="pub-gap pub-strata-gap-${tier}" aria-hidden="true" data-gap-months="${gapMonths}">${escapeHtml(formatGapLabel(gapMonths))}</li>\n`
         : '';
 
       const isViewing = idx === viewingIndex;
       const isAfterAsOf = Boolean(asOfYm && entry.yearMonth > asOfYm);
-      const shape = entry.section === 'build' ? 'square' : entry.section === 'writing' ? 'diamond' : 'circle';
       const secLabel = entry.section === 'build' ? 'Build' : entry.section === 'writing' ? 'Writing' : 'Work';
-      const metaText = `${secLabel} · ${entry.shortDate}${isViewing ? ' · Viewing' : ''}`;
+      const metaText = `${secLabel}, ${entry.shortDate}${isViewing ? ', reading' : ''}`;
       const href = `${safePath}?as_of=${encodeURIComponent(entry.asOfParam)}&timeline=1`;
       const itemGapClass = !hasGapLabel ? ` pub-strata-mt-${tier}` : '';
 
-      return `<li class="pub-strata-item${itemGapClass}" data-strata-node="entry" data-ym="${entry.yearMonth}" data-section="${entry.section}" data-shape="${shape}" data-dimmed="${isAfterAsOf}">
-        ${gapHtml}
-        <a href="${escapeHtml(href)}" class="pub-strata-link${isViewing ? ' is-viewing' : ''}"${isViewing ? ' aria-current="true" data-viewing="true"' : ''} data-strata-focusable="true" data-asof="${escapeHtml(entry.asOfParam)}">
-          <span class="pub-strata-year">${showYear ? entry.year : ''}</span>
-          <span class="pub-strata-spine" aria-hidden="true"><span class="pub-strata-marker" data-shape="${shape}">${renderMarkerSvg(shape, isViewing)}</span></span>
-          <span class="pub-strata-content">
-            <span class="pub-strata-title">${escapeHtml(entry.title)}</span>
-            <span class="pub-strata-meta">${escapeHtml(metaText)}</span>
-          </span>
+      return `${gapLiHtml}<li class="pub-node pub-strata-item${itemGapClass}${isViewing ? ' reading' : ''}${isAfterAsOf ? ' future' : ''}" data-strata-node="entry" data-ym="${entry.yearMonth}" data-section="${entry.section}" data-dimmed="${isAfterAsOf}"${isViewing ? ' data-reading="true"' : ''}${isAfterAsOf ? ' data-future="true"' : ''}>
+        <a href="${escapeHtml(href)}" class="pub-strata-link pub-node-link${isViewing ? ' is-viewing' : ''}"${isViewing ? ' aria-current="true" data-viewing="true"' : ''} data-strata-focusable="true" data-asof="${escapeHtml(entry.asOfParam)}">
+          <span class="pub-node-title pub-strata-title">${escapeHtml(entry.title)}</span>
+          <span class="pub-node-meta pub-strata-meta">${escapeHtml(metaText)}</span>
         </a>
       </li>`;
     })
     .join('\n');
 
-  return `${statusHtml}
-    <ol class="pub-strata-list" aria-label="Published timeline">
+  return `<ol class="pub-nodes pub-strata-list" id="pub-nodes" aria-label="Published timeline">
       ${nowItemHtml}
       ${entryItemsHtml}
-    </ol>`;
+    </ol>
+    <div class="pub-handle" id="pub-handle" role="slider" tabindex="0" aria-label="Viewing month" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>`;
 }

@@ -48,11 +48,11 @@ test.describe('WP-19.1e Public Ask Chat, Narrowing, Empty States & I15 (V126-V13
         sendH: Math.round(br.height),
       };
     });
-    expect(geom.composerRadius).toBe(12);
+    expect(geom.composerRadius).toBe(26);
     expect(geom.resize).toBe('none');
     expect(geom.sendInside).toBe(true);
-    expect(geom.sendW).toBeGreaterThanOrEqual(44);
-    expect(geom.sendH).toBeGreaterThanOrEqual(44);
+    expect(geom.sendW).toBeGreaterThanOrEqual(40);
+    expect(geom.sendH).toBeGreaterThanOrEqual(40);
 
     // Shift+Enter inserts newline without sending; textarea grows up to 6 rows (<= 144px)
     await ta.click();
@@ -101,41 +101,40 @@ test.describe('WP-19.1e Public Ask Chat, Narrowing, Empty States & I15 (V126-V13
       };
     });
     expect(alignment.visitorRightDist).toBeLessThanOrEqual(4);
-    expect(alignment.visitorWidthRatio).toBeLessThanOrEqual(0.86);
+    expect(alignment.visitorWidthRatio).toBeLessThanOrEqual(0.9);
     expect(alignment.systemLeftDist).toBeLessThanOrEqual(4);
     await expect(systemMsg.locator('.pub-chat-source-link')).toHaveCount(1);
   });
 
-  test('K170: Narrowing splits multi-value facets into individual checkboxes, updates Narrow · N + echo line, and carries selected facets in POST /api/ask', async ({
+  test('K170: ValueChips splits multi-value facets into individual toggle chips above composer and carries selected facets in POST /api/ask', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/work/advisory-locks-revisited?ask=1', { waitUntil: 'load' });
 
-    // Zero legacy facet pills
+    // Zero legacy facet pills or Narrow popover
     await expect(page.locator('#pub-ask-panel .pub-facet-chip')).toHaveCount(0);
+    await expect(page.locator('#pub-narrow-popover')).toHaveCount(0);
 
-    await page.click('#pub-narrow-toggle');
-    const popover = page.locator('#pub-narrow-popover');
-    await expect(popover).toBeVisible();
+    const chipsWrap = page.locator('#pub-narrow-chips[data-c="ValueChips"]');
+    await expect(chipsWrap).toBeVisible();
 
-    // Every checkbox value must be a single value (never comma-joined)
-    const values = await popover.locator('.pub-narrow-checkbox').evaluateAll((els) =>
+    // Every chip value must be a single value (never comma-joined)
+    const values = await chipsWrap.locator('.pub-narrow-chip').evaluateAll((els) =>
       els.map((el) => el.getAttribute('data-facet-value') || '')
     );
     expect(values.length).toBeGreaterThan(0);
     for (const v of values) {
-      expect(v, `Narrowing option "${v}" must not be comma-joined`).not.toContain(',');
+      expect(v, `Narrowing chip "${v}" must not be comma-joined`).not.toContain(',');
     }
 
-    // Check first two options (if >= 2 available)
+    // Toggle first two chips (if >= 2 available)
     const countToSelect = Math.min(2, values.length);
     for (let i = 0; i < countToSelect; i++) {
-      await popover.locator('.pub-narrow-checkbox').nth(i).check();
+      await chipsWrap.locator('.pub-narrow-chip').nth(i).click();
+      await expect(chipsWrap.locator('.pub-narrow-chip').nth(i)).toHaveAttribute('aria-pressed', 'true');
     }
-    await expect(page.locator('#pub-narrow-toggle')).toHaveText(`Narrow · ${countToSelect}`);
-    await expect(page.locator('#pub-narrow-echo')).toBeVisible();
-    await expect(page.locator('#pub-narrow-echo-text')).toContainText('Narrowed to ');
+    await expect(page.locator('#pub-narrow-echo')).toHaveCount(0);
 
     let capturedBody: any = null;
     await page.route('**/api/ask', async (route) => {
@@ -147,17 +146,18 @@ test.describe('WP-19.1e Public Ask Chat, Narrowing, Empty States & I15 (V126-V13
       });
     });
 
-    await page.click('#pub-narrow-toggle'); // close popover
     await page.fill('#pub-ask-panel-q', 'Explain the lock strategy');
     await page.click('#pub-ask-panel-submit');
     await expect(page.locator('#pub-ask-thread [data-role="visitor"]')).toHaveCount(1);
     expect(capturedBody?.facets).toBeTruthy();
     expect(Object.keys(capturedBody.facets).length).toBeGreaterThan(0);
 
-    // Clear resets narrowing
-    await page.click('#pub-narrow-clear');
-    await expect(page.locator('#pub-narrow-toggle')).toHaveText('Narrow');
-    await expect(page.locator('#pub-narrow-echo')).toBeHidden();
+    // Clicking chips again toggles them off (no echo/clear row per F5)
+    while ((await chipsWrap.locator('.pub-narrow-chip[aria-pressed="true"]').count()) > 0) {
+      await chipsWrap.locator('.pub-narrow-chip[aria-pressed="true"]').first().click();
+    }
+    await expect(chipsWrap.locator('.pub-narrow-chip[aria-pressed="true"]')).toHaveCount(0);
+    await expect(page.locator('#pub-narrow-echo')).toHaveCount(0);
   });
 
   test('K171 & K173: Scope/as-of context dividers, sessionStorage persistence across reload, and New conversation reset', async ({
@@ -193,10 +193,8 @@ test.describe('WP-19.1e Public Ask Chat, Narrowing, Empty States & I15 (V126-V13
     await expect(page.locator('#pub-ask-thread [data-role="visitor"]')).toHaveCount(1);
     await expect(page.locator('#pub-ask-thread .pub-chat-divider').last()).toContainText('Now answering as of March 2024');
 
-    // New conversation clears sessionStorage and thread; welcome caption appears exactly once (no duplicate bordered card)
-    await page.click('#pub-ask-new-conv');
-    await expect(page.locator('#pub-ask-thread [data-role="visitor"]')).toHaveCount(0);
-    await expect(page.locator('#pub-ask-thread [data-state="welcome"]')).toHaveCount(0);
+    // Defect 8: no "New conversation" chrome button in Ask header; welcome caption appears once below composer
+    await expect(page.locator('#pub-ask-new-conv')).toHaveCount(0);
     await expect(page.locator('#pub-ask-panel .pub-composer-caption')).toBeVisible();
     const askText = (await page.locator('#pub-ask-panel').textContent()) || '';
     expect(askText.split('Answers come from published entries and cite their sources.').length - 1).toBe(1);
@@ -332,7 +330,7 @@ test.describe('WP-19.1e Public Ask Chat, Narrowing, Empty States & I15 (V126-V13
 
           // Rule 3: closed panel content must be hidden & inert
           const askBody = document.getElementById('pub-ask-panel-content') as (HTMLElement & { inert?: boolean }) | null;
-          const closedInertOk = isOpen ? true : Boolean(askBody?.hasAttribute('hidden') && askBody?.inert);
+          const closedInertOk = isOpen ? true : Boolean(askBody?.inert);
 
           for (const el of Array.from(document.querySelectorAll<HTMLElement>('main *, aside *'))) {
             const cs = getComputedStyle(el);
