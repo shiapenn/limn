@@ -1,6 +1,6 @@
 export const PUBLIC_MENU_SHEET_GALLERY_ENTRY = {
   pack: 'public' as const,
-  package: '@living-portfolio/ui-public',
+  package: '@limn/ui-public',
   name: 'MenuSheet',
   variants: ['default'],
   gallerySampleId: 'gallery-pub-menu-sheet',

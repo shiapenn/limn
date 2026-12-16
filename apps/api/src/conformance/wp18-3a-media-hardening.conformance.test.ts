@@ -31,8 +31,8 @@ import {
   LocalVolumeMediaStorageAdapter,
   S3CompatibleMediaStorageAdapter,
 } from '../media/storage.js';
-import { loadConfig } from '@living-portfolio/config';
-import { MIGRATIONS } from '@living-portfolio/db';
+import { loadConfig } from '@limn/config';
+import { MIGRATIONS } from '@limn/db';
 
 const TEST_TOKEN = `lp_pat_${randomBytes(16).toString('hex')}`;
 

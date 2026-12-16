@@ -11,7 +11,7 @@
 
 ## 1. Overview and Versioning Policy (§19)
 
-The Living Portfolio follows [Semantic Versioning 2.0.0](https://semver.org/) for the application suite (`MAJOR.MINOR.PATCH`):
+Limn follows [Semantic Versioning 2.0.0](https://semver.org/) for the application suite (`MAJOR.MINOR.PATCH`):
 - **MAJOR:** Incompatible architectural shifts, breaking public API changes (`/api/v1` contract breaks), or mandatory manual schema interventions.
 - **MINOR:** Backward-compatible new features, profile extensions, or non-breaking API additions.
 - **PATCH:** Backward-compatible bug fixes, security patches, and performance optimizations.
@@ -52,12 +52,12 @@ The data tier is managed via **Drizzle ORM** migrations located in `packages/db/
 ### 3.1 Applying Migrations in Docker Deployments
 When using Docker Compose or container orchestrators, database migrations are applied either via a one-off migration task or during container startup:
 ```bash
-docker compose run --rm api pnpm --filter @living-portfolio/db db:migrate
+docker compose run --rm api pnpm --filter @limn/db db:migrate
 ```
 
 ### 3.2 Applying Migrations in Source / Local Deployments
 ```bash
-pnpm --filter @living-portfolio/db db:migrate
+pnpm --filter @limn/db db:migrate
 ```
 
 ### 3.3 Zero-Downtime Migration Principles
@@ -106,7 +106,7 @@ Because migrations are forward-only, database rollbacks depend on the nature of 
 
 | Symptom | Root Cause | Resolution |
 | --- | --- | --- |
-| API exits at boot with `SchemaVersionMismatchError` | Pending database migrations | Run `pnpm --filter @living-portfolio/db db:migrate` before launching API. |
+| API exits at boot with `SchemaVersionMismatchError` | Pending database migrations | Run `pnpm --filter @limn/db db:migrate` before launching API. |
 | Vector similarity queries fail with dimension error | Mismatch between model dimension and `pgvector` column | Verify `EMBEDDING_DIMENSION` in `.env` matches the active vector index. |
 | Session invalidation after upgrade | `SESSION_SECRET` was rotated or changed | Re-authenticate with owner credentials at `/admin/login`. |
 | 500 on admin actions due to CSRF token | Cached client bundle with stale session storage | Refresh browser cache and re-login to regenerate CSRF tokens. |

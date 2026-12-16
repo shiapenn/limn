@@ -1,10 +1,10 @@
-import { loadConfig } from '@living-portfolio/config';
-import { CORE_CSS_FILENAME, DEFAULT_ACCENT_CSS_FILENAME } from '@living-portfolio/ui-core';
+import { loadConfig } from '@limn/config';
+import { CORE_CSS_FILENAME, DEFAULT_ACCENT_CSS_FILENAME } from '@limn/ui-core';
 import {
   ADMIN_CSS_FILENAME,
   ADMIN_EDITOR_CSS_FILENAME,
   ADMIN_GALLERY_CSS_FILENAME,
-} from '@living-portfolio/ui-admin';
+} from '@limn/ui-admin';
 import { escapeHtml } from '../lib/html.js';
 import { ADMIN_API_CLIENT_SCRIPT } from '../lib/admin-api-client.js';
 import { renderButton, renderIcon, renderIconButton, renderIconSprite, renderPageHeader, type IconName } from '../primitives/index.js';
@@ -244,7 +244,7 @@ export function renderAdminShell(
   options?: AdminShellOptions
 ): string {
   const cfg = loadConfig();
-  const siteName = options?.siteName || cfg.PUBLIC_SITE_NAME || 'Living Portfolio';
+  const siteName = options?.siteName || cfg.PUBLIC_SITE_NAME || 'Limn';
   const theme = options?.initialTheme === 'dark' ? 'dark' : 'light';
   const isAuth = options?.authenticated !== false;
   const nonceAttr = options?.nonce ? ` nonce="${escapeHtml(options.nonce)}"` : '';

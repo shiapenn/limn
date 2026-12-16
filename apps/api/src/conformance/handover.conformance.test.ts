@@ -84,16 +84,16 @@ describe('Handover Protocol Conformance (IAHP Section 11 Step 2, HO-1)', () => {
 
 **Start prompt (give this to the new session):**
 
-> You are taking over the Living Portfolio implementation. Read \`docs/handovers/H001-wp1-gate-1b-closure-and-wp2-kickoff.md\`, then \`docs/plans/execution-protocol.md\`, and nothing else. Do not explore the repo. Run \`pnpm handover:verify H001\`. If any halt condition in section 8 applies, stop and report it to L. Otherwise execute Immediate Next Action 1 in section 4. Follow the execution protocol exactly: one task per PR, tests included, Rebase and merge, receipt as a file, no edits to earlier reports.
+> You are taking over the Limn implementation. Read \`docs/handovers/H001-wp1-gate-1b-closure-and-wp2-kickoff.md\`, then \`docs/plans/execution-protocol.md\`, and nothing else. Do not explore the repo. Run \`pnpm handover:verify H001\`. If any halt condition in section 8 applies, stop and report it to L. Otherwise execute Immediate Next Action 1 in section 4. Follow the execution protocol exactly: one task per PR, tests included, Rebase and merge, receipt as a file, no edits to earlier reports.
 
 ## 1. Mission and constitution
-- **Objective:** The Living Portfolio is an open-source, self-hosted portfolio with zero hardcoded literals.
+- **Objective:** Limn is an open-source, self-hosted portfolio with zero hardcoded literals.
 - **Non-negotiables:** Zero hardcoding, strict HTTP API decoupling, reproducible local verification gates.
 
 ## 2. Source-of-truth map
 | Topic | Where | How to query |
 | --- | --- | --- |
-| Product spec | \`docs/spec/The_Living_Portfolio_Open_Source_Spec.md\` | Read by section number |
+| Product spec | \`docs/spec/The_Limn_Open_Source_Spec.md\` | Read by section number |
 | Execution protocol | \`docs/plans/execution-protocol.md\` | Read in full |
 
 ## 3. Phase ledger

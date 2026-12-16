@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
-import { BudgetGovernor, MockModelProvider, OpenAICompatibleProvider } from '@living-portfolio/ai';
+import { InMemoryPortfolioRepository } from '@limn/db';
+import { BudgetGovernor, MockModelProvider, OpenAICompatibleProvider } from '@limn/ai';
 import { PortfolioWorker } from './worker.js';
 import { msUntilNextUtcMidnight, scheduleUtcMidnightReset } from './index.js';
 

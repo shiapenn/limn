@@ -1,4 +1,4 @@
-import { ADMIN_DATETIME_FORMATTER_SCRIPT, formatAdminDate, formatAdminDateTime } from '@living-portfolio/ui-core';
+import { ADMIN_DATETIME_FORMATTER_SCRIPT, formatAdminDate, formatAdminDateTime } from '@limn/ui-core';
 import { escapeHtml } from '../../lib/html.js';
 import { renderAdminShell, renderPageTemplate } from '../../layouts/admin-shell.js';
 import { ADMIN_API_CLIENT_SCRIPT } from '../../lib/admin-api-client.js';

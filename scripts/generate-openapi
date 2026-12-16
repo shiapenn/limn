@@ -7,4 +7,4 @@ const ROOT = resolve(import.meta.dirname, '..');
 const target = resolve(ROOT, 'docs/spec/openapi.json');
 const doc = buildOpenApiDocument();
 writeFileSync(target, JSON.stringify(doc, null, 2) + '\n', 'utf8');
-console.log('✓ Generated docs/spec/openapi.json from @living-portfolio/core Zod schemas.');
+console.log('✓ Generated docs/spec/openapi.json from @limn/core Zod schemas.');

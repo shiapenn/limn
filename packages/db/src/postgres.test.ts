@@ -77,7 +77,7 @@ describe('Postgres Scaffolding & Migration Harness Unit Verification (Fix 7, P2,
     };
 
     await expect(assertSchemaVersion(mockClient)).rejects.toThrow(
-      "Database schema version mismatch or uninitialized. Expected '0.1.0', found 'none'. Refusing to start. Run 'pnpm --filter @living-portfolio/db migrate' to apply pending migrations."
+      "Database schema version mismatch or uninitialized. Expected '0.1.0', found 'none'. Refusing to start. Run 'pnpm --filter @limn/db migrate' to apply pending migrations."
     );
   });
 
@@ -87,7 +87,7 @@ describe('Postgres Scaffolding & Migration Harness Unit Verification (Fix 7, P2,
     };
 
     await expect(assertSchemaVersion(mockClient)).rejects.toThrow(
-      "Database schema version mismatch or uninitialized. Expected '0.1.0', found '0.0.9'. Refusing to start. Run 'pnpm --filter @living-portfolio/db migrate' to apply pending migrations."
+      "Database schema version mismatch or uninitialized. Expected '0.1.0', found '0.0.9'. Refusing to start. Run 'pnpm --filter @limn/db migrate' to apply pending migrations."
     );
   });
 

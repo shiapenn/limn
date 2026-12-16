@@ -13,7 +13,7 @@
 
 Architecture Decision Records (ADRs) capture significant architectural decisions along with their context, trade-offs, and consequences. ADRs serve as a permanent, immutable record of engineering choices, preventing the re-derivation of settled decisions and providing transparent historical reasoning for maintainers and contributors.
 
-In The Living Portfolio, foundational architectural shifts require an ADR before implementation commences.
+In Limn, foundational architectural shifts require an ADR before implementation commences.
 
 ---
 
@@ -21,7 +21,7 @@ In The Living Portfolio, foundational architectural shifts require an ADR before
 
 | ADR ID | Title | Status | Date | Primary Scope | Document Link |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`P002`** | API Boundary and Web Decoupling | `Accepted` | 2026-11-02 | Decoupling the frontend web application from the backend database; establishing the `/api/v1` HTTP contract and generated `@living-portfolio/client`. | [`P002-api-boundary-and-web-decoupling-adr.md`](plans/P002-api-boundary-and-web-decoupling-adr.md) |
+| **`P002`** | API Boundary and Web Decoupling | `Accepted` | 2026-11-02 | Decoupling the frontend web application from the backend database; establishing the `/api/v1` HTTP contract and generated `@limn/client`. | [`P002-api-boundary-and-web-decoupling-adr.md`](plans/P002-api-boundary-and-web-decoupling-adr.md) |
 | **`P003`** | Hosting Provider Evaluation & Staging Architecture | `Accepted` | 2026-11-02 | Evaluation of hosting platforms (Render, Fly.io, Railway, VPS), selecting container-by-digest deployments, automated staging CD, and persistent pgvector storage. | [`P003-hosting-provider-evaluation-and-staging-architecture-adr.md`](plans/P003-hosting-provider-evaluation-and-staging-architecture-adr.md) |
 | **`DR-AUD-001`** | Audit Tracking & Continuous Conformance Protocol | `Accepted` | 2026-10-21 | Establishing the machine-readable audit register (`register.yml`), mandatory regression probes, and CI conformance gates. | [`DR-AUD-001.md`](governance/DR-AUD-001.md) |
 

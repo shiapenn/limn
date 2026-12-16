@@ -17,7 +17,7 @@ import type {
   TopologyReport,
   Visibility,
   SectionId,
-} from '@living-portfolio/core';
+} from '@limn/core';
 import type {
   IPortfolioRepository,
   SearchResult,

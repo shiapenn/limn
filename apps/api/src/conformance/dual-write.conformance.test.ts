@@ -14,7 +14,7 @@ import { createApp } from '../app.js';
 import {
   InMemoryPortfolioRepository,
   DualWritePortfolioRepository,
-} from '@living-portfolio/db';
+} from '@limn/db';
 
 describe('API Dual-Write Harness & Shadow Metrics Conformance (Fix 8, Fix 10, OSR-15)', () => {
   const bootstrapToken = 'test_admin_token_dual_write_001';

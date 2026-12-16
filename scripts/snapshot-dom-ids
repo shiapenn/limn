@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Living Portfolio DOM-ID, Test-Hook, and Asserted-String Baseline Guard (`scripts/snapshot-dom-ids`)
+ * Limn DOM-ID, Test-Hook, and Asserted-String Baseline Guard (`scripts/snapshot-dom-ids`)
  * WP-15.0: Renders every page with fixture data and records every element `id`, `data-testid`,
  * and `data-*` attribute hook, plus user-visible strings asserted by existing tests.
  * Fails verification if any baseline id, data-testid, or data-* hook disappears without an allowlist entry.

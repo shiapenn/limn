@@ -1,6 +1,6 @@
 export const PUBLIC_SHELL_GALLERY_ENTRY = {
   pack: 'public' as const,
-  package: '@living-portfolio/ui-public',
+  package: '@limn/ui-public',
   name: 'PublicShell',
   variants: ['default', 'editorial', 'notebook', 'strata'],
   gallerySampleId: 'gallery-pub-shell',

@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
-import { STRINGS_EN } from '@living-portfolio/web';
-import { loadConfig } from '@living-portfolio/config';
+import { InMemoryPortfolioRepository } from '@limn/db';
+import { STRINGS_EN } from '@limn/web';
+import { loadConfig } from '@limn/config';
 import { createApp } from '../app.js';
 import { mountBundledWeb } from '../adapter/bundled-web.js';
 

@@ -8,10 +8,10 @@ import { resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const PACKAGES = [
-  { name: '@living-portfolio/design-tokens', dir: 'packages/design-tokens' },
-  { name: '@living-portfolio/ui-core', dir: 'packages/ui-core' },
-  { name: '@living-portfolio/ui-admin', dir: 'packages/ui-admin' },
-  { name: '@living-portfolio/ui-public', dir: 'packages/ui-public' },
+  { name: '@limn/design-tokens', dir: 'packages/design-tokens' },
+  { name: '@limn/ui-core', dir: 'packages/ui-core' },
+  { name: '@limn/ui-admin', dir: 'packages/ui-admin' },
+  { name: '@limn/ui-public', dir: 'packages/ui-public' },
 ];
 
 const csDir = resolve(ROOT, '.changeset');

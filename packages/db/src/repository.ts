@@ -18,8 +18,8 @@ import type {
   Span,
   TopologyReport,
   Visibility,
-} from '@living-portfolio/core';
-import { isTemporallyValid, resolveEntrySection, type SectionId } from '@living-portfolio/core';
+} from '@limn/core';
+import { isTemporallyValid, resolveEntrySection, type SectionId } from '@limn/core';
 import { InMemoryMediaStore } from './media-helpers.js';
 
 export interface SearchResult {

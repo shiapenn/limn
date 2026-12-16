@@ -14,7 +14,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { parseYaml } from '@living-portfolio/core';
+import { parseYaml } from '@limn/core';
 import {
   validateDigest,
   triggerDeployHook,
@@ -29,13 +29,13 @@ describe('Production Deploy Workflow, Health Gate & Auto-Rollback Conformance (O
   const stagingWorkflowPath = resolve(root, '.github/workflows/deploy-staging.yml');
   const renderReadmePath = resolve(root, 'deploy/render/README.md');
 
-  const validDigest1 = 'ghcr.io/shiapenn/living-portfolio/api@sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
-  const validDigest2 = 'ghcr.io/shiapenn/living-portfolio/web@sha256:cb8927cf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015bc';
-  const validDigest3 = 'ghcr.io/shiapenn/living-portfolio/worker@sha256:dc9038df8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015cd';
+  const validDigest1 = 'ghcr.io/shiapenn/limn/api@sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+  const validDigest2 = 'ghcr.io/shiapenn/limn/web@sha256:cb8927cf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015bc';
+  const validDigest3 = 'ghcr.io/shiapenn/limn/worker@sha256:dc9038df8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015cd';
 
-  const prevDigest1 = 'ghcr.io/shiapenn/living-portfolio/api@sha256:0000000000000000000000000000000000000000000000000000000000000001';
-  const prevDigest2 = 'ghcr.io/shiapenn/living-portfolio/web@sha256:0000000000000000000000000000000000000000000000000000000000000002';
-  const prevDigest3 = 'ghcr.io/shiapenn/living-portfolio/worker@sha256:0000000000000000000000000000000000000000000000000000000000000003';
+  const prevDigest1 = 'ghcr.io/shiapenn/limn/api@sha256:0000000000000000000000000000000000000000000000000000000000000001';
+  const prevDigest2 = 'ghcr.io/shiapenn/limn/web@sha256:0000000000000000000000000000000000000000000000000000000000000002';
+  const prevDigest3 = 'ghcr.io/shiapenn/limn/worker@sha256:0000000000000000000000000000000000000000000000000000000000000003';
 
   describe('1. Declarative Production Blueprint (deploy/render/render.production.yaml)', () => {
     it('exists and parses as valid YAML', () => {
@@ -47,11 +47,11 @@ describe('Production Deploy Workflow, Health Gate & Auto-Rollback Conformance (O
       expect(Array.isArray(doc.databases)).toBe(true);
     });
 
-    it('declares living-portfolio-web-prod with production safeguards and health check', () => {
+    it('declares limn-web-prod with production safeguards and health check', () => {
       const content = readFileSync(prodRenderYamlPath, 'utf8');
       const doc = parseYaml(content) as any;
 
-      const web = doc.services.find((s: any) => s.name === 'living-portfolio-web-prod');
+      const web = doc.services.find((s: any) => s.name === 'limn-web-prod');
       expect(web).toBeDefined();
       expect(web.type).toBe('web');
       expect(web.healthCheckPath).toBe('/healthz');
@@ -62,11 +62,11 @@ describe('Production Deploy Workflow, Health Gate & Auto-Rollback Conformance (O
       expect(envMap.PORT).toBe(3001);
     });
 
-    it('declares living-portfolio-api-prod with production database and secrets', () => {
+    it('declares limn-api-prod with production database and secrets', () => {
       const content = readFileSync(prodRenderYamlPath, 'utf8');
       const doc = parseYaml(content) as any;
 
-      const api = doc.services.find((s: any) => s.name === 'living-portfolio-api-prod');
+      const api = doc.services.find((s: any) => s.name === 'limn-api-prod');
       expect(api).toBeDefined();
       expect(api.type).toBe('web');
       expect(api.healthCheckPath).toBe('/healthz');
@@ -83,11 +83,11 @@ describe('Production Deploy Workflow, Health Gate & Auto-Rollback Conformance (O
       expect(envMap.REPOSITORY_STORAGE_DRIVER).toBe('postgres');
     });
 
-    it('declares living-portfolio-worker-prod background daemon', () => {
+    it('declares limn-worker-prod background daemon', () => {
       const content = readFileSync(prodRenderYamlPath, 'utf8');
       const doc = parseYaml(content) as any;
 
-      const worker = doc.services.find((s: any) => s.name === 'living-portfolio-worker-prod');
+      const worker = doc.services.find((s: any) => s.name === 'limn-worker-prod');
       expect(worker).toBeDefined();
       expect(worker.type).toBe('worker');
 
@@ -99,7 +99,7 @@ describe('Production Deploy Workflow, Health Gate & Auto-Rollback Conformance (O
       const content = readFileSync(prodRenderYamlPath, 'utf8');
       const doc = parseYaml(content) as any;
 
-      const db = doc.databases.find((d: any) => d.name === 'living-portfolio-db-prod');
+      const db = doc.databases.find((d: any) => d.name === 'limn-db-prod');
       expect(db).toBeDefined();
       expect(db.databaseName).toBe('portfolio_production');
       expect(db.postgresMajorVersion).toBe(16);
@@ -167,11 +167,11 @@ describe('Production Deploy Workflow, Health Gate & Auto-Rollback Conformance (O
       });
 
       it('rejects mutable tags and invalid digests (Spec §13.1, OSR-18, OSR-22)', () => {
-        expect(validateDigest('ghcr.io/shiapenn/living-portfolio/api:latest')).toBe(false);
-        expect(validateDigest('ghcr.io/shiapenn/living-portfolio/api:staging-latest')).toBe(false);
-        expect(validateDigest('ghcr.io/shiapenn/living-portfolio/api:v0.1.0')).toBe(false);
-        expect(validateDigest('ghcr.io/shiapenn/living-portfolio/api:sha-1234567')).toBe(false);
-        expect(validateDigest('ghcr.io/shiapenn/living-portfolio/api@sha256:short')).toBe(false);
+        expect(validateDigest('ghcr.io/shiapenn/limn/api:latest')).toBe(false);
+        expect(validateDigest('ghcr.io/shiapenn/limn/api:staging-latest')).toBe(false);
+        expect(validateDigest('ghcr.io/shiapenn/limn/api:v0.1.0')).toBe(false);
+        expect(validateDigest('ghcr.io/shiapenn/limn/api:sha-1234567')).toBe(false);
+        expect(validateDigest('ghcr.io/shiapenn/limn/api@sha256:short')).toBe(false);
         expect(validateDigest('')).toBe(false);
       });
     });
@@ -425,7 +425,7 @@ describe('Production Deploy Workflow, Health Gate & Auto-Rollback Conformance (O
 
       it('rejects mutable image tags and throws error before triggering any deployment', async () => {
         const badServices = [
-          { name: 'api', hookUrl: 'https://api.render.com/hook/api', targetImage: 'ghcr.io/shiapenn/living-portfolio/api:latest', rollbackImage: prevDigest1 },
+          { name: 'api', hookUrl: 'https://api.render.com/hook/api', targetImage: 'ghcr.io/shiapenn/limn/api:latest', rollbackImage: prevDigest1 },
         ];
 
         await expect(executeDeployWithRollback({

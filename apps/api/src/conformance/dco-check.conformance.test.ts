@@ -23,7 +23,7 @@ describe('scripts/dco-check Multi-Commit & Unreachable Base Verification (OSR-07
   beforeAll(() => {
     tmpRepo = mkdtempSync(join(tmpdir(), 'dco-multi-commit-test-'));
     execFileSync('git', ['init', '-b', 'main'], { cwd: tmpRepo });
-    execFileSync('git', ['config', 'user.name', 'Living Portfolio Tester'], { cwd: tmpRepo });
+    execFileSync('git', ['config', 'user.name', 'Limn Tester'], { cwd: tmpRepo });
     execFileSync('git', ['config', 'user.email', 'tester@example.com'], { cwd: tmpRepo });
     execFileSync('git', ['config', 'commit.gpgsign', 'false'], { cwd: tmpRepo });
     execFileSync('git', ['config', 'tag.gpgsign', 'false'], { cwd: tmpRepo });
@@ -31,7 +31,7 @@ describe('scripts/dco-check Multi-Commit & Unreachable Base Verification (OSR-07
     // Base commit on main branch
     execFileSync(
       'git',
-      ['commit', '--allow-empty', '-m', 'chore: root baseline commit\n\nSigned-off-by: Living Portfolio Tester <tester@example.com>'],
+      ['commit', '--allow-empty', '-m', 'chore: root baseline commit\n\nSigned-off-by: Limn Tester <tester@example.com>'],
       { cwd: tmpRepo }
     );
   });
@@ -47,7 +47,7 @@ describe('scripts/dco-check Multi-Commit & Unreachable Base Verification (OSR-07
 
     execFileSync(
       'git',
-      ['commit', '--allow-empty', '-m', 'feat: initial signed commit\n\nSigned-off-by: Living Portfolio Tester <tester@example.com>'],
+      ['commit', '--allow-empty', '-m', 'feat: initial signed commit\n\nSigned-off-by: Limn Tester <tester@example.com>'],
       { cwd: tmpRepo }
     );
 
@@ -59,7 +59,7 @@ describe('scripts/dco-check Multi-Commit & Unreachable Base Verification (OSR-07
 
     execFileSync(
       'git',
-      ['commit', '--allow-empty', '-m', 'test: final signed commit\n\nSigned-off-by: Living Portfolio Tester <tester@example.com>'],
+      ['commit', '--allow-empty', '-m', 'test: final signed commit\n\nSigned-off-by: Limn Tester <tester@example.com>'],
       { cwd: tmpRepo }
     );
 
@@ -80,19 +80,19 @@ describe('scripts/dco-check Multi-Commit & Unreachable Base Verification (OSR-07
 
     execFileSync(
       'git',
-      ['commit', '--allow-empty', '-m', 'feat: step 1\n\nSigned-off-by: Living Portfolio Tester <tester@example.com>'],
+      ['commit', '--allow-empty', '-m', 'feat: step 1\n\nSigned-off-by: Limn Tester <tester@example.com>'],
       { cwd: tmpRepo }
     );
 
     execFileSync(
       'git',
-      ['commit', '--allow-empty', '-m', 'feat: step 2\n\nSigned-off-by: Living Portfolio Tester <tester@example.com>'],
+      ['commit', '--allow-empty', '-m', 'feat: step 2\n\nSigned-off-by: Limn Tester <tester@example.com>'],
       { cwd: tmpRepo }
     );
 
     execFileSync(
       'git',
-      ['commit', '--allow-empty', '-m', 'feat: step 3\n\nSigned-off-by: Living Portfolio Tester <tester@example.com>'],
+      ['commit', '--allow-empty', '-m', 'feat: step 3\n\nSigned-off-by: Limn Tester <tester@example.com>'],
       { cwd: tmpRepo }
     );
 
@@ -149,7 +149,7 @@ describe('scripts/dco-check Multi-Commit & Unreachable Base Verification (OSR-07
       expect(resUnsigned.stderr).toContain('Commit rejected: missing valid "Signed-off-by: Name <email>" trailer');
 
       const signedFile = join(hookTmp, 'COMMIT_SIGNED');
-      writeFileSync(signedFile, 'feat: signed commit message\n\nSigned-off-by: Living Portfolio Tester <tester@example.com>\n');
+      writeFileSync(signedFile, 'feat: signed commit message\n\nSigned-off-by: Limn Tester <tester@example.com>\n');
       const resSigned = spawnSync('node', [SCRIPT_PATH, signedFile], { encoding: 'utf8' });
       expect(resSigned.status).toBe(0);
       expect(resSigned.stdout).toContain('Commit message sign-off verified');

@@ -1,4 +1,4 @@
-import { CORE_ACCENT_CONTRACT } from '@living-portfolio/design-tokens';
+import { CORE_ACCENT_CONTRACT } from '@limn/design-tokens';
 import {
   accentCssFilename,
   buildAccentCss,

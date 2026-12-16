@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createApp } from '../app.js';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository } from '@limn/db';
 
 describe('WP-10.5: Import Planner Budgets, Resumable Jobs, Core Connectors & Notifications (Finding M9 / Fix 21, §4, §13.6, §14)', () => {
   let repo: InMemoryPortfolioRepository;

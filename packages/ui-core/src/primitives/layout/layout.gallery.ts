@@ -1,6 +1,6 @@
 export const LAYOUT_GALLERY_ENTRY = {
   pack: 'core' as const,
-  package: '@living-portfolio/ui-core',
+  package: '@limn/ui-core',
   name: 'CoreLayout',
   variants: ['container', 'stack', 'cluster'],
   gallerySampleId: 'gallery-core-layout',

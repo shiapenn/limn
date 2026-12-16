@@ -18,8 +18,8 @@ import { mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createApp } from '../app.js';
-import { loadConfig } from '@living-portfolio/config';
-import { MIGRATIONS } from '@living-portfolio/db';
+import { loadConfig } from '@limn/config';
+import { MIGRATIONS } from '@limn/db';
 import {
   LocalVolumeMediaStorageAdapter,
   S3CompatibleMediaStorageAdapter,

@@ -643,7 +643,7 @@
       "name": "Toggle",
       "dataC": "Toggle",
       "pack": "public",
-      "package": "@living-portfolio/ui-public",
+      "package": "@limn/ui-public",
       "classFamilies": [
         "pub-blob-btn"
       ],
@@ -661,7 +661,7 @@
       "name": "SidePanel",
       "dataC": "SidePanel",
       "pack": "public",
-      "package": "@living-portfolio/ui-public",
+      "package": "@limn/ui-public",
       "classFamilies": [
         "pub-side-panel",
         "pub-time-rail",
@@ -680,7 +680,7 @@
       "name": "TimeReel",
       "dataC": "TimeReel",
       "pack": "public",
-      "package": "@living-portfolio/ui-public",
+      "package": "@limn/ui-public",
       "classFamilies": [
         "pub-track",
         "pub-reel-node",
@@ -700,7 +700,7 @@
       "name": "AsOfBar",
       "dataC": "AsOfBar",
       "pack": "public",
-      "package": "@living-portfolio/ui-public",
+      "package": "@limn/ui-public",
       "classFamilies": [
         "pub-asof",
         "pub-asof-inner",
@@ -718,7 +718,7 @@
       "name": "TravelOverlay",
       "dataC": "TravelOverlay",
       "pack": "public",
-      "package": "@living-portfolio/ui-public",
+      "package": "@limn/ui-public",
       "classFamilies": [
         "pub-warp",
         "pub-warp-years",
@@ -736,7 +736,7 @@
       "name": "ScopeTabs",
       "dataC": "ScopeTabs",
       "pack": "public",
-      "package": "@living-portfolio/ui-public",
+      "package": "@limn/ui-public",
       "classFamilies": [
         "pub-ask-scope",
         "pub-ask-scope-btn"
@@ -753,7 +753,7 @@
       "name": "ValueChips",
       "dataC": "ValueChips",
       "pack": "public",
-      "package": "@living-portfolio/ui-public",
+      "package": "@limn/ui-public",
       "classFamilies": [
         "pub-narrow-chips",
         "pub-narrow-chip"
@@ -770,7 +770,7 @@
       "name": "BackgroundField",
       "dataC": "BackgroundField",
       "pack": "public",
-      "package": "@living-portfolio/ui-public",
+      "package": "@limn/ui-public",
       "classFamilies": [
         "pub-field",
         "pub-appearance-canvas"

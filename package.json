@@ -1,5 +1,5 @@
 {
-  "name": "living-portfolio-monorepo",
+  "name": "limn-monorepo",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -41,7 +41,7 @@
     "openapi:drift": "node scripts/verify-openapi-drift",
     "dependency:rules": "node scripts/verify-dependency-rules",
     "seed:demo": "node scripts/seed-db",
-    "db:migrate": "pnpm --filter @living-portfolio/db migrate",
+    "db:migrate": "pnpm --filter @limn/db migrate",
     "db:backup": "node scripts/backup-db",
     "db:restore-drill": "node scripts/restore-drill",
     "deploy:rollback": "node scripts/deploy-with-rollback",

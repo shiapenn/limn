@@ -1,4 +1,4 @@
-import type { z } from '@living-portfolio/core';
+import type { z } from '@limn/core';
 
 export interface SettingsRenderContext {
   settings: Record<string, unknown>;

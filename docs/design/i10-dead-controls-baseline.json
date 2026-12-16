@@ -1,5 +1,5 @@
 {
-  "$schema": "living-portfolio.i10-dead-controls-baseline.v1",
+  "$schema": "limn.i10-dead-controls-baseline.v1",
   "updated": "2026-12-06",
   "note": "I10 ratchet baseline: dead controls and permanently disabled controls across manifest states; count may only decrease.",
   "count": 26,

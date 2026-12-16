@@ -50,7 +50,7 @@ Canonical closed status vocabulary (29 terms, source: `docs/design/contract/voca
 
 ## Date & Time Format
 
-All rendered timestamps use the single formatter in `@living-portfolio/ui-core` (`formatAdminDateTime` / `formatAdminDate`) in the viewer's local timezone:
+All rendered timestamps use the single formatter in `@limn/ui-core` (`formatAdminDateTime` / `formatAdminDate`) in the viewer's local timezone:
 - **Date and time:** `25 Nov 2026, 14:29` (24-hour clock, no seconds)
 - **Date only:** `25 Nov 2026`
 - ISO-like date strings (`YYYY-MM-DD`) are **banned** in rendered admin text.

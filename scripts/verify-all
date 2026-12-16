@@ -27,7 +27,7 @@ const steps = [
   { name: 'Unit, Conformance & P0 Regression Suites (AUD-14, AUD-15, D.1, D.2)', command: 'pnpm test' },
 ];
 
-console.log('=== Living Portfolio Unified Verification Suite (pnpm verify) ===\n');
+console.log('=== Limn Unified Verification Suite (pnpm verify) ===\n');
 
 for (let i = 0; i < steps.length; i++) {
   const step = steps[i];

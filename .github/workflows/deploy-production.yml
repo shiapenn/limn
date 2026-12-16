@@ -6,15 +6,15 @@ on:
   workflow_dispatch:
     inputs:
       api_digest:
-        description: "Target API immutable image digest (e.g. ghcr.io/shiapenn/living-portfolio/api@sha256:...)"
+        description: "Target API immutable image digest (e.g. ghcr.io/shiapenn/limn/api@sha256:...)"
         required: false
         type: string
       web_digest:
-        description: "Target Web immutable image digest (e.g. ghcr.io/shiapenn/living-portfolio/web@sha256:...)"
+        description: "Target Web immutable image digest (e.g. ghcr.io/shiapenn/limn/web@sha256:...)"
         required: false
         type: string
       worker_digest:
-        description: "Target Worker immutable image digest (e.g. ghcr.io/shiapenn/living-portfolio/worker@sha256:...)"
+        description: "Target Worker immutable image digest (e.g. ghcr.io/shiapenn/limn/worker@sha256:...)"
         required: false
         type: string
       prev_api_digest:

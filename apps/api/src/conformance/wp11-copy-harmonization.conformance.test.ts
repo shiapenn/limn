@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
-import { createWebApp } from '@living-portfolio/web';
+import { InMemoryPortfolioRepository } from '@limn/db';
+import { createWebApp } from '@limn/web';
 
 describe('WP-11.5 Conformance: Copy Harmonization & Spec-Jargon Removal (20261020-CP-01, 20261020-CP-02, 20261020-CP-03)', () => {
   function createTestWeb(repo: InMemoryPortfolioRepository) {
@@ -240,7 +240,7 @@ describe('WP-11.5 Conformance: Copy Harmonization & Spec-Jargon Removal (2026102
     const nowHtml = await nowRes.text();
     expect(nowHtml).toContain('Nothing published yet');
     expect(nowHtml).not.toContain('Building a personal engine for high-agency work');
-    expect(nowHtml).not.toContain('Ship living-portfolio v0.1');
+    expect(nowHtml).not.toContain('Ship limn v0.1');
 
     // 2. /about: fresh install uses unified empty template with zero fabricated credentials
     const aboutRes = await app.request('/about');

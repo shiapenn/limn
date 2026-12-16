@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import type { IPortfolioRepository } from '@living-portfolio/db';
-import { CalibrationEngine, type CalibrationQualityReport } from '@living-portfolio/core';
+import type { IPortfolioRepository } from '@limn/db';
+import { CalibrationEngine, type CalibrationQualityReport } from '@limn/core';
 import type { RuntimeSettingsState } from './settings.js';
 
 export function createCalibrationRoutes(

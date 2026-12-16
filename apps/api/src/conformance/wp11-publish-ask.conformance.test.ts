@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
-import { BudgetGovernor, MockModelProvider } from '@living-portfolio/ai';
-import { PortfolioWorker } from '@living-portfolio/worker';
-import { chunkMarkdown } from '@living-portfolio/core';
+import { InMemoryPortfolioRepository } from '@limn/db';
+import { BudgetGovernor, MockModelProvider } from '@limn/ai';
+import { PortfolioWorker } from '@limn/worker';
+import { chunkMarkdown } from '@limn/core';
 import { createApp } from '../app.js';
 import { mountBundledWeb } from '../adapter/bundled-web.js';
-import { renderAskPage, renderAdminEntriesPage } from '@living-portfolio/web';
+import { renderAskPage, renderAdminEntriesPage } from '@limn/web';
 
 describe('WP-11.1 Conformance: Debounced Static Rebuild UI & Ask Flow Repair (20261020-UX-05 & 20261020-UX-10)', () => {
   const adminToken = 'test-admin-token-suite-001';

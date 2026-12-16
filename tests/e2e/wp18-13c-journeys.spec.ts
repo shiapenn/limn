@@ -26,7 +26,7 @@ async function waitForHealth(baseUrl: string, timeoutMs = 20000): Promise<void> 
 function startDedicatedServer(port: number, databaseUrl: string): ChildProcess {
   const child = spawn(
     'pnpm',
-    ['--filter', '@living-portfolio/api', 'exec', 'tsx', 'src/server.ts'],
+    ['--filter', '@limn/api', 'exec', 'tsx', 'src/server.ts'],
     {
       cwd: ROOT,
       env: {
@@ -123,7 +123,7 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
 
     try {
       // Run migrations on the target Postgres database before booting server #1
-      execFileSync('pnpm', ['--filter', '@living-portfolio/db', 'migrate'], {
+      execFileSync('pnpm', ['--filter', '@limn/db', 'migrate'], {
         cwd: ROOT,
         env: { ...process.env, DATABASE_URL: dbUrl },
         stdio: 'pipe',
@@ -365,7 +365,7 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
 
     if (process.env.UPDATE_I10_BASELINE === '1') {
       const baseline = {
-        $schema: 'living-portfolio.i10-dead-controls-baseline.v1',
+        $schema: 'limn.i10-dead-controls-baseline.v1',
         updated: new Date().toISOString().slice(0, 10),
         note: 'I10 ratchet baseline: dead controls and permanently disabled controls across manifest states; count may only decrease.',
         count: offenders.length,

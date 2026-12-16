@@ -1,6 +1,6 @@
 export const PUBLIC_CHAT_MESSAGE_GALLERY_ENTRY = {
   pack: 'public' as const,
-  package: '@living-portfolio/ui-public',
+  package: '@limn/ui-public',
   name: 'ChatMessage',
   variants: ['visitor', 'system'],
   gallerySampleId: 'gallery-pub-chat-message',

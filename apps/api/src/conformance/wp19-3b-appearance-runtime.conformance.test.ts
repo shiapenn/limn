@@ -6,8 +6,8 @@ import {
   validateAppearanceManifest,
   validateAppearanceZipEntries,
   CONTRAST_GATE_WARNING,
-} from '@living-portfolio/core';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
+} from '@limn/core';
+import { InMemoryPortfolioRepository } from '@limn/db';
 import { createApp } from '../app.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));

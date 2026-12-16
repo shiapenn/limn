@@ -3,9 +3,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../app.js';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository } from '@limn/db';
 import { AskHardeningService } from '../ask/hardening.js';
-import type { AlertPayload, NotificationChannel } from '@living-portfolio/core';
+import type { AlertPayload, NotificationChannel } from '@limn/core';
 
 class RecordingNotificationChannel implements NotificationChannel {
   readonly sent: AlertPayload[] = [];

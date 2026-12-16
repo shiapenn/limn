@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve, join, extname } from 'node:path';
-import * as core from '@living-portfolio/core';
-import * as config from '@living-portfolio/config';
+import * as core from '@limn/core';
+import * as config from '@limn/config';
 
 const ROOT = resolve(import.meta.dirname, '../../../..');
 
@@ -119,7 +119,7 @@ describe('Zod Collection Guard Conformance Gate (CVE-2023-54404 / GHSA-mrhx-c7xc
     ).toEqual([]);
   });
 
-  it('2. all exported schemas from @living-portfolio/core and @living-portfolio/config contain no ZodArray, ZodSet, or ZodTuple', () => {
+  it('2. all exported schemas from @limn/core and @limn/config contain no ZodArray, ZodSet, or ZodTuple', () => {
     const allExports = { ...core, ...config };
     let validatedSchemas = 0;
 

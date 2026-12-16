@@ -1,5 +1,5 @@
 {
-  "$schema": "living-portfolio.design-contract.feedback.v1",
+  "$schema": "limn.design-contract.feedback.v1",
   "version": "1.0.0",
   "adr": "ADR-025",
   "scenarios": {

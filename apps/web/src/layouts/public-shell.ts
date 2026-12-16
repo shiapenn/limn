@@ -1,12 +1,12 @@
-import { loadConfig } from "@living-portfolio/config";
+import { loadConfig } from "@limn/config";
 import {
   CORE_CSS_FILENAME,
   DEFAULT_ACCENT_CSS_FILENAME,
   PUBLIC_FONT_PRELOAD_HTML,
   renderThemeToggle,
   THEME_TOGGLE_CLIENT_SCRIPT,
-} from "@living-portfolio/ui-core";
-import { FOOTER_FIT_TEXT_SCRIPT, PUBLIC_CSS_FILENAME } from "@living-portfolio/ui-public";
+} from "@limn/ui-core";
+import { FOOTER_FIT_TEXT_SCRIPT, PUBLIC_CSS_FILENAME } from "@limn/ui-public";
 import { escapeHtml, parseAsOfDate, sanitizeHttpUrl } from "../lib/html.js";
 import { CSRF_CLEAR_SCRIPT } from "../lib/admin-api-client.js";
 import { resolveOwnerDisplayName } from "../lib/owner-name.js";
@@ -148,7 +148,7 @@ ${footerSlotHtml}          <div class="pub-footer-top">
           </div>
           <p class="pub-footer-monument" data-c="Text" data-role="footer-monument"><span class="pub-footer-monument-text">${escapeHtml(ownerName)}</span></p>
           <hr class="pub-footer-divider" />
-          <p class="pub-footer-attribution">Built with <a href="https://github.com/shiapenn/living-portfolio" rel="noopener noreferrer">Living Portfolio</a>, an open-source knowledge portfolio runtime created by shiapenn · <a href="https://github.com/shiapenn/living-portfolio/blob/main/LICENSE" rel="noopener noreferrer">Apache-2.0</a></p>
+          <p class="pub-footer-attribution">Built with <a href="https://github.com/shiapenn/limn" rel="noopener noreferrer">Limn</a>, an open-source knowledge portfolio runtime created by shiapenn · <a href="https://github.com/shiapenn/limn/blob/main/LICENSE" rel="noopener noreferrer">Apache-2.0</a></p>
           ${unofficialForkSlotHtml}
         </footer>
       </div>

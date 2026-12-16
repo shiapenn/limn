@@ -1,5 +1,5 @@
-import { loadConfig } from '@living-portfolio/config';
-import { BUILTIN_PROFILES } from '@living-portfolio/core';
+import { loadConfig } from '@limn/config';
+import { BUILTIN_PROFILES } from '@limn/core';
 import { renderAdminShell, renderPageTemplate } from '../../layouts/admin-shell.js';
 import { renderFormSection, renderItem, renderList } from '../../primitives/index.js';
 

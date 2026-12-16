@@ -1,12 +1,12 @@
 # Project Governance (`GOVERNANCE.md`)
 
-This document outlines the governance model, decision-making structure, and maintainer responsibilities for **The Living Portfolio** open-source project.
+This document outlines the governance model, decision-making structure, and maintainer responsibilities for **Limn** open-source project.
 
 ---
 
 ## 1. Project Philosophy & Scope
 
-The Living Portfolio is an open-source, single-owner personal publishing and knowledge graph system designed to preserve intellectual continuity, truthfulness in professional records, and static-first resilience.
+Limn is an open-source, single-owner personal publishing and knowledge graph system designed to preserve intellectual continuity, truthfulness in professional records, and static-first resilience.
 
 Core tenets of the project include:
 - **Honesty is the invariant:** Bitemporal modeling, explicit distinction between hindsight edits and contemporaneous notes, and strict provenance for all AI-generated content.

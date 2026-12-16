@@ -45,13 +45,13 @@ describe('WP-13.1 TOTP & Authenticator Enrolment Unit Suite', () => {
   describe('OTPAuth URI Builder', () => {
     it('builds canonical otpauth URI with issuer, account, and secret', () => {
       const uri = buildOtpAuthUri({
-        issuer: 'Living Portfolio Test',
+        issuer: 'Limn Test',
         accountName: 'owner@example.org',
         secretBase32: 'JBSWY3DPEHPK3PXP',
       });
 
       expect(uri).toBe(
-        'otpauth://totp/Living%20Portfolio%20Test:owner%40example.org?secret=JBSWY3DPEHPK3PXP&issuer=Living%20Portfolio%20Test&algorithm=SHA1&digits=6&period=30'
+        'otpauth://totp/Limn%20Test:owner%40example.org?secret=JBSWY3DPEHPK3PXP&issuer=Limn%20Test&algorithm=SHA1&digits=6&period=30'
       );
     });
   });

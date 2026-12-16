@@ -1,5 +1,5 @@
 import { renderAdminShell } from '../../../layouts/admin-shell.js';
-import { BUILTIN_PROFILES, groupProfilesBySection, resolveEntrySection, type BuildMeta } from '@living-portfolio/core';
+import { BUILTIN_PROFILES, groupProfilesBySection, resolveEntrySection, type BuildMeta } from '@limn/core';
 import { escapeHtml } from '../../../lib/html.js';
 import {
   renderButton,
@@ -171,7 +171,7 @@ function renderEditorCanvas(selected: ReferenceEditorEntry, options: ReferenceEd
  * Renders the Reference Editor Page built to D-FOUND-1..6, D-WORKSPACE, D-EDITOR, D-FEEDBACK, and D-HELP.
  */
 export function renderReferenceEditorPage(options: ReferenceEditorOptions): string {
-  const siteName = options.siteName || 'Living Portfolio';
+  const siteName = options.siteName || 'Limn';
   const theme = options.initialTheme === 'dark' ? 'dark' : 'light';
   const entries = options.entries;
   const savedCount = entries.filter((e) => e.id !== 'new').length;

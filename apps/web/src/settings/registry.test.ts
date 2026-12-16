@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { z } from '@living-portfolio/core';
+import { z } from '@limn/core';
 import {
   ensureBuiltinSettingsModulesRegistered,
   registerSettingsModule,

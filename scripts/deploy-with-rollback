@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Living Portfolio - Continuous Deployment & Automated Rollback CLI (§13.1, §19, OSR-22, Gate G4)
+ * Limn - Continuous Deployment & Automated Rollback CLI (§13.1, §19, OSR-22, Gate G4)
  * Deploys services using immutable SHA-256 image digests, evaluates health gates,
  * and automatically triggers rollback to previous known-healthy digests upon failure.
  */
@@ -42,7 +42,7 @@ export async function triggerDeployHook(hookUrl, imageRef, fetchFn = fetch) {
 
     const res = await fetchFn(url.toString(), {
       method: 'POST',
-      headers: { 'User-Agent': 'LivingPortfolio-Deploy-Gate/1.0' },
+      headers: { 'User-Agent': 'Limn-Deploy-Gate/1.0' },
     });
 
     const text = await res.text().catch(() => '');
@@ -325,7 +325,7 @@ export async function executeDeployWithRollback(options) {
 
 // CLI Execution Handler
 async function main() {
-  const repo = process.env.REPO || 'shiapenn/living-portfolio';
+  const repo = process.env.REPO || 'shiapenn/limn';
   const defaultTargetDigest = `@sha256:1111111111111111111111111111111111111111111111111111111111111111`;
   const defaultRollbackDigest = `@sha256:0000000000000000000000000000000000000000000000000000000000000000`;
 
@@ -368,7 +368,7 @@ async function main() {
   const apiHealthUrl = process.env.PRODUCTION_API_URL || process.env.STAGING_API_URL || process.env.API_HEALTH_URL;
   const webHealthUrl = process.env.PRODUCTION_WEB_URL || process.env.STAGING_WEB_URL || process.env.WEB_HEALTH_URL;
 
-  console.log('=== Living Portfolio Continuous Deploy & Auto-Rollback Gate ===');
+  console.log('=== Limn Continuous Deploy & Auto-Rollback Gate ===');
   console.log(`Repository:       ${repo}`);
   console.log(`Simulate Failure: ${simulateFailure}`);
   console.log(`Dry Run Mode:     ${dryRun}`);

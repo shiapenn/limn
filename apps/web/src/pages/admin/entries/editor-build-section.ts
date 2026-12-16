@@ -1,4 +1,4 @@
-import type { BuildMeta } from '@living-portfolio/core';
+import type { BuildMeta } from '@limn/core';
 import { renderField, renderFormSection } from '../../../primitives/index.js';
 
 export function renderBuildSettingsSection(

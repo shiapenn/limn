@@ -4,7 +4,7 @@
  * Scans repository source and documentation for:
  * - Hard-coded personal/demo owner identity ("Alex Rivera")
  * - Local filesystem absolute paths (/Users/, /home/, C:\Users\)
- * - Hard-coded localhost origins outside @living-portfolio/config
+ * - Hard-coded localhost origins outside @limn/config
  * - Raw credential/secret prefixes (sk-live-, ghp_, AKIA)
  * - Tracked .DS_Store, .env (non-example), or IDE/agent state files
  *

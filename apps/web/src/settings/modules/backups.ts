@@ -1,4 +1,4 @@
-import { z } from '@living-portfolio/core';
+import { z } from '@limn/core';
 import { renderActionBar, renderField, renderFormSection, renderText } from '../../primitives/index.js';
 import { renderEmptyState, renderStatusLine } from '../../components/index.js';
 import type { SettingsModuleManifest } from '../registry.js';

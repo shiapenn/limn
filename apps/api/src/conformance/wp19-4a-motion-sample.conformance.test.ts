@@ -6,7 +6,7 @@ import {
   loadSampleContent,
   clearSampleContent,
   SAMPLE_ENTRIES,
-} from '@living-portfolio/db';
+} from '@limn/db';
 import { createApp } from '../app.js';
 
 const ROOT = resolve(process.cwd(), '../..');

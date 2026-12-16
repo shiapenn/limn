@@ -4,7 +4,7 @@ import {
   DEFAULT_PUBLIC_THEME_PACK,
   THEME_CANVAS,
   type ThemePackV2,
-} from '@living-portfolio/ui-core';
+} from '@limn/ui-core';
 
 /**
  * Client script for Appearance v2 (WP-17.9):

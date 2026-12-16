@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { loadConfig } from '@living-portfolio/config';
+import { loadConfig } from '@limn/config';
 import { renderMarkdown } from '../markdown.js';
 import { markdownToTiptapDoc, normalizeMarkdown, tiptapDocToMarkdown } from './markdown-bridge.js';
 import { renderReferenceEditorPage } from '../pages/admin/entries/editor.js';

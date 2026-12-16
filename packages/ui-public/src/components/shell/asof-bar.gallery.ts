@@ -1,6 +1,6 @@
 export const PUBLIC_ASOFBAR_GALLERY_ENTRY = {
   pack: 'public' as const,
-  package: '@living-portfolio/ui-public',
+  package: '@limn/ui-public',
   name: 'AsOfBar',
   variants: ['collapsed', 'past'],
   gallerySampleId: 'gallery-pub-asof-bar',

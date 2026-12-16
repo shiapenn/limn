@@ -19,7 +19,7 @@ describe('WP-15.7 Reference Editor Page', () => {
         },
       ],
       selectedId: 'entry-1',
-      siteName: 'Living Portfolio',
+      siteName: 'Limn',
       initialTheme: 'light',
     });
 

@@ -1,4 +1,4 @@
-import type { ObservabilityMetrics, ObservabilityAlert } from '@living-portfolio/core';
+import type { ObservabilityMetrics, ObservabilityAlert } from '@limn/core';
 
 export interface MetricsCollectorOptions {
   windowDurationMs?: number;

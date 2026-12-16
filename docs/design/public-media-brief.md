@@ -1,6 +1,6 @@
 # Public Media & Consent-Gated Embed Briefs (`WP-18.4`)
 
-Public entry rendering operates in expressive mode on `@living-portfolio/ui-public` using strictly `--pub-*` and `--lp-core-*` tokens (`L7 = 0` hardcoded literals).
+Public entry rendering operates in expressive mode on `@limn/ui-public` using strictly `--pub-*` and `--lp-core-*` tokens (`L7 = 0` hardcoded literals).
 
 ## 1. `.pub-media` (Public Figure for Images & Uploaded Video)
 

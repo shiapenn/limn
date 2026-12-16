@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository } from '@limn/db';
 import {
   renderAdminEntriesPage,
   renderAdminLoginPage,
   renderAdminSetupPage,
   renderAdminSettingsPage,
   ADMIN_API_CLIENT_SCRIPT,
-} from '@living-portfolio/web';
+} from '@limn/web';
 
 /**
  * Extracts all inline <script>...</script> code from an HTML page string.

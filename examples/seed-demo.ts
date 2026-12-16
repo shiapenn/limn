@@ -1,4 +1,4 @@
-import { InMemoryPortfolioRepository, seedDemoPortfolio, type IPortfolioRepository } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository, seedDemoPortfolio, type IPortfolioRepository } from '@limn/db';
 
 /**
  * Synthetic Demo Portfolio Seed (`examples/seed-demo.ts`, OSR-04 §3.3 rule 7).

@@ -41,8 +41,8 @@ describe('AUD-18 / AUD-19 Honest Reporting for Simulated Endpoints (Findings M1,
     expect((await resParams.json()).finding).toBe('M1');
   });
 
-  it('GET /.well-known/living-portfolio.json returns 501 Not Implemented until credential verification exists', async () => {
-    const res = await app.request('/.well-known/living-portfolio.json');
+  it('GET /.well-known/limn.json returns 501 Not Implemented until credential verification exists', async () => {
+    const res = await app.request('/.well-known/limn.json');
     expect(res.status).toBe(501);
     const body = await res.json();
     expect(body.code).toBe('SIMULATED');

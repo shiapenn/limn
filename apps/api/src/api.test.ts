@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { MockModelProvider } from '@living-portfolio/ai';
-import { seedDemoPortfolio } from '@living-portfolio/db';
+import { MockModelProvider } from '@limn/ai';
+import { seedDemoPortfolio } from '@limn/db';
 import { createApp } from './app.js';
 import { mountBundledWeb } from './adapter/bundled-web.js';
 import { computeTotpCode } from './auth/security.js';
 import { base32ToHex } from './auth/totp.js';
 
-describe('Living Portfolio API Integration Tests', () => {
+describe('Limn API Integration Tests', () => {
   let app: ReturnType<typeof createApp>['app'];
   let repo: ReturnType<typeof createApp>['repo'];
   let adminToken: string;

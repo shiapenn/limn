@@ -1,5 +1,5 @@
 {
-  "name": "@living-portfolio/ui-public",
+  "name": "@limn/ui-public",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -18,8 +18,8 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@living-portfolio/design-tokens": "workspace:*",
-    "@living-portfolio/ui-core": "workspace:*"
+    "@limn/design-tokens": "workspace:*",
+    "@limn/ui-core": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.13.4",

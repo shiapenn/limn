@@ -7,7 +7,7 @@ labels: ["bug"]
 
 ## Specification Section & Audit Finding ID
 
-- **Spec section(s)** (`docs/spec/The_Living_Portfolio_Open_Source_Spec.md`): `§`
+- **Spec section(s)** (`docs/spec/The_Limn_Open_Source_Spec.md`): `§`
 - **Audit Finding or Task ID** (`docs/audits/register.yml`, if applicable): `e.g. G1 / P4 / OSR-12`
 
 ## Reproduction Steps

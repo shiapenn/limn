@@ -1,5 +1,5 @@
 import { desc, eq, sql } from 'drizzle-orm';
-import type { Entry, MediaAsset, Visibility } from '@living-portfolio/core';
+import type { Entry, MediaAsset, Visibility } from '@limn/core';
 import * as schema from './schema/index.js';
 
 const MEDIA_REF_RE = /\/api(?:\/v1)?\/media\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi;

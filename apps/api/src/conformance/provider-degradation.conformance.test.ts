@@ -1,14 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { InMemoryPortfolioRepository, seedDemoPortfolio } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository, seedDemoPortfolio } from '@limn/db';
 import {
   MockModelProvider,
   OpenAICompatibleProvider,
   type ModelProvider,
   type CompletionRequest,
   type CompletionResponse,
-} from '@living-portfolio/ai';
+} from '@limn/ai';
 import { createApp } from '../app.js';
 
 class FailingProvider implements ModelProvider {

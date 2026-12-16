@@ -1,5 +1,5 @@
-import { loadConfig } from '@living-portfolio/config';
-import { resolveAdminThemeCssAsset, type ThemePackV2 } from '@living-portfolio/ui-core';
+import { loadConfig } from '@limn/config';
+import { resolveAdminThemeCssAsset, type ThemePackV2 } from '@limn/ui-core';
 import { adaptDataSource, type WebDataClient } from '../../lib/data-source.js';
 import { escapeHtml } from '../../lib/html.js';
 import { renderAdminShell, renderPageTemplate } from '../../layouts/admin-shell.js';

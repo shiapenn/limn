@@ -1,4 +1,4 @@
-import { z } from '@living-portfolio/core';
+import { z } from '@limn/core';
 import { escapeHtml } from '../../lib/html.js';
 import { renderActionBar, renderField, renderFormSection, renderItem, renderList } from '../../primitives/index.js';
 import { renderStatusLine } from '../../components/index.js';

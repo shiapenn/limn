@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createApp } from '../app.js';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository } from '@limn/db';
 import {
   BudgetGovernor,
   AnswerCache,
   type ModelProvider,
   type CompletionRequest,
   type CompletionResponse,
-} from '@living-portfolio/ai';
+} from '@limn/ai';
 
 describe('WP-10.6 / Finding M11: Evaluation Runner, Provider Chaos & Security Gate (Spec §18.1, §18.2, Fix 25, Fix 26)', () => {
   let app: ReturnType<typeof createApp>['app'];

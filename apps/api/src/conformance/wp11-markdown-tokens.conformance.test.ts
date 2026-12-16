@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
+import { InMemoryPortfolioRepository } from '@limn/db';
 import {
   renderHomePage,
   renderWorkOrWritingPage,
@@ -24,13 +24,13 @@ import {
   renderVentureWithSlots,
   renderHomeWithSlots,
   renderTimelineWithSlots,
-} from '@living-portfolio/web';
+} from '@limn/web';
 import {
   REQUIRED_THEME_SLOTS,
   REQUIRED_THEME_TOKENS,
   DEFAULT_STRATA_THEME,
   verifyThemeConformance,
-} from '@living-portfolio/core';
+} from '@limn/core';
 
 describe('WP-11.4 Conformance: Full Markdown Engine, Multi-Tier Design Tokens & Responsive Multi-Pane Layout', () => {
   let repo: InMemoryPortfolioRepository;

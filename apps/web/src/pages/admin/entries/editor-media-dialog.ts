@@ -1,4 +1,4 @@
-import { loadConfig } from '@living-portfolio/config';
+import { loadConfig } from '@limn/config';
 import { escapeHtml } from '../../../lib/html.js';
 import { renderActionBar, renderButton, renderChoiceGroup, renderField } from '../../../primitives/index.js';
 import { renderDialog, renderStatusLine } from '../../../components/index.js';

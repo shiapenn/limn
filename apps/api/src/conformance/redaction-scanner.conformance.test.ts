@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createApp } from '../app.js';
-import { InMemoryPortfolioRepository } from '@living-portfolio/db';
-import { getDefaultExclusions } from '@living-portfolio/ai';
+import { InMemoryPortfolioRepository } from '@limn/db';
+import { getDefaultExclusions } from '@limn/ai';
 
 describe('Redaction Scanner & Publish Gate Conformance (§4.3, §15, UX-03 / P0-3, WP-1 Task 3)', () => {
   const adminToken = 'redaction_scanner_conformance_test_token';

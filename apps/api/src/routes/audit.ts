@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
-import type { IPortfolioRepository } from '@living-portfolio/db';
-import { detectTopologyConflicts, type ClaimWithContext } from '@living-portfolio/core';
-import type { AnswerCache } from '@living-portfolio/ai';
+import type { IPortfolioRepository } from '@limn/db';
+import { detectTopologyConflicts, type ClaimWithContext } from '@limn/core';
+import type { AnswerCache } from '@limn/ai';
 
 export function createAuditRoutes(repo: IPortfolioRepository, answerCache?: AnswerCache) {
   const router = new Hono();

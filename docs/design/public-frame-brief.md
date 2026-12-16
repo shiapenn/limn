@@ -1,7 +1,7 @@
 # Public Frame Brief (Deliverable G — Docs Only)
 
 > **Status:** Updated in `WP-18.13p` (2026-12-02) with closed owner/L decisions **`V61`–`V64` and `V71`** for `WP-19.1b`. Superseded earlier geometry, header, footer, and panel rules are explicitly marked below.
-> **Authority:** `docs/spec/The_Living_Portfolio_Open_Source_Spec.md` (including Amendments `A-01`–`A-09` and `V55`–`V82`) and `docs/audits/2026-11-06-ux-specification-audit/report.md` (§5.4, §6.1, §6.11, §7.10). Where `V61`–`V64` and `V71` supersede earlier brief/audit numbers, **`V61`–`V64` and `V71` win**.
+> **Authority:** `docs/spec/The_Limn_Open_Source_Spec.md` (including Amendments `A-01`–`A-09` and `V55`–`V82`) and `docs/audits/2026-11-06-ux-specification-audit/report.md` (§5.4, §6.1, §6.11, §7.10). Where `V61`–`V64` and `V71` supersede earlier brief/audit numbers, **`V61`–`V64` and `V71` win**.
 
 ---
 
