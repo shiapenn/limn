@@ -484,6 +484,7 @@ export function runTriage(options = {}) {
         r.includes('wp-16m') ||
         r.includes('wp-16n') ||
         r.includes('wp-18-13c') ||
+        r.includes('r9-ci') ||
         r.includes('osr-20')
       );
 
