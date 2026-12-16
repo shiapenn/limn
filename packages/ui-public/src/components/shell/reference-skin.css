@@ -371,6 +371,15 @@
     border-radius: var(--pub-radius-pill);
   }
 
+  :where(.pub-has-strand) .pub-track::before,
+  :where(.pub-has-strand) .pub-node::before,
+  :where(.pub-has-strand) .pub-node[data-reading="true"]::before,
+  :where(.pub-has-strand) .pub-handle::before,
+  :where(.pub-has-strand) .pub-reel-node::before,
+  :where(.pub-has-strand) .pub-reel-handle::before {
+    content: none;
+  }
+
   /* ---------- 5. Content column, single animated As-Of bar, Header & Scroller ---------- */
   .pub-frame-story {
     grid-column: 2;

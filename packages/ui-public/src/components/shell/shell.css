@@ -1429,6 +1429,13 @@
     padding: var(--pub-space-stack-xs) var(--pub-space-stack-sm);
     margin-inline-start: 0;
   }
+  @media (max-width: 900px) {
+    :where(.pub-frame[data-timeline-open="true"]) ~ .pub-pause-motion-btn {
+      top: calc(38dvh + var(--pub-space-stack-sm));
+      bottom: auto;
+      right: var(--pub-space-stack-md);
+    }
+  }
   .pub-menu-sheet-scrim {
     position: fixed;
     inset: 0;
