@@ -28,10 +28,11 @@ export const DASHBOARD_STRINGS = {
   checklist: {
     heading: 'Getting started checklist',
     dismissLabel: 'Dismiss checklist',
+    completedStatus: 'Confirmed',
     steps: [
-      { id: 'step-entry', label: 'Write or import your first portfolio entry', href: '/admin' },
-      { id: 'step-routing', label: 'Review automated answering thresholds', href: '/admin/settings' },
-      { id: 'step-backup', label: 'Verify encrypted backup destination', href: '/admin/settings' },
+      { id: 'step-entry', label: 'Write or import your first portfolio entry', href: '/admin/entries' },
+      { id: 'step-routing', label: 'Review automated answering thresholds', href: '/admin/settings/answering' },
+      { id: 'step-backup', label: 'Verify encrypted backup destination', href: '/admin/settings/backups' },
     ],
   },
 } as const;

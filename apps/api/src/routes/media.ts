@@ -14,6 +14,59 @@ import { parseImageDimensions, stripImageMetadata } from '../media/image-process
 import { parseHttpByteRange, readBoundedMultipartFormData } from '../media/stream-upload.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MEDIA_REF_RE = /\/api(?:\/v1)?\/media\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi;
+
+export interface MediaReferencingEntry {
+  id: string;
+  title: string;
+}
+
+async function buildMediaEntryReferences(
+  repo: IPortfolioRepository,
+  mediaItems: Array<{ id: string }>
+): Promise<Map<string, MediaReferencingEntry[]>> {
+  const refMap = new Map<string, MediaReferencingEntry[]>();
+  if (
+    mediaItems.length === 0 ||
+    typeof repo.listEntries !== 'function' ||
+    typeof repo.getRevisions !== 'function'
+  ) {
+    return refMap;
+  }
+  const knownIds = new Set(mediaItems.map((m) => m.id.toLowerCase()));
+  const entries = await repo.listEntries({
+    visibility: ['public', 'unlisted', 'private'],
+  });
+  const seenByMedia = new Map<string, Set<string>>();
+
+  for (const entry of entries) {
+    const revisions = await repo.getRevisions(entry.id);
+    for (const rev of revisions) {
+      if (!rev.body_md) continue;
+      for (const match of rev.body_md.matchAll(MEDIA_REF_RE)) {
+        const mediaId = match[1].toLowerCase();
+        if (!knownIds.has(mediaId)) continue;
+        let seenEntries = seenByMedia.get(mediaId);
+        if (!seenEntries) {
+          seenEntries = new Set();
+          seenByMedia.set(mediaId, seenEntries);
+        }
+        if (seenEntries.has(entry.id)) continue;
+        seenEntries.add(entry.id);
+        let list = refMap.get(mediaId);
+        if (!list) {
+          list = [];
+          refMap.set(mediaId, list);
+        }
+        list.push({ id: entry.id, title: entry.title || entry.slug || entry.id });
+      }
+    }
+  }
+  for (const list of refMap.values()) {
+    list.sort((a, b) => a.title.localeCompare(b.title));
+  }
+  return refMap;
+}
 
 function parseAllowedMimeTypes(raw: string): Set<string> {
   return new Set(
@@ -39,7 +92,12 @@ export function createMediaRoutes(
 
   // Admin-only listing: never expose unreferenced/private media publicly
   router.get('/', auth.requireAdminMiddleware(), async (c) => {
-    const items = await repo.listMedia();
+    const rawItems = await repo.listMedia();
+    const refMap = await buildMediaEntryReferences(repo, rawItems);
+    const items = rawItems.map((item) => ({
+      ...item,
+      referenced_by: refMap.get(item.id.toLowerCase()) ?? [],
+    }));
     const totalBytes = await repo.getTotalMediaBytes();
     const allowedMimeTypes = Array.from(parseAllowedMimeTypes(cfg.MEDIA_ALLOWED_MIME_TYPES));
     return c.json({

@@ -190,15 +190,33 @@ export async function renderAdminMediaPage(
           const showStatus = activeFilter === 'all' && hasMixed;
 
           listEl.innerHTML = filtered.map(function(m) {
-            const refCount = Math.max(Number(m.reference_count || 0), Number(m.public_reference_count || 0));
-            const inUse = isItemInUse(m);
+            const refs = Array.isArray(m.referenced_by)
+              ? m.referenced_by.filter(function(r) { return r && typeof r.id === 'string' && r.id.length > 0; })
+              : [];
+            const refCount = Math.max(Number(m.reference_count || 0), Number(m.public_reference_count || 0), refs.length);
+            const inUse = isItemInUse(m) || refs.length > 0;
             const dateStr = lpFormatAdminDate(m.created_at) || 'Unknown date';
             const segments = [
               '<span class="lp-item-meta-field">' + esc(lpFormatBytes(m.size_bytes)) + '</span>',
               '<span class="lp-item-meta-field">' + esc(dateStr) + '</span>',
             ];
+            let refsPanelHtml = '';
             if (inUse && activeFilter !== 'unused') {
-              segments.push('<span class="lp-item-meta-field"><a data-c="Text" href="/admin/entries" class="lp-item-link">Used in ' + lpPluralize(refCount, 'entry', 'entries') + '</a></span>');
+              if (refs.length === 1) {
+                const entryHref = '/admin/entries/' + encodeURIComponent(refs[0].id);
+                const entryTitle = refs[0].title || refs[0].id;
+                segments.push('<span class="lp-item-meta-field"><a data-c="Text" href="' + entryHref + '" class="lp-item-link" data-media-entry-link="true" title="' + esc(entryTitle) + '">Used in 1 entry</a></span>');
+              } else if (refs.length > 1) {
+                const panelId = 'media-refs-' + esc(m.id);
+                segments.push('<span class="lp-item-meta-field"><button type="button" data-c="Button" class="lp-btn lp-btn-text lp-btn-sm" data-media-refs-toggle="' + esc(m.id) + '" aria-expanded="false" aria-controls="' + panelId + '"><span>Used in ' + lpPluralize(refs.length, 'entry', 'entries') + '</span></button></span>');
+                const linksHtml = refs.map(function(ref) {
+                  const href = '/admin/entries/' + encodeURIComponent(ref.id);
+                  return '<li><a data-c="Text" href="' + href + '" class="lp-item-link" data-media-entry-link="true">' + esc(ref.title || ref.id) + '</a></li>';
+                }).join('');
+                refsPanelHtml = '<div id="' + panelId + '" class="lp-stack lp-gap-related lp-is-hidden" data-media-refs-list="' + esc(m.id) + '" hidden><ul class="lp-stack lp-gap-related">' + linksHtml + '</ul></div>';
+              } else {
+                segments.push('<span class="lp-item-meta-field"><a data-c="Text" href="/admin/entries" class="lp-item-link">Used in ' + lpPluralize(refCount, 'entry', 'entries') + '</a></span>');
+              }
             }
             const metaHtml = segments.join('<span class="lp-item-meta-sep" aria-hidden="true">·</span>');
             const deleteBtnHtml = !inUse
@@ -213,9 +231,28 @@ export async function renderAdminMediaPage(
               statusTone: 'neutral',
               metaHtml: metaHtml,
               actionsHtml: deleteBtnHtml,
+              afterActionsHtml: refsPanelHtml,
             });
           }).join('');
           listEl.setAttribute('data-media-loaded', 'true');
+
+          listEl.querySelectorAll('[data-media-refs-toggle]').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              const targetId = btn.getAttribute('aria-controls');
+              const panel = targetId ? document.getElementById(targetId) : null;
+              if (!panel) return;
+              const isOpen = !panel.hasAttribute('hidden');
+              if (isOpen) {
+                panel.setAttribute('hidden', '');
+                panel.classList.add('lp-is-hidden');
+                btn.setAttribute('aria-expanded', 'false');
+              } else {
+                panel.removeAttribute('hidden');
+                panel.classList.remove('lp-is-hidden');
+                btn.setAttribute('aria-expanded', 'true');
+              }
+            });
+          });
 
           listEl.querySelectorAll('[data-media-delete]').forEach(function(btn) {
             btn.addEventListener('click', function() {
