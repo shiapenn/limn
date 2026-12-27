@@ -635,3 +635,291 @@ items:
     gate: owner
     acceptance: L signs Gate G20 on fresh clone; v0.2.0 tagged and H021 merged
     status: ready
+
+  # ── Round 10: UX Audit Remediation, Decoupling & Cleanup (P006, 2026-12-20 Audit) ──
+  - id: R10-00
+    title: Phase 0 baseline verification, audit-claim ledger, P006 plan and backlog reconciliation
+    track: core
+    type: docs
+    depends_on: []
+    size: M
+    expected_minutes: 45
+    gate: none
+    acceptance: baseline.md, decisions.md, P006-round10-work-packages.md, and backlog.yml committed on round10/plan with docs-check green
+    status: done
+
+  - id: R10-00b
+    title: Restore green baseline (hardcode-check tmp race + 4 Playwright baseline failures from baseline.md)
+    track: core
+    type: infra
+    depends_on: [R10-00]
+    size: M
+    expected_minutes: 55
+    gate: none
+    acceptance: hardcode-check.conformance.test.ts race fixed; wp16-r-style-census, wp17-12 K11, wp17-14 K22/K27, and wp19-1b K125 all pass with zero weakened assertions
+    status: ready
+
+  - id: R10-01
+    title: Global toast unification, Visibility Save dedup, Status rebuild endpoint & Answering restore fix
+    track: admin
+    type: visual
+    depends_on: [R10-00]
+    size: L
+    expected_minutes: 60
+    gate: none
+    acceptance: Single toast.ts feedback system across all admin/settings pages, Download archive & Account feedback added, Status calls POST /api/publish/now, Visibility has single page-level Save, Playwright + verify green
+    status: ready
+
+  - id: R10-02
+    title: Today checklist links & state derivation, Media entry deep-links, and duplicate nav order fix
+    track: admin
+    type: functional
+    depends_on: [R10-00]
+    size: M
+    expected_minutes: 45
+    gate: none
+    acceptance: Checklist links route to /admin/entries, /admin/settings/answering, /admin/settings/backups and derive completion from live state; Media links directly to entry for N=1 and entry list for N>1; duplicate order fixed in admin-shell.ts
+    status: ready
+
+  - id: R10-03
+    title: Editor CSS consolidation into single tokenized stylesheet (behavior-preserving)
+    track: admin
+    type: infra
+    depends_on: [R10-00]
+    size: M
+    expected_minutes: 50
+    gate: none
+    acceptance: editor-*.css sheets consolidated into packages/ui-admin/src/routes/editor.css with before/after screenshots and zero visual regressions; CSS/UI guard scripts green
+    status: ready
+
+  - id: R10-04
+    title: Entries list New entry dropdown (Add/Import), updated_at sort, and files-only batch Import (D2)
+    track: admin
+    type: visual
+    depends_on: [R10-01, R10-02]
+    size: L
+    expected_minutes: 70
+    gate: none
+    acceptance: New entry dropdown has Add and Import only; standalone Import nav and button removed; list sorted by updated_at DESC; Import is multi-file only (1 file = 1 entry, never splits on ---) with Step 2 renamed Settings
+    status: ready
+
+  - id: R10-05
+    title: Rename Pages to About (Content + Revision history tabs), wire /about, remove /now & /uses, move Home nav (D1)
+    track: admin
+    type: visual
+    depends_on: [R10-01, R10-02]
+    size: L
+    expected_minutes: 70
+    gate: none
+    acceptance: About module under Write directly below Home (/admin/settings/home), 2 tabs Content (About/Now/Uses + single Save) and Revision history (Current + delete non-current); public /about hides empty fields; /now and /uses removed; Featured entries count renamed; 6-page site config reconciled with zero duplicate fields
+    status: ready
+
+  - id: R10-06
+    title: Entry Settings & public alignment (Claims/Evidence CRUD & empty hiding, Featured toggle, section routing, Pinned slugs, plain-language Ask status)
+    track: core
+    type: functional
+    depends_on: [R10-01, R10-04]
+    size: L
+    expected_minutes: 75
+    gate: none
+    acceptance: Public entry hides empty Claims and Evidence; Claims/Evidence editable and deletable; Featured entry switch wired to Home limit with overflow toast; /work, /writing, /build filter via resolveEntrySection; Home honors featuredSlugs; L0-L3 meter replaced by plain-language status line
+    status: ready
+
+  - id: R10-07
+    title: Interactive Structure module with schema-safe custom Entry types & persisted Categories/Tags (D3)
+    track: core
+    type: functional
+    depends_on: [R10-06]
+    size: L
+    expected_minutes: 80
+    gate: none
+    acceptance: Design note P007 written; 6 built-in profiles keep immutable schemas/minimum_for_L2 with label/description overrides; custom Entry types (base_profile + section) CRUD; Categories & Tags persisted (defaults Topic/Role/Technology/Domain, >=1 group) and read by Entry Settings
+    status: ready
+
+  - id: R10-08
+    title: Govern clarity pass (Audit/Calibration/Structure/Status JTBD intros, live Calibration proposals, single Automated answering owner)
+    track: admin
+    type: visual
+    depends_on: [R10-01, R10-07]
+    size: M
+    expected_minutes: 55
+    gate: none
+    acceptance: Plain-language JTBD intros on all 4 Govern screens; Calibration Pending proposals wired to API or honest empty explanation; Settings > Answering owns kill-switch and Status is read-only health + Rebuild + mirror link/pause using label Automated answering everywhere
+    status: ready
+
+  - id: R10-09
+    title: Editor client split of apps/web/src/client/admin/editor-page.ts (behavior-preserving)
+    track: admin
+    type: infra
+    depends_on: [R10-06]
+    size: M
+    expected_minutes: 50
+    gate: none
+    acceptance: editor-page.ts split into save, history, structure, settings modules with zero behavior change and all editor tests green
+    status: ready
+
+  - id: R10-10
+    title: Editor fixes (History on new entries + live update, slash menu after text, media dialog overlay & Cancel contrast, heading scale, Save label state)
+    track: admin
+    type: visual
+    depends_on: [R10-03, R10-09]
+    size: L
+    expected_minutes: 65
+    gate: none
+    acceptance: History icon shown on new entries and updated live after Save; / slash menu opens after text near caret; media dialog overlay clipping and Cancel hover contrast fixed; H1/H2/H3 scale distinct; Save label state documented and consistent
+    status: ready
+
+  - id: R10-11a
+    title: Editor floating selection toolbar (Bold/Italic/Link) & slash/format-bar parity (Text, H1/H2/H3, Button)
+    track: admin
+    type: visual
+    depends_on: [R10-10]
+    size: L
+    expected_minutes: 65
+    gate: none
+    acceptance: Floating selection toolbar appears on text selection for Bold/Italic/Link (removed from ref-format-bar); / and ref-format-bar include Text first, H1/H2/H3 icons, and Button after divider
+    status: ready
+
+  - id: R10-11b
+    title: Editor /table + table paste, row-level Quote/Code styles, backgroundless Columns, and Button block
+    track: admin
+    type: visual
+    depends_on: [R10-11a]
+    size: L
+    expected_minutes: 70
+    gate: none
+    acceptance: /table and pasted HTML/TSV tables work; Quote and Code styled as rows; Columns have no background; Button block supports text + link with Markdown round-trip
+    status: ready
+
+  - id: R10-11c
+    title: Editor row model (Cmd+A row then all, row select/delete, drag-to-reorder, lossless Markdown round-trip)
+    track: admin
+    type: visual
+    depends_on: [R10-11b]
+    size: L
+    expected_minutes: 75
+    gate: none
+    acceptance: Row concept implemented with Cmd+A once selecting row and twice selecting all, reliable row/column deletion, drag-to-reorder, and 100% Markdown round-trip tests passing
+    status: ready
+
+  - id: R10-12a
+    title: Public frame centering, full-width footer, interactive timeline drag/scroll/click, and appearance boundary check
+    track: public
+    type: visual
+    depends_on: [R10-05]
+    size: L
+    expected_minutes: 70
+    gate: none
+    acceptance: Main reading content centered; footer stretches full-width like top nav; timeline reel supports pointer drag, wheel scroll, and click selection per portfolio-spacetime.html; appearance public styling boundary verified
+    status: ready
+
+  - id: R10-12b
+    title: Split apps/web/src/layouts/public-panels.ts into Ask, Timeline, and Shell modules (behavior-preserving)
+    track: public
+    type: infra
+    depends_on: [R10-12a]
+    size: M
+    expected_minutes: 45
+    gate: none
+    acceptance: public-panels.ts split with zero behavior change and all public E2E/unit tests green
+    status: ready
+
+  - id: R10-13
+    title: GFE readiness — seed sample Inbox & Booking records and publish fresh-clone walkthrough checklist
+    track: core
+    type: functional
+    depends_on: [R10-04, R10-05, R10-06, R10-07, R10-08, R10-11c, R10-12b]
+    size: M
+    expected_minutes: 45
+    gate: owner
+    acceptance: loadSampleContent seeds reversible sample Inbox escalations and Bookings; fresh-clone GFE walkthrough checklist published without marking GATE-GFE closed
+    status: ready
+
+  - id: R10-14
+    title: Post-feature admin inline script cleanup into shared client helpers (behavior-preserving)
+    track: admin
+    type: infra
+    depends_on: [R10-08]
+    size: M
+    expected_minutes: 50
+    gate: none
+    acceptance: Reusable inline admin scripts consolidated under apps/web/src/client/admin/ with shared toast and API bootstrap, zero behavior change, verify green
+    status: ready
+
+  # ── Out of Scope for Round 10 Execution (Spec Gaps Planned with Owners & Priority) ──
+  - id: SPEC-EVAL-01
+    title: "[P1 | Owner: AI/Core] Spec §18.2 model-quality evaluation set, ablation runner and CI report"
+    track: core
+    type: functional
+    depends_on: [GATE-GFE]
+    size: L
+    expected_minutes: 90
+    gate: owner
+    acceptance: Labeled evaluation harness, plain-text vs structured ablation report, and docs/evaluation.md running in CI
+    status: blocked-on-owner
+
+  - id: SPEC-SEC-PASSKEYS
+    title: "[P2 | Owner: Security/API] Spec §15 Passkeys / WebAuthn authentication support"
+    track: core
+    type: functional
+    depends_on: [GATE-GFE]
+    size: L
+    expected_minutes: 90
+    gate: owner
+    acceptance: WebAuthn passkey registration and login supported alongside Argon2id + TOTP in Account settings
+    status: blocked-on-owner
+
+  - id: SPEC-SDK-CONNECTORS
+    title: "[P2 | Owner: Integrations] Spec §14 GitHub and YouTube core import connectors"
+    track: core
+    type: functional
+    depends_on: [GATE-GFE]
+    size: L
+    expected_minutes: 90
+    gate: owner
+    acceptance: GitHub and YouTube connectors implemented against §14 SDK contract with tests
+    status: blocked-on-owner
+
+  - id: SPEC-STACK-AUDIT
+    title: "[P2 | Owner: Worker/Infra] Spec §7 stack audit for job queue (pg-boss), Tesseract OCR, and Whisper ASR"
+    track: infra
+    type: docs
+    depends_on: [GATE-GFE]
+    size: M
+    expected_minutes: 45
+    gate: owner
+    acceptance: ADR/report verifying current queue, OCR, and ASR implementations against Spec §7 and recording deviations or implementation plan
+    status: blocked-on-owner
+
+  - id: SPEC-GOV-TEMPLATES
+    title: "[P3 | Owner: Governance] Spec §2 RFC process and feature/connector/profile/theme issue templates"
+    track: core
+    type: docs
+    depends_on: [GATE-GFE]
+    size: S
+    expected_minutes: 30
+    gate: owner
+    acceptance: RFC process documented and GitHub templates for feature, connector, profile, and theme proposals added
+    status: blocked-on-owner
+
+  - id: SPEC-V05-ENTERPRISE
+    title: "[P3 | Owner: Infra | Deferred to v0.5] Helm chart and Neo4j graph adapter"
+    track: infra
+    type: infra
+    depends_on: [WP-20.7]
+    size: L
+    expected_minutes: 90
+    gate: owner
+    acceptance: Enterprise profile Helm chart and Neo4j adapter scoped for v0.5 release
+    status: blocked-on-owner
+
+  - id: SPEC-REL-TARGET
+    title: "[P1 | Owner: Project Owner] Resolve release-target conflict (v0.1.0 draft notes vs WP-20.7 v0.2.0)"
+    track: core
+    type: docs
+    depends_on: [R10-00]
+    size: S
+    expected_minutes: 15
+    gate: owner
+    acceptance: Owner records whether the next release tag is v0.1.0 or v0.2.0 and reconciles docs/release-notes-v0.1.0-draft.md with WP-20.7
+    status: blocked-on-owner

@@ -243,6 +243,7 @@
 | `P003` | Hosting provider evaluation and staging architecture ADR | `active` | [P003-hosting-provider-evaluation-and-staging-architecture-adr.md](plans/P003-hosting-provider-evaluation-and-staging-architecture-adr.md) | — |
 | `P004` | UX remediation work packages | `active` | [P004-ux-remediation-work-packages.md](plans/P004-ux-remediation-work-packages.md) | — |
 | `P005` | WP-15 Capability Parity Table | `active` | [P005-wp15-capability-parity.md](plans/P005-wp15-capability-parity.md) | — |
+| `P006` | Round 10 Work Packages and Execution Plan | `active` | [P006-round10-work-packages.md](plans/P006-round10-work-packages.md) | — |
 
 ## Guides, References & Templates (Class G)
 
@@ -252,6 +253,7 @@
 | `G002` | Configuration Reference and Environment Contract | `active` | [G002-configuration-reference-and-environment-contract.md](G002-configuration-reference-and-environment-contract.md) | — |
 | `G003` | Upgrade and Migration Guide | `active` | [G003-upgrade-and-migration-guide.md](G003-upgrade-and-migration-guide.md) | — |
 | `G004` | Architecture Decision Records Archive | `active` | [G004-architecture-decision-records-archive.md](G004-architecture-decision-records-archive.md) | — |
+| `G005` | Orchestrator Mission Prompt Template | `active` | [G005-orchestrator-mission-prompt.md](templates/G005-orchestrator-mission-prompt.md) | — |
 
 ## Grandfathered Legacy Documents (Class L)
 
@@ -345,4 +347,7 @@
 | `L-public-ref-components` | Public Reference Component Specifications (WP-19.4b) | `active` | [public-reference-components.md](design/briefs/public-reference-components.md) | — |
 | `L-appearance-declarative-strand` | Proposal: Declarative Timeline Strand (ADR-027 Amendment 2) | `active` | [appearance-declarative-strand.md](design/briefs/appearance-declarative-strand.md) | — |
 | `L-rename-exceptions` | Rename Exceptions (WP-21.0) | `active` | [rename-exceptions.md](rename-exceptions.md) | — |
+| `L082` | Owner UX Specification Audit Notes (2026-12-20) | `frozen` | [report.md](audits/2026-12-20-ux-specification-audit/report.md) | — |
+| `L-r10-audit-baseline` | Round 10 Phase 0 Baseline Report | `active` | [baseline.md](audits/2026-12-20-ux-specification-audit/baseline.md) | — |
+| `L-r10-audit-decisions` | Round 10 Audit Claim Ledger and Decisions | `active` | [decisions.md](audits/2026-12-20-ux-specification-audit/decisions.md) | — |
 
