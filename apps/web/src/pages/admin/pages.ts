@@ -4,7 +4,7 @@ import { escapeHtml } from '../../lib/html.js';
 import { ADMIN_API_CLIENT_SCRIPT } from '../../lib/admin-api-client.js';
 import { renderAdminShell, renderPageTemplate } from '../../layouts/admin-shell.js';
 import { renderActionBar, renderField, renderFormSection, renderItem, renderList } from '../../primitives/index.js';
-import { renderEmptyState, renderStatusLine } from '../../components/index.js';
+import { renderEmptyState } from '../../components/index.js';
 
 type PageKey = 'about' | 'now' | 'uses';
 const SECTION_LABELS: Record<PageKey, string> = {
@@ -83,33 +83,32 @@ export async function renderAdminPagesEditorPage(
         fieldsHtml: revListHtml,
       })}
 
-      <div class="lp-stack lp-gap-related">
-        ${renderActionBar({
-          pageLevel: true,
-          primary: { id: 'btn-save-page-section', label: 'Save', variant: 'primary', type: 'button' },
-        })}
-        <div id="pages-status-line" class="lp-is-hidden" aria-live="assertive" tabindex="-1"></div>
-      </div>
+      ${renderActionBar({
+        pageLevel: true,
+        primary: { id: 'btn-save-page-section', label: 'Save', variant: 'primary', type: 'button' },
+      })}
     </form>
     <script${options.nonce ? ` nonce="${escapeHtml(options.nonce)}"` : ''}>
       ${ADMIN_API_CLIENT_SCRIPT}
       (function () {
         var btn = document.getElementById('btn-save-page-section');
         var area = document.getElementById('pages-body-md');
-        var statusEl = document.getElementById('pages-status-line');
         var form = document.getElementById('admin-pages-form');
         if (!btn || !area || !form) return;
-        var setStatus = function (msg, isErr) {
-          if (!statusEl) return;
-          statusEl.hidden = false;
-          statusEl.className = 'lp-notice ' + (isErr ? 'lp-notice-danger' : 'lp-notice-ok');
-          statusEl.setAttribute('role', isErr ? 'alert' : 'status');
-          statusEl.textContent = msg;
+        var emitToast = function (msg, tone, opts) {
+          if (typeof window.showToast === 'function' && msg) {
+            window.showToast(Object.assign({ message: String(msg), tone: tone || 'neutral' }, opts || {}));
+          }
         };
+        area.addEventListener('input', function () {
+          if (area.getAttribute('aria-invalid') === 'true') area.removeAttribute('aria-invalid');
+        });
         btn.addEventListener('click', async function () {
           var slug = form.getAttribute('data-page-section') || 'about';
           if (!area.value.trim()) {
-            setStatus('Content cannot be empty.', true);
+            area.setAttribute('aria-invalid', 'true');
+            try { area.focus(); } catch {}
+            emitToast('Content cannot be empty.', 'danger');
             return;
           }
           btn.disabled = true;
@@ -119,15 +118,15 @@ export async function renderAdminPagesEditorPage(
               body: JSON.stringify({ body_md: area.value }),
             });
             if (res && res.ok) {
-              setStatus('Saved revision.', false);
+              emitToast('Saved revision.', 'success', { persistAcrossReload: true });
               window.location.reload();
             } else {
               var errData = res ? await res.json().catch(function () { return {}; }) : {};
-              setStatus(errData.message || 'Could not save page.', true);
+              emitToast(errData.message || 'Could not save page.', 'danger');
               btn.disabled = false;
             }
           } catch {
-            setStatus('Could not save page.', true);
+            emitToast('Could not save page.', 'danger');
             btn.disabled = false;
           }
         });

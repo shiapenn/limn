@@ -581,34 +581,27 @@ test.describe('WP-17.11 Content, Item v2, Overflow, Feedback, Accent & Credentia
     console.log('=== WP-17.11 K5 CREDENTIAL COUNTS ===', JSON.stringify({ single: 1, list: 1, manualKey: 1, cols320, cols1280 }));
   });
 
-  test('K2: Feedback placement & timing (ADR-025 scenarios 1, 2, 3, 5)', async ({ page }) => {
+  test('K2: Feedback placement & timing (unified V65/V88 toast for actions + inline field/drift validation)', async ({ page }) => {
     await ensureAdminLoggedIn(page);
     const k2Counts = { s1_fieldInvalid: 0, s2_actionError: 0, s3_actionSuccess: 0, s5_stateWarning: 0 };
 
-    // Scenario 2: Wrong password -> danger Notice below ActionBar, same section, full width, in viewport
+    // Scenario 2: Wrong password -> unified danger toast in viewport with assertive live region
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/admin/settings/account');
     await page.fill('#account-current-password', 'wrong-password-check');
     await page.fill('#account-new-password', 'NewValidPassphrase123!');
     await page.click('#btn-update-credentials');
-    await expect(page.locator('#account-creds-notice.lp-notice-danger')).toBeVisible();
-    const credsK2 = await page.evaluate(() => {
-      const btn = document.getElementById('btn-update-credentials')!;
-      const bar = btn.closest('.lp-action-bar')!;
-      const notice = document.getElementById('account-creds-notice')!;
-      const sec = btn.closest('.lp-form-section')!;
-      const nr = notice.getBoundingClientRect();
-      const br = bar.getBoundingClientRect();
-      const sr = sec.getBoundingClientRect();
+    const credsToast = page.locator('#lp-toast-region [data-c="toast"][data-tone="danger"]').first();
+    await expect(credsToast).toBeVisible();
+    const credsK2 = await credsToast.evaluate((toast) => {
+      const r = toast.getBoundingClientRect();
       return {
-        sameSection: notice.closest('.lp-form-section') === sec,
-        belowActionBar: nr.top >= br.bottom - 1,
-        fullWidth: Math.abs(nr.width - sr.width) <= 2,
-        inViewport: nr.top >= 0 && nr.bottom <= window.innerHeight,
-        hasLive: Boolean(notice.getAttribute('aria-live') || notice.getAttribute('role')),
+        inRegion: Boolean(toast.closest('#lp-toast-region')),
+        inViewport: r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth,
+        hasLive: toast.getAttribute('role') === 'alert' && toast.getAttribute('aria-live') === 'assertive',
       };
     });
-    expect(credsK2).toEqual({ sameSection: true, belowActionBar: true, fullWidth: true, inViewport: true, hasLive: true });
+    expect(credsK2).toEqual({ inRegion: true, inViewport: true, hasLive: true });
     k2Counts.s2_actionError++;
 
     // Scenario 5: Answering drift warning directly ABOVE ActionBar; Scenario 1: Field invalid inline
@@ -630,33 +623,21 @@ test.describe('WP-17.11 Content, Item v2, Overflow, Feedback, Accent & Credentia
     await page.fill('#setting-tier1-floor', '1.50');
     await page.click('#btn-save-settings-module');
     await expect(page.locator('#setting-tier1-floor')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="danger"]', { hasText: '0.10 and 1.00' })).toBeVisible();
     k2Counts.s1_fieldInvalid++;
 
-    // Scenario 2 & 3 on Appearance: Import error (mapped <=3 lines, full width, below ActionBar) & Import ok (StatusLine, not green Notice)
+    // Scenario 2 & 3 on Appearance: Import error -> danger toast; Import ok -> success toast
     await page.goto('/admin/settings/appearance');
     await page.fill('#setting-theme-import-json', '{"version":1,"customCss":"body{}"}');
     await page.click('#btn-import-theme-pack');
-    await expect(page.locator('#appearance-import-feedback.lp-notice-danger')).toBeVisible();
-    const importErrK2 = await page.evaluate(() => {
-      const fb = document.getElementById('appearance-import-feedback')!;
-      const bar = document.getElementById('btn-import-theme-pack')!.closest('.lp-action-bar')!;
-      const sec = fb.closest('.lp-form-section')!;
-      const liCount = fb.querySelectorAll('li').length;
-      return {
-        sameSection: bar.closest('.lp-form-section') === sec,
-        belowActionBar: fb.getBoundingClientRect().top >= bar.getBoundingClientRect().bottom - 1,
-        fullWidth: Math.abs(fb.getBoundingClientRect().width - sec.getBoundingClientRect().width) <= 2,
-        conciseList: liCount <= 4,
-      };
-    });
-    expect(importErrK2).toEqual({ sameSection: true, belowActionBar: true, fullWidth: true, conciseList: true });
+    const importErrToast = page.locator('#lp-toast-region [data-c="toast"][data-tone="danger"]', { hasText: 'customCss' });
+    await expect(importErrToast).toBeVisible();
     k2Counts.s2_actionError++;
 
     await page.selectOption('#setting-theme-pack', 'quiet-default');
     await page.click('#btn-export-theme-pack');
     await page.click('#btn-import-theme-pack');
-    await expect(page.locator('#appearance-import-feedback.lp-status-line-ok')).toBeVisible();
-    await expect(page.locator('#appearance-import-feedback.lp-notice-ok')).toHaveCount(0);
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Imported' })).toBeVisible();
     k2Counts.s3_actionSuccess++;
 
     console.log('=== WP-17.11 K2 COUNTS ===', JSON.stringify(k2Counts));

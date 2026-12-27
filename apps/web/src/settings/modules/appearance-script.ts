@@ -44,8 +44,6 @@ export function renderAppearanceV2Script(adminPack: ThemePackV2, publicPack: The
   var publicTable = document.getElementById('appearance-public-contrast-table');
   var conformanceEl = document.getElementById('theme-conformance-box');
   var aaErrorEl = document.getElementById('appearance-aa-error');
-  var banner = document.getElementById('settings-status-banner');
-  var importFeedback = document.getElementById('appearance-import-feedback');
   var exportBtn = document.getElementById('btn-export-theme-pack');
   var importBtn = document.getElementById('btn-import-theme-pack');
   var importInput = document.getElementById('setting-theme-import-json');
@@ -198,34 +196,20 @@ export function renderAppearanceV2Script(adminPack: ThemePackV2, publicPack: The
     var words = s.split(/\s+/);
     return words.length > 12 ? words.slice(0, 12).join(' ') + '…' : s;
   }
-  function showFeedback(el, linesOrMsg, isErr) {
-    if (!el) return;
+  function showFeedback(linesOrMsg, tone) {
     var items = Array.isArray(linesOrMsg) ? linesOrMsg.map(mapShortValidationError) : [String(linesOrMsg || '')];
-    if (isErr) {
-      el.setAttribute('data-c', 'Notice');
-      el.setAttribute('aria-live', 'assertive');
-      el.className = 'lp-notice lp-notice-danger';
-      if (items.length === 1) {
-        el.textContent = items[0];
-      } else {
-        var shown = items.slice(0, 3);
-        var extra = items.length - shown.length;
-        if (extra > 0) shown.push('and ' + extra + ' more');
-        el.innerHTML = '<ul class="lp-notice-list">' + shown.map(function (t) { return '<li>' + t.replace(/</g, '&lt;') + '</li>'; }).join('') + '</ul>';
-      }
-      try { el.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch {}
-      try { el.focus({ preventScroll: true }); } catch {}
+    var msg;
+    if (items.length <= 1) {
+      msg = items[0] || '';
     } else {
-      el.removeAttribute('data-c');
-      el.setAttribute('aria-live', 'polite');
-      el.className = 'lp-status-line lp-status-line-ok';
-      el.textContent = items[0];
+      var shown = items.slice(0, 3);
+      var extra = items.length - shown.length;
+      if (extra > 0) shown.push('and ' + extra + ' more');
+      msg = shown.join(' ');
     }
-  }
-  function clearFeedback(el) {
-    if (!el) return;
-    el.className = 'lp-is-hidden';
-    el.textContent = '';
+    if (typeof window.showToast === 'function' && msg) {
+      window.showToast({ message: msg, tone: tone || 'neutral' });
+    }
   }
   function swapAdminThemeLink(filename) {
     if (!filename) return Promise.resolve();
@@ -246,7 +230,7 @@ export function renderAppearanceV2Script(adminPack: ThemePackV2, publicPack: The
     }
     return Promise.resolve();
   }
-  async function savePack(scope, payload, targetEl, successLabel) {
+  async function savePack(scope, payload, successLabel) {
     var req = window.apiClient || fetch;
     var res = await req('/api/settings/appearance-v2', {
       method: 'PATCH',
@@ -256,22 +240,20 @@ export function renderAppearanceV2Script(adminPack: ThemePackV2, publicPack: The
     var data = await res.json().catch(function () { return {}; });
     if (!res.ok) {
       var errs = Array.isArray(data.errors) && data.errors.length ? data.errors : ['Theme pack failed validation.'];
-      showFeedback(targetEl, errs, true);
+      showFeedback(errs, 'danger');
       return false;
     }
     scopes[scope] = data.pack || payload;
     if (scope === 'admin' && data.adminCssFilename) {
       await swapAdminThemeLink(data.adminCssFilename);
     }
-    showFeedback(targetEl, successLabel || (scope === 'admin' ? 'Saved admin appearance.' : 'Saved public appearance.'), false);
+    showFeedback(successLabel || (scope === 'admin' ? 'Saved admin appearance.' : 'Saved public appearance.'), 'success');
     return true;
   }
 
-  form.addEventListener('input', function () { clearFeedback(banner); clearFeedback(importFeedback); });
-  if (scopeEl) scopeEl.addEventListener('change', function () { clearFeedback(banner); loadScopeIntoFields(getScope()); });
+  if (scopeEl) scopeEl.addEventListener('change', function () { loadScopeIntoFields(getScope()); });
   if (packEl) {
     packEl.addEventListener('change', function () {
-      clearFeedback(banner);
       var chosen = packs[packEl.value];
       if (!chosen) return;
       if (seedEl) seedEl.value = chosen.accent.light;
@@ -290,13 +272,13 @@ export function renderAppearanceV2Script(adminPack: ThemePackV2, publicPack: The
     saveBtn.addEventListener('click', async function (e) {
       e.stopImmediatePropagation();
       if (!updatePreview()) {
-        showFeedback(banner, aaErrorEl && aaErrorEl.textContent ? aaErrorEl.textContent : 'Contrast check failed (minimum 4.5:1 required).', true);
+        showFeedback(aaErrorEl && aaErrorEl.textContent ? aaErrorEl.textContent : 'Contrast check failed (minimum 4.5:1 required).', 'danger');
         return;
       }
       saveBtn.setAttribute('disabled', 'true');
       saveBtn.textContent = 'Saving…';
       try {
-        await savePack(getScope(), currentPackPayload(), banner);
+        await savePack(getScope(), currentPackPayload());
       } finally {
         saveBtn.removeAttribute('disabled');
         saveBtn.textContent = 'Save';
@@ -308,28 +290,27 @@ export function renderAppearanceV2Script(adminPack: ThemePackV2, publicPack: The
     exportBtn.addEventListener('click', function () {
       var p = currentPackPayload();
       if (importInput) importInput.value = JSON.stringify(p, null, 2);
-      showFeedback(importFeedback, 'Exported pack JSON above.', false);
+      showFeedback('Exported pack JSON above.', 'neutral');
     });
   }
 
   if (importBtn && importInput) {
     importBtn.addEventListener('click', async function () {
-      clearFeedback(importFeedback);
       var raw = importInput.value.trim();
       if (!raw) {
-        showFeedback(importFeedback, 'Paste a JSON theme pack before importing.', true);
+        showFeedback('Paste a JSON theme pack before importing.', 'danger');
         return;
       }
       var parsed;
       try {
         parsed = JSON.parse(raw);
       } catch {
-        showFeedback(importFeedback, 'Invalid JSON syntax in theme pack.', true);
+        showFeedback('Invalid JSON syntax in theme pack.', 'danger');
         return;
       }
       importBtn.setAttribute('disabled', 'true');
       try {
-        var ok = await savePack(getScope(), parsed, importFeedback, 'Imported.');
+        var ok = await savePack(getScope(), parsed, 'Imported.');
         if (ok) loadScopeIntoFields(getScope());
       } finally {
         importBtn.removeAttribute('disabled');

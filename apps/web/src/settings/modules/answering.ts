@@ -1,7 +1,7 @@
 import { z } from '@limn/core';
 import { escapeHtml } from '../../lib/html.js';
 import { renderActionBar, renderChoiceGroup, renderField, renderFormSection, renderText } from '../../primitives/index.js';
-import { renderDialog, renderStatusLine } from '../../components/index.js';
+import { renderDialog } from '../../components/index.js';
 import type { SettingsModuleManifest } from '../registry.js';
 
 export const RECOMMENDED_THRESHOLDS = {
@@ -161,7 +161,6 @@ export const answeringModule: SettingsModuleManifest<AnsweringConfig> = {
             level: 'item',
             secondary: { id: 'btn-restore-thresholds', label: 'Restore recommended', variant: 'secondary', type: 'button', size: 'sm' },
           }),
-          feedbackHtml: `<div id="answering-thresholds-feedback" class="lp-is-hidden" aria-live="polite" tabindex="-1"></div>`,
         })}
 
         ${renderFormSection({
@@ -230,13 +229,10 @@ export const answeringModule: SettingsModuleManifest<AnsweringConfig> = {
             ],
           }),
         })}
-        <div class="lp-stack lp-gap-related">
-          ${renderActionBar({
-            pageLevel: true,
-            primary: { id: 'btn-save-settings-module', label: 'Save', variant: 'primary', type: 'button' },
-          })}
-          <div id="settings-status-banner" class="lp-is-hidden" aria-live="polite" tabindex="-1"></div>
-        </div>
+        ${renderActionBar({
+          pageLevel: true,
+          primary: { id: 'btn-save-settings-module', label: 'Save', variant: 'primary', type: 'button' },
+        })}
       </form>
       ${pauseDialogHtml}
       <div class="lp-is-hidden" data-module-meta="${escapeHtml(answeringModule.id)}"></div>

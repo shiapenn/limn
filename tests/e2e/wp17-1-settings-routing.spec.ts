@@ -23,7 +23,7 @@ test.describe.serial('WP-17.1: Settings templates & Routing (/admin/settings/ans
     // 3. Reply time & public disclosure persist on reload
     await page.selectOption('#setting-reply-time', 'Within 48 hours');
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved.' })).toBeVisible();
     await page.reload();
     await expect(page.locator('#setting-reply-time')).toHaveValue('Within 48 hours');
 
@@ -39,7 +39,7 @@ test.describe.serial('WP-17.1: Settings templates & Routing (/admin/settings/ans
     await page.click('#btn-confirm-pause-answering');
     await expect(page.locator('#setting-answering-enabled')).not.toBeChecked();
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved.' })).toBeVisible();
 
     await page.goto('/admin/status');
     await expect(page.locator('#status-answering-row')).toContainText('Paused');

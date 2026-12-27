@@ -6,49 +6,19 @@ export const ACCOUNT_SCRIPT = `
   (function() {
     ${ADMIN_API_CLIENT_SCRIPT}
     ${CREDENTIAL_CLIENT_SCRIPT}
-    var credsNotice = document.getElementById('account-creds-notice');
-    var totpNotice = document.getElementById('account-totp-notice');
-    var recoveryNotice = document.getElementById('account-recovery-notice');
-    var tokensNotice = document.getElementById('account-tokens-notice');
-    var tokensListNotice = document.getElementById('account-tokens-list-notice');
-    var sessionsNotice = document.getElementById('account-sessions-notice');
-
-    // ADR-025 C2: Action error = danger Notice below ActionBar (assertive); Action success = polite StatusLine (not green Notice)
-    var showSectionError = function(el, msg) {
-      if (!el) return;
-      el.setAttribute('data-c', 'Notice');
-      el.setAttribute('aria-live', 'assertive');
-      el.className = 'lp-notice lp-notice-danger';
-      el.textContent = msg;
-      try { el.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch {}
-      try { el.focus({ preventScroll: true }); } catch {}
-    };
-    var showSectionStatus = function(el, msg) {
-      if (!el) return;
-      el.removeAttribute('data-c');
-      el.setAttribute('aria-live', 'polite');
-      el.className = 'lp-status-line lp-status-line-ok';
-      el.textContent = msg;
-      try { el.scrollIntoView({ block: 'nearest', behavior: 'instant' }); } catch {}
-    };
-    var clearSectionFeedback = function(el) {
-      if (!el) return;
-      el.className = 'lp-is-hidden';
-      el.textContent = '';
+    var emitToast = function(msg, tone) {
+      if (typeof window.showToast === 'function' && msg) {
+        window.showToast({ message: String(msg), tone: tone || 'neutral' });
+      }
     };
 
     var credsSec = document.getElementById('account-credentials-section');
-    if (credsSec) credsSec.addEventListener('input', function() { clearSectionFeedback(credsNotice); });
-    var totpSec = document.getElementById('account-totp-section');
-    if (totpSec) totpSec.addEventListener('input', function() { clearSectionFeedback(totpNotice); });
-
     var btnCreds = document.getElementById('btn-update-credentials');
     if (btnCreds) {
       btnCreds.addEventListener('click', async function() {
         var cur = document.getElementById('account-current-password');
         var user = document.getElementById('account-new-username');
         var pwd = document.getElementById('account-new-password');
-        clearSectionFeedback(credsNotice);
         btnCreds.disabled = true;
         btnCreds.textContent = 'Saving…';
         if (credsSec) credsSec.setAttribute('aria-busy', 'true');
@@ -65,12 +35,12 @@ export const ACCOUNT_SCRIPT = `
           if (res.ok) {
             if (cur) cur.value = '';
             if (pwd) pwd.value = '';
-            showSectionStatus(credsNotice, 'Credentials updated.');
+            emitToast('Credentials updated.', 'success');
           } else {
-            showSectionError(credsNotice, data.message || data.error || 'Could not update credentials.');
+            emitToast(data.message || data.error || 'Could not update credentials.', 'danger');
           }
         } catch {
-          showSectionError(credsNotice, 'Network error updating credentials.');
+          emitToast('Network error updating credentials.', 'danger');
         } finally {
           btnCreds.disabled = false;
           btnCreds.textContent = 'Save credentials';
@@ -93,7 +63,6 @@ export const ACCOUNT_SCRIPT = `
     };
     if (btnReenrol) {
       btnReenrol.addEventListener('click', async function() {
-        clearSectionFeedback(totpNotice);
         btnReenrol.disabled = true;
         try {
           var res = await apiClient('/api/auth/totp/reenrol', { method: 'POST', body: '{}' });
@@ -103,9 +72,12 @@ export const ACCOUNT_SCRIPT = `
             if (totpBox) totpBox.classList.remove('lp-is-hidden');
             if (totpQr && data.qrCodeSvg) totpQr.innerHTML = data.qrCodeSvg;
             if (data.totpSecretBase32) lpSetCredentialSingle('account-totp-manual-cred', data.totpSecretBase32, true);
+            emitToast('Authenticator setup started. Scan the code and confirm below.', 'neutral');
           } else {
-            showSectionError(totpNotice, data.error || 'Could not start authenticator re-enrolment.');
+            emitToast(data.error || 'Could not start authenticator re-enrolment.', 'danger');
           }
+        } catch {
+          emitToast('Could not start authenticator re-enrolment.', 'danger');
         } finally {
           btnReenrol.disabled = false;
         }
@@ -113,7 +85,6 @@ export const ACCOUNT_SCRIPT = `
     }
     if (btnCancelTotp) {
       btnCancelTotp.addEventListener('click', function() {
-        clearSectionFeedback(totpNotice);
         closeTotpEnrol();
       });
     }
@@ -121,8 +92,7 @@ export const ACCOUNT_SCRIPT = `
       btnConfirmTotp.addEventListener('click', async function() {
         var codeEl = document.getElementById('account-totp-code');
         var code = codeEl ? codeEl.value.trim() : '';
-        if (!code) { showSectionError(totpNotice, 'Enter the 6-digit code first.'); return; }
-        clearSectionFeedback(totpNotice);
+        if (!code) { emitToast('Enter the 6-digit code first.', 'danger'); return; }
         btnConfirmTotp.disabled = true;
         try {
           var res = await apiClient('/api/auth/totp/reenrol/confirm', {
@@ -132,10 +102,12 @@ export const ACCOUNT_SCRIPT = `
           var data = await res.json().catch(function() { return {}; });
           if (res.ok) {
             closeTotpEnrol();
-            showSectionStatus(totpNotice, 'Authenticator updated.');
+            emitToast('Authenticator updated.', 'success');
           } else {
-            showSectionError(totpNotice, data.message || data.error || 'Invalid 6-digit code.');
+            emitToast(data.message || data.error || 'Invalid 6-digit code.', 'danger');
           }
+        } catch {
+          emitToast('Could not confirm authenticator code.', 'danger');
         } finally {
           btnConfirmTotp.disabled = false;
         }
@@ -145,7 +117,6 @@ export const ACCOUNT_SCRIPT = `
     var btnRegen = document.getElementById('btn-regen-recovery');
     if (btnRegen) {
       btnRegen.addEventListener('click', async function() {
-        clearSectionFeedback(recoveryNotice);
         btnRegen.disabled = true;
         try {
           var res = await apiClient('/api/auth/recovery-codes/regenerate', { method: 'POST', body: '{}' });
@@ -154,9 +125,12 @@ export const ACCOUNT_SCRIPT = `
             lpSetCredentialList('account-recovery-output', data.recoveryCodes);
             var hint = document.getElementById('account-recovery-hint');
             if (hint) hint.classList.add('lp-is-hidden');
+            emitToast('Recovery codes regenerated.', 'success');
           } else {
-            showSectionError(recoveryNotice, data.error || 'Could not regenerate recovery codes.');
+            emitToast(data.error || 'Could not regenerate recovery codes.', 'danger');
           }
+        } catch {
+          emitToast('Could not regenerate recovery codes.', 'danger');
         } finally {
           btnRegen.disabled = false;
         }
@@ -230,14 +204,20 @@ export const ACCOUNT_SCRIPT = `
       revokeConfirmBtn.addEventListener('click', async function() {
         if (!pendingRevokeId) return;
         revokeConfirmBtn.setAttribute('aria-busy', 'true');
-        var res = await apiClient('/api/auth/tokens/' + encodeURIComponent(pendingRevokeId), { method: 'DELETE' });
-        revokeConfirmBtn.removeAttribute('aria-busy');
-        closeRevokeDlg();
-        if (res.ok) {
-          showSectionStatus(tokensListNotice, 'Token revoked.');
-          loadTokens();
-        } else {
-          showSectionError(tokensListNotice, 'Could not revoke token.');
+        try {
+          var res = await apiClient('/api/auth/tokens/' + encodeURIComponent(pendingRevokeId), { method: 'DELETE' });
+          closeRevokeDlg();
+          if (res.ok) {
+            emitToast('Token revoked.', 'success');
+            loadTokens();
+          } else {
+            emitToast('Could not revoke token.', 'danger');
+          }
+        } catch {
+          closeRevokeDlg();
+          emitToast('Could not revoke token.', 'danger');
+        } finally {
+          revokeConfirmBtn.removeAttribute('aria-busy');
         }
       });
     }
@@ -247,7 +227,6 @@ export const ACCOUNT_SCRIPT = `
       btnCreateToken.addEventListener('click', async function() {
         var labelEl = document.getElementById('account-token-label');
         var label = labelEl && labelEl.value.trim() ? labelEl.value.trim() : 'owner-api-token';
-        clearSectionFeedback(tokensNotice);
         btnCreateToken.disabled = true;
         try {
           var res = await apiClient('/api/auth/tokens', {
@@ -259,9 +238,12 @@ export const ACCOUNT_SCRIPT = `
             lpSetCredentialSingle('account-token-created', data.token, false);
             if (labelEl) labelEl.value = '';
             loadTokens();
+            emitToast('API token created.', 'success');
           } else {
-            showSectionError(tokensNotice, data.error || 'Could not create token.');
+            emitToast(data.error || 'Could not create token.', 'danger');
           }
+        } catch {
+          emitToast('Could not create token.', 'danger');
         } finally {
           btnCreateToken.disabled = false;
         }
@@ -272,7 +254,6 @@ export const ACCOUNT_SCRIPT = `
     var sessionsOut = document.getElementById('account-sessions-result');
     if (btnRevokeOthers) {
       btnRevokeOthers.addEventListener('click', async function() {
-        clearSectionFeedback(sessionsNotice);
         btnRevokeOthers.disabled = true;
         try {
           var res = await apiClient('/api/auth/sessions/revoke-others', { method: 'POST', body: '{}' });
@@ -280,10 +261,12 @@ export const ACCOUNT_SCRIPT = `
           if (res.ok) {
             var count = Number(data.revokedCount || 0);
             if (sessionsOut) sessionsOut.textContent = count === 1 ? 'Signed out 1 other session.' : 'Signed out ' + count + ' other sessions.';
-            showSectionStatus(sessionsNotice, 'Other sessions signed out.');
+            emitToast('Other sessions signed out.', 'success');
           } else {
-            showSectionError(sessionsNotice, 'Could not sign out other sessions.');
+            emitToast('Could not sign out other sessions.', 'danger');
           }
+        } catch {
+          emitToast('Could not sign out other sessions.', 'danger');
         } finally {
           btnRevokeOthers.disabled = false;
         }
