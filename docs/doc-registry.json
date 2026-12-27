@@ -2569,5 +2569,46 @@
     "path": "docs/rename-exceptions.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L082",
+    "title": "Owner UX Specification Audit Notes (2026-12-20)",
+    "class": "L",
+    "path": "docs/audits/2026-12-20-ux-specification-audit/report.md",
+    "status": "frozen",
+    "supersedes": null,
+    "sha256": "05814496b3e1c157eededb8587edbecf614e0e3e7f2f15242075a7f593c84597"
+  },
+  {
+    "id": "G005",
+    "title": "Orchestrator Mission Prompt Template",
+    "class": "G",
+    "path": "docs/templates/G005-orchestrator-mission-prompt.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "P006",
+    "title": "Round 10 Work Packages and Execution Plan",
+    "class": "P",
+    "path": "docs/plans/P006-round10-work-packages.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L-r10-audit-baseline",
+    "title": "Round 10 Phase 0 Baseline Report",
+    "class": "L",
+    "path": "docs/audits/2026-12-20-ux-specification-audit/baseline.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "L-r10-audit-decisions",
+    "title": "Round 10 Audit Claim Ledger and Decisions",
+    "class": "L",
+    "path": "docs/audits/2026-12-20-ux-specification-audit/decisions.md",
+    "status": "active",
+    "supersedes": null
   }
 ]
