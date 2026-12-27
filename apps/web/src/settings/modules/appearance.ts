@@ -8,7 +8,7 @@ import {
   type ThemePackV2,
 } from '@limn/ui-core';
 import { renderActionBar, renderChoiceGroup, renderField, renderFormSection, renderText } from '../../primitives/index.js';
-import { renderStatusLine, renderTable } from '../../components/index.js';
+import { renderTable } from '../../components/index.js';
 import type { SettingsModuleManifest } from '../registry.js';
 import { renderAppearanceV2Script } from './appearance-script.js';
 
@@ -201,16 +201,12 @@ export const appearanceModule: SettingsModuleManifest<AppearanceConfig> = {
             secondary: { id: 'btn-import-theme-pack', label: 'Import pack', variant: 'secondary', type: 'button', size: 'sm' },
             textAction: { id: 'btn-export-theme-pack', label: 'Export pack', variant: 'text', type: 'button', size: 'sm' },
           }),
-          feedbackHtml: `<div id="appearance-import-feedback" class="lp-is-hidden" aria-live="assertive" tabindex="-1"></div>`,
         })}
 
-        <div class="lp-stack lp-gap-related">
-          ${renderActionBar({
-            pageLevel: true,
-            primary: { id: 'btn-save-settings-module', label: 'Save', variant: 'primary', type: 'button' },
-          })}
-          <div id="settings-status-banner" class="lp-is-hidden" aria-live="polite" tabindex="-1"></div>
-        </div>
+        ${renderActionBar({
+          pageLevel: true,
+          primary: { id: 'btn-save-settings-module', label: 'Save', variant: 'primary', type: 'button' },
+        })}
       </form>
       <link id="appearance-preview-link" rel="stylesheet" href="${previewHref}" />
       ${renderAppearanceV2Script(adminPack, publicPack)}

@@ -19,6 +19,7 @@ export interface ShowToastOptions {
   actionId?: string;
   onAction?: () => void | Promise<void>;
   durationMs?: number;
+  persistAcrossReload?: boolean;
 }
 
 interface ActiveToast {
@@ -34,6 +35,7 @@ interface ActiveToast {
 const MAX_TOASTS = 3;
 const DEFAULT_DURATION_MS = 6000;
 const EXIT_MS = 80;
+const PENDING_TOAST_KEY = 'lp_pending_toast';
 const activeToasts: ActiveToast[] = [];
 
 function prefersReducedMotion(): boolean {
@@ -85,6 +87,11 @@ function dismissToast(entry: ActiveToast): void {
 }
 
 export function clearAllToasts(): void {
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(PENDING_TOAST_KEY);
+  } catch {
+    // ignore storage errors
+  }
   while (activeToasts.length > 0) {
     const t = activeToasts[0];
     removeToastImmediate(t);
@@ -92,8 +99,25 @@ export function clearAllToasts(): void {
 }
 
 export function showToast(options: ShowToastOptions): { dismiss: () => void; element: HTMLElement } {
-  const region = ensureToastRegion();
   const tone: ToastTone = options.tone ?? 'neutral';
+  if (options.persistAcrossReload) {
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem(
+          PENDING_TOAST_KEY,
+          JSON.stringify({
+            id: options.id,
+            message: options.message,
+            tone,
+            durationMs: options.durationMs,
+          })
+        );
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+  const region = ensureToastRegion();
   const persistent = tone === 'danger';
   const durationMs = options.durationMs ?? DEFAULT_DURATION_MS;
   const key = options.id || `${tone}:${options.message}`;
@@ -211,7 +235,34 @@ export function showToast(options: ShowToastOptions): { dismiss: () => void; ele
   return { dismiss: entry.dismiss, element: el };
 }
 
+function flushPendingToast(): void {
+  try {
+    if (typeof sessionStorage === 'undefined') return;
+    const raw = sessionStorage.getItem(PENDING_TOAST_KEY);
+    if (!raw) return;
+    sessionStorage.removeItem(PENDING_TOAST_KEY);
+    const parsed = JSON.parse(raw) as Partial<ShowToastOptions> | null;
+    if (parsed && typeof parsed.message === 'string' && parsed.message.trim()) {
+      showToast({
+        id: typeof parsed.id === 'string' ? parsed.id : undefined,
+        message: parsed.message,
+        tone: parsed.tone === 'success' || parsed.tone === 'danger' ? parsed.tone : 'neutral',
+        durationMs: typeof parsed.durationMs === 'number' ? parsed.durationMs : undefined,
+      });
+    }
+  } catch {
+    // ignore malformed pending toast
+  }
+}
+
 if (typeof window !== 'undefined') {
   (window as any).showToast = showToast;
   (window as any).clearAllToasts = clearAllToasts;
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', flushPendingToast, { once: true });
+    } else {
+      flushPendingToast();
+    }
+  }
 }

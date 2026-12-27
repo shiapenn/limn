@@ -4,32 +4,17 @@ export const SETTINGS_SCRIPT = `
     <script>
       (function() {
         const form = document.getElementById('settings-module-form');
-        const banner = document.getElementById('settings-status-banner');
         const moduleName = form ? form.getAttribute('data-settings-module') : '';
         ${ADMIN_API_CLIENT_SCRIPT}
 
-        const setBanner = (msg, isError) => {
-          if (!banner) return;
-          if (isError) {
-            banner.setAttribute('data-c', 'Notice');
-            banner.setAttribute('aria-live', 'assertive');
-            banner.className = 'lp-notice lp-notice-danger';
-            banner.textContent = msg;
-            try { banner.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch {}
-            try { banner.focus({ preventScroll: true }); } catch {}
-          } else {
-            banner.removeAttribute('data-c');
-            banner.setAttribute('aria-live', 'polite');
-            banner.className = 'lp-status-line lp-status-line-ok';
-            banner.textContent = msg;
+        const emitToast = (msg, tone) => {
+          if (typeof window.showToast === 'function') {
+            window.showToast({ message: String(msg || ''), tone: tone || 'neutral' });
           }
         };
-        const clearBanner = () => {
-          if (!banner) return;
-          banner.className = 'lp-is-hidden';
-          banner.textContent = '';
+        const setBanner = (msg, isError) => {
+          emitToast(msg, isError ? 'danger' : 'success');
         };
-        if (form) form.addEventListener('input', clearBanner);
 
         const setFieldInvalid = (inputEl, msg) => {
           if (!inputEl) { setBanner(msg, true); return; }
@@ -85,18 +70,13 @@ export const SETTINGS_SCRIPT = `
         if (facetInput) facetInput.addEventListener('input', () => { clearFieldInvalid(facetInput); updateThresholdWarning(); });
 
         const restoreBtn = document.getElementById('btn-restore-thresholds');
-        const thresholdsFeedback = document.getElementById('answering-thresholds-feedback');
         if (restoreBtn) {
           restoreBtn.addEventListener('click', function() {
             if (tier1Input) { tier1Input.value = '0.82'; clearFieldInvalid(tier1Input); }
             if (tier2Input) { tier2Input.value = '0.55'; clearFieldInvalid(tier2Input); }
-            if (facetInput) { facetInput.value = '0.9'; clearFieldInvalid(facetInput); }
+            if (facetInput) { facetInput.value = '0.90'; clearFieldInvalid(facetInput); }
             updateThresholdWarning();
-            clearBanner();
-            if (thresholdsFeedback) {
-              thresholdsFeedback.className = 'lp-status-line lp-status-line-ok';
-              thresholdsFeedback.textContent = 'Restored recommended values. Click Save to apply.';
-            }
+            emitToast('Restored recommended values. Click Save to apply.', 'neutral');
           });
         }
 
@@ -219,7 +199,8 @@ export const SETTINGS_SCRIPT = `
                 const searchEl = document.getElementById('setting-vis-search');
                 const aiEl = document.getElementById('setting-vis-ai-crawlers');
                 const fedEl = document.getElementById('setting-vis-federation');
-                const res = await apiClient('/api/settings/visibility', {
+                const exclEl = document.getElementById('structure-redaction-exclusions');
+                const resVis = await apiClient('/api/settings/visibility', {
                   method: 'PATCH',
                   body: JSON.stringify({
                     allowSearchIndexing: searchEl ? searchEl.checked : true,
@@ -227,7 +208,18 @@ export const SETTINGS_SCRIPT = `
                     federationEnabled: fedEl ? fedEl.checked : false,
                   })
                 });
-                setBanner(res.ok ? 'Saved.' : 'Could not save visibility settings.', !res.ok);
+                if (!resVis.ok) {
+                  setBanner('Could not save visibility settings.', true);
+                  return;
+                }
+                const exclusions = exclEl && 'value' in exclEl
+                  ? String(exclEl.value).split(/\\r?\\n/).map((s) => s.trim()).filter(Boolean)
+                  : [];
+                const resRed = await apiClient('/api/settings/redaction', {
+                  method: 'PATCH',
+                  body: JSON.stringify({ exclusions }),
+                });
+                setBanner(resRed.ok ? 'Saved.' : 'Could not save private-detail exclusions.', !resRed.ok);
               } else if (moduleName === 'site') {
                 const nameEl = document.getElementById('setting-site-owner-name');
                 const addrEl = document.getElementById('setting-site-public-address');
@@ -270,15 +262,17 @@ export const SETTINGS_SCRIPT = `
         }
 
         const btnTestNotify = document.getElementById('btn-test-notification');
-        const notifyResult = document.getElementById('notify-test-result');
-        if (btnTestNotify && notifyResult) {
+        if (btnTestNotify) {
           btnTestNotify.addEventListener('click', async function() {
             btnTestNotify.setAttribute('disabled', 'true');
             try {
               const res = await apiClient('/api/settings/notifications/test', { method: 'POST', body: '{}' });
-              notifyResult.textContent = res.ok ? 'Test alert sent.' : 'Test alert is not enabled in this environment.';
+              emitToast(
+                res.ok ? 'Test alert sent.' : 'Test alert is not enabled in this environment.',
+                res.ok ? 'success' : 'danger'
+              );
             } catch {
-              notifyResult.textContent = 'Could not send test alert.';
+              emitToast('Could not send test alert.', 'danger');
             } finally {
               btnTestNotify.removeAttribute('disabled');
             }
@@ -286,8 +280,7 @@ export const SETTINGS_SCRIPT = `
         }
 
         const btnDrill = document.getElementById('btn-run-backup-drill');
-        const drillResult = document.getElementById('backup-drill-result');
-        if (btnDrill && drillResult) {
+        if (btnDrill) {
           btnDrill.addEventListener('click', async function() {
             btnDrill.setAttribute('disabled', 'true');
             try {
@@ -303,15 +296,49 @@ export const SETTINGS_SCRIPT = `
                 }),
               });
               const data = await res.json().catch(() => ({}));
-              drillResult.textContent = res.ok
+              const msg = res.ok
                 ? 'Restore drill passed.'
                 : (res.status === 501
                     ? 'Restore drill is not enabled until a backup folder is set.'
                     : (data && data.message ? String(data.message) : 'Restore drill is not enabled in this environment.'));
+              emitToast(msg, res.ok ? 'success' : 'danger');
             } catch {
-              drillResult.textContent = 'Could not run restore drill.';
+              emitToast('Could not run restore drill.', 'danger');
             } finally {
               btnDrill.removeAttribute('disabled');
+            }
+          });
+        }
+
+        const btnExportArchive = document.getElementById('btn-export-archive');
+        if (btnExportArchive) {
+          btnExportArchive.addEventListener('click', async function(e) {
+            e.preventDefault();
+            const href = btnExportArchive.getAttribute('href') || '/api/settings/export';
+            btnExportArchive.setAttribute('aria-busy', 'true');
+            try {
+              const res = await apiClient(href, { method: 'GET' });
+              if (!res.ok) {
+                emitToast('Could not download archive.', 'danger');
+                return;
+              }
+              const blob = await res.blob();
+              const cd = res.headers.get('content-disposition') || '';
+              const fnMatch = /filename="?([^";]+)"?/i.exec(cd);
+              const filename = fnMatch && fnMatch[1] ? fnMatch[1] : 'limn-export.json';
+              const objUrl = URL.createObjectURL(blob);
+              const tmpLink = document.createElement('a');
+              tmpLink.href = objUrl;
+              tmpLink.download = filename;
+              document.body.appendChild(tmpLink);
+              tmpLink.click();
+              tmpLink.remove();
+              setTimeout(() => URL.revokeObjectURL(objUrl), 1000);
+              emitToast('Archive download started.', 'success');
+            } catch {
+              emitToast('Could not download archive.', 'danger');
+            } finally {
+              btnExportArchive.removeAttribute('aria-busy');
             }
           });
         }
@@ -320,10 +347,9 @@ export const SETTINGS_SCRIPT = `
           btn.addEventListener('click', async function() {
             const providerId = btn.getAttribute('data-provider-id') || '';
             const keyInput = document.getElementById('provider-key-' + providerId);
-            const resultEl = document.getElementById('provider-test-result-' + providerId);
             const keyVal = keyInput && 'value' in keyInput ? String(keyInput.value).trim() : '';
             if (!keyVal) {
-              if (resultEl) resultEl.textContent = 'Enter an API key to test.';
+              emitToast('Enter an API key to test.', 'danger');
               return;
             }
             btn.setAttribute('disabled', 'true');
@@ -332,13 +358,12 @@ export const SETTINGS_SCRIPT = `
                 method: 'POST',
                 body: JSON.stringify({ providerId, apiKey: keyVal }),
               });
-              if (resultEl) {
-                resultEl.textContent = res.ok
-                  ? 'API key verified.'
-                  : 'Provider key check is not enabled in this environment.';
-              }
+              emitToast(
+                res.ok ? 'API key verified.' : 'Provider key check is not enabled in this environment.',
+                res.ok ? 'success' : 'danger'
+              );
             } catch {
-              if (resultEl) resultEl.textContent = 'Could not verify API key.';
+              emitToast('Could not verify API key.', 'danger');
             } finally {
               btn.removeAttribute('disabled');
             }

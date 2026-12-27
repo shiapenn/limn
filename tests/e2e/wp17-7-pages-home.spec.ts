@@ -22,7 +22,7 @@ test.describe.serial('WP-17.7: Pages & Home settings (/admin/pages, /admin/setti
     await page.fill('#setting-home-recent-count', '12');
     await page.fill('#setting-home-featured-slugs', 'cache-rewrite, edge-gateway');
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved.' })).toBeVisible();
 
     await page.reload();
     await expect(page.locator('#setting-home-statement')).toHaveValue('Curated systems architecture notes and experiments.');

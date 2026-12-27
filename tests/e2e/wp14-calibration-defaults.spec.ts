@@ -26,13 +26,13 @@ test.describe.serial('WP-14.5: Calibration defaults and mechanism gates (UX-08, 
 
     await suggestionSwitch.check();
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText(/saved/i);
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: /saved/i })).toBeVisible();
 
     await page.reload();
     expect(await page.locator('#setting-mech-suggestion-thresholds').isChecked()).toBe(true);
 
     await page.locator('#setting-mech-suggestion-thresholds').uncheck();
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText(/saved/i);
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: /saved/i })).toBeVisible();
   });
 });

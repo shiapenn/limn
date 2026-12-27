@@ -3,7 +3,7 @@ import { escapeHtml } from '../../lib/html.js';
 import { ADMIN_API_CLIENT_SCRIPT } from '../../lib/admin-api-client.js';
 import { renderAdminShell, renderPageTemplate } from '../../layouts/admin-shell.js';
 import { renderActionBar, renderChoiceGroup, renderFormSection, renderItem, renderList } from '../../primitives/index.js';
-import { renderEmptyState, renderStatusLine } from '../../components/index.js';
+import { renderEmptyState } from '../../components/index.js';
 
 export async function renderAdminCalibrationPage(
   clientOrRepo: any,
@@ -46,8 +46,6 @@ export async function renderAdminCalibrationPage(
 
   const bodyHtml = `
     <div class="lp-stack lp-gap-section">
-      ${renderStatusLine({ id: 'calibration-status-line' })}
-
       ${renderFormSection({
         id: 'calibration-mechanisms-section',
         title: 'Calibration switches',
@@ -84,29 +82,36 @@ export async function renderAdminCalibrationPage(
     <script${options.nonce ? ` nonce="${escapeHtml(options.nonce)}"` : ''}>
       ${ADMIN_API_CLIENT_SCRIPT}
       (function () {
-        var statusEl = document.getElementById('calibration-status-line');
-        var setStatus = function (msg) {
-          if (!statusEl) return;
-          statusEl.textContent = msg;
-          statusEl.hidden = !msg;
+        var emitToast = function (msg, tone, opts) {
+          if (typeof window.showToast === 'function' && msg) {
+            window.showToast(Object.assign({ message: String(msg), tone: tone || 'neutral' }, opts || {}));
+          }
         };
         var saveBtn = document.getElementById('btn-save-calibration-mechs');
         if (saveBtn) {
           saveBtn.addEventListener('click', async function () {
             saveBtn.disabled = true;
-            var res = await apiClient('/api/settings/routing', {
-              method: 'PATCH',
-              body: JSON.stringify({
-                calibration: {
-                  suggestion_thresholds: !!document.getElementById('cal-mech-suggest')?.checked,
-                  routing_calibration: !!document.getElementById('cal-mech-routing')?.checked,
-                  topology_audit: !!document.getElementById('cal-mech-topology')?.checked,
-                  scoped_constraint_mining: !!document.getElementById('cal-mech-scoped')?.checked,
-                },
-              }),
-            });
-            setStatus(res && res.ok ? 'Calibration switches saved.' : 'Could not save calibration switches.');
-            saveBtn.disabled = false;
+            try {
+              var res = await apiClient('/api/settings/routing', {
+                method: 'PATCH',
+                body: JSON.stringify({
+                  calibration: {
+                    suggestion_thresholds: !!document.getElementById('cal-mech-suggest')?.checked,
+                    routing_calibration: !!document.getElementById('cal-mech-routing')?.checked,
+                    topology_audit: !!document.getElementById('cal-mech-topology')?.checked,
+                    scoped_constraint_mining: !!document.getElementById('cal-mech-scoped')?.checked,
+                  },
+                }),
+              });
+              emitToast(
+                res && res.ok ? 'Calibration switches saved.' : 'Could not save calibration switches.',
+                res && res.ok ? 'success' : 'danger'
+              );
+            } catch (_err) {
+              emitToast('Could not save calibration switches.', 'danger');
+            } finally {
+              saveBtn.disabled = false;
+            }
           });
         }
         var histList = document.getElementById('calibration-history-list');
@@ -116,12 +121,17 @@ export async function renderAdminCalibrationPage(
             if (!btn) return;
             var id = btn.getAttribute('data-rollback-id');
             btn.disabled = true;
-            var res = await apiClient('/api/calibration/rollback/' + encodeURIComponent(id), { method: 'POST', body: '{}' });
-            if (res && res.ok) {
-              setStatus('Change rolled back.');
-              window.location.reload();
-            } else {
-              setStatus('Could not roll back change.');
+            try {
+              var res = await apiClient('/api/calibration/rollback/' + encodeURIComponent(id), { method: 'POST', body: '{}' });
+              if (res && res.ok) {
+                emitToast('Change rolled back.', 'success', { persistAcrossReload: true });
+                window.location.reload();
+              } else {
+                emitToast('Could not roll back change.', 'danger');
+                btn.disabled = false;
+              }
+            } catch (_err) {
+              emitToast('Could not roll back change.', 'danger');
               btn.disabled = false;
             }
           });

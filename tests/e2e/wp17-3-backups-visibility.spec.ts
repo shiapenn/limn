@@ -17,9 +17,9 @@ test.describe.serial('WP-17.3: Backups, Export & Visibility (/admin/settings/bac
     const cd = exportRes.headers()['content-disposition'] || '';
     expect(cd).toMatch(/attachment;\s*filename="limn-export-\d{4}-\d{2}-\d{2}\.json"/);
 
-    // Clicking restore drill without destination shows honest plain-language message
+    // Clicking restore drill without destination shows honest plain-language toast
     await page.click('#btn-run-backup-drill');
-    await expect(page.locator('#backup-drill-result')).toContainText(/not enabled|passed/i);
+    await expect(page.locator('#lp-toast-region [data-c="toast"]', { hasText: /not enabled|passed/i })).toBeVisible();
 
     // 2. Visibility page & dynamic /robots.txt
     await page.goto('/admin/settings/visibility');
@@ -35,7 +35,7 @@ test.describe.serial('WP-17.3: Backups, Export & Visibility (/admin/settings/bac
     // Enable AI crawler blocking and save
     await page.locator('label:has(#setting-vis-ai-crawlers)').click();
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved.' })).toBeVisible();
 
     const robotsAiBlocked = await (await page.request.get('/robots.txt')).text();
     expect(robotsAiBlocked).toContain('User-agent: GPTBot');
@@ -44,6 +44,6 @@ test.describe.serial('WP-17.3: Backups, Export & Visibility (/admin/settings/bac
     // Restore default
     await page.locator('label:has(#setting-vis-ai-crawlers)').click();
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved.' })).toBeVisible();
   });
 });
