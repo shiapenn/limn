@@ -7,9 +7,19 @@ One block per launcher module in `apps/web/src/layouts/admin-shell.ts`. Enforced
 - **Trigger:** Opening `/admin` or completing first-run setup.
 - **Outcome:** Triage pending inbox items, checklist tasks, or jump into authoring.
 - **Steps to outcome:** Open Today -> review Needs attention / Getting started -> click item.
-- **Dead ends:** None; dismissing Getting started leaves Needs attention and launcher accessible.
+- **Needs attention sources:** Aggregates live workspace checks in priority order:
+  1. Missing public web address (`publicAddress` blank -> `/admin/settings/site`).
+  2. Paused automated answering (`automatedAnsweringEnabled === false` -> `/admin/status`).
+  3. Last static site build failure (`buildFailed === true` -> `/admin/settings/backups`).
+  4. Pending visitor questions in Inbox (`pendingInboxCount > 0` -> `/admin/inbox`).
+  5. Unpublished private draft entries (`draftCount > 0` -> `/admin/entries`).
+  6. Proposed answer rules awaiting confirmation (`pendingRulesCount > 0` -> `/admin/audit`).
+  7. Overdue backup verification drill (`backupOverdue === true` -> `/admin/settings/backups`).
+  8. Media storage usage at or above 80% of `MEDIA_MAX_TOTAL_BYTES` (warning >= 80%, danger >= 95% -> `/admin/media?status=unused`).
+- **Getting started checklist:** Links directly to `/admin/entries`, `/admin/settings/answering`, and `/admin/settings/backups`; derives live step completion (`Confirmed` status) from existing entries, reviewed/configured answering thresholds, and configured backup destination or completed restore drill; auto-hides once all 3 steps are complete (manual Dismiss remains available).
+- **Dead ends:** None; dismissing or completing Getting started leaves Needs attention and launcher accessible.
 - **Back behaviour:** Browse flow; Back returns to previous admin page.
-- **Empty / first-run state:** Shows Getting started checklist with direct links to Setup / first entry.
+- **Empty / first-run state:** Shows Getting started checklist with direct links to Entries, Answering settings, and Backups settings, plus empty message when nothing needs attention.
 
 ## Entries (`id: entries`)
 - **Job statement:** Browse, filter, create, or import portfolio entries across Work, Writing, and Build.

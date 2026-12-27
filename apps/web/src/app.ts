@@ -280,23 +280,45 @@ export function createWebApp(options?: WebAppOptions) {
   app.use('/admin/*', adminGuard);
   app.use('/quick-log', adminGuard);
 
+  const loadDashboardOptions = async (cookieHeader?: string) => {
+    const session = await checkSession(cookieHeader);
+    let settings: Record<string, unknown> | undefined;
+    try {
+      if (options?.getSettings) {
+        settings = (await options.getSettings()) || undefined;
+      } else if ((client as any)?.settings?.get) {
+        settings = ((await (client as any).settings.get()) as Record<string, unknown>) || undefined;
+      }
+    } catch {
+      settings = undefined;
+    }
+    const runtime = (settings?.runtime && typeof settings.runtime === 'object' ? settings.runtime : settings) as
+      | Record<string, unknown>
+      | undefined;
+    const hosting = (settings?.hosting && typeof settings.hosting === 'object' ? settings.hosting : settings) as
+      | Record<string, unknown>
+      | undefined;
+    return {
+      siteName: cfg.PUBLIC_SITE_NAME,
+      legacyRecoveryUsed: session.legacyRecoveryUsed,
+      settings,
+      checklistDismissed: Boolean(runtime?.dashboardChecklistDismissed),
+      answeringEnabled:
+        typeof runtime?.automatedAnsweringEnabled === 'boolean'
+          ? runtime.automatedAnsweringEnabled
+          : undefined,
+      publicAddress:
+        typeof hosting?.publicAddress === 'string' ? hosting.publicAddress : undefined,
+    };
+  };
+
   app.get('/admin', async (c) => {
-    const session = await checkSession(c.req.header('cookie'));
-    return c.html(
-      await renderAdminDashboardPage(client, {
-        siteName: cfg.PUBLIC_SITE_NAME,
-        legacyRecoveryUsed: session.legacyRecoveryUsed,
-      })
-    );
+    const dashOpts = await loadDashboardOptions(c.req.header('cookie'));
+    return c.html(await renderAdminDashboardPage(client, dashOpts));
   });
   app.get('/admin/today', async (c) => {
-    const session = await checkSession(c.req.header('cookie'));
-    return c.html(
-      await renderAdminDashboardPage(client, {
-        siteName: cfg.PUBLIC_SITE_NAME,
-        legacyRecoveryUsed: session.legacyRecoveryUsed,
-      })
-    );
+    const dashOpts = await loadDashboardOptions(c.req.header('cookie'));
+    return c.html(await renderAdminDashboardPage(client, dashOpts));
   });
   app.get('/admin/entries', async (c) => {
     const rawPage = Number(c.req.query('page') || 1);
