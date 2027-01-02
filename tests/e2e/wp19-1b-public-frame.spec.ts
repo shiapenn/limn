@@ -391,7 +391,13 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
       for (const width of widths) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(state.route, { waitUntil: 'load' });
-        await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+        await page.evaluate(async () => {
+          document.documentElement.setAttribute('data-theme', 'light');
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+          await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+        });
         if (state.shellAction === 'open-menu') {
           await page.click('#pub-menu-btn');
           await page.locator('#pub-nav-menu[data-open="true"]').waitFor({ state: 'visible', timeout: 3000 });
@@ -404,6 +410,23 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
           const errs: string[] = [];
           if (!document.querySelector(marker)) {
             errs.push(`[MARKER] ${sid}@${vw}: missing ${marker}`);
+          }
+          if (sid === 'pub-work-entry-structured') {
+            if (document.querySelectorAll('section.role-section').length === 0) {
+              errs.push(`[STRUCTURED] ${sid}@${vw}: expected at least one section.role-section`);
+            }
+            const sw = document.querySelector('a[data-action="view-switch"]')?.textContent?.trim();
+            if (sw !== 'Read as one article') {
+              errs.push(`[STRUCTURED] ${sid}@${vw}: expected view-switch="Read as one article", got ${JSON.stringify(sw)}`);
+            }
+          } else if (sid === 'pub-work-entry') {
+            if (document.querySelectorAll('section.role-section').length > 0) {
+              errs.push(`[ARTICLE] ${sid}@${vw}: unexpected section.role-section in article view`);
+            }
+            const sw = document.querySelector('a[data-action="view-switch"]')?.textContent?.trim();
+            if (sw !== 'Read by section') {
+              errs.push(`[ARTICLE] ${sid}@${vw}: expected view-switch="Read by section", got ${JSON.stringify(sw)}`);
+            }
           }
           // I7: horizontal overflow
           if (document.documentElement.scrollWidth > vw + 1) {

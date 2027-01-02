@@ -75,7 +75,7 @@ export async function renderAdminInboxPage(
           })
           .join(''),
       })
-    : renderEmptyState({ id: 'inbox-empty', headingTag: 'h2', title: INBOX_STRINGS.inbox.emptyTitle, body: INBOX_STRINGS.inbox.emptyBody });
+    : renderEmptyState({ id: 'inbox-empty', headingTag: 'h2', title: INBOX_STRINGS.inbox.emptyTitle, body: INBOX_STRINGS.inbox.emptyBody, className: 'lp-gap-related' });
 
   const detailHtml = selectedItem
     ? `<section id="inbox-detail-card" class="lp-stack lp-gap-group" data-escalation-id="${escapeHtml(String(selectedItem.id))}">

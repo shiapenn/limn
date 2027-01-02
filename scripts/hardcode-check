@@ -122,10 +122,23 @@ export function scanContent(content, rel) {
 
 export function walkRepo(dir) {
   const files = [];
-  for (const name of readdirSync(dir)) {
-    if (IGNORED_DIRS.has(name) || name === '.DS_Store') continue;
+  let entries;
+  try {
+    entries = readdirSync(dir);
+  } catch (err) {
+    if (err && err.code === 'ENOENT') return files;
+    throw err;
+  }
+  for (const name of entries) {
+    if (IGNORED_DIRS.has(name) || name === '.DS_Store' || name === '.tmp' || name.startsWith('.tmp-')) continue;
     const full = resolve(dir, name);
-    const st = statSync(full);
+    let st;
+    try {
+      st = statSync(full);
+    } catch (err) {
+      if (err && err.code === 'ENOENT') continue;
+      throw err;
+    }
     if (st.isDirectory()) {
       files.push(...walkRepo(full));
     } else if (st.isFile()) {
@@ -142,7 +155,13 @@ export function runHardcodeCheck() {
     if (isAllowlisted(rel)) continue;
     if (rel.endsWith('.lock') || (rel.endsWith('.yaml') && rel === 'pnpm-lock.yaml')) continue;
 
-    const content = readFileSync(file, 'utf8');
+    let content;
+    try {
+      content = readFileSync(file, 'utf8');
+    } catch (err) {
+      if (err && err.code === 'ENOENT') continue;
+      throw err;
+    }
     hits.push(...scanContent(content, rel));
   }
   return hits;

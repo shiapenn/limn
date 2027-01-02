@@ -946,6 +946,9 @@ export async function getCsrfHeaders(page: Page): Promise<Record<string, string>
 export async function seedManifestFixtures(page: Page): Promise<ManifestFixtures> {
   const headers = await getCsrfHeaders(page);
 
+  // Ensure at least one pending inbox escalation exists even after earlier specs approve seeded items
+  await page.request.post('/api/v1/__test__/seed-inbox').catch(() => {});
+
   // Ensure at least one active API token exists for Account Active tokens list
   const tokRes = await page.request.get('/api/auth/tokens');
   const tokData = await tokRes.json().catch(() => ({ tokens: [] }));
