@@ -1,0 +1,772 @@
+/* =========================================================
+ * Consolidated Editor Stylesheet (R10-03)
+ * Single tokenized source of truth for all editor routes
+ * (/admin/entries/new, /admin/entries/:id, /admin/entries/editor,
+ * /admin/entries/import, and gallery preview/canary routes).
+ * ========================================================= */
+
+/* 1. Full-screen editor shell & layout */
+.lp-admin-shell-main-full {
+  width: 100%;
+  background: var(--surface-page);
+}
+
+.lp-admin-shell-main-full .lp-page-notice-slot {
+  min-height: 0;
+}
+
+.lp-admin-notice-slot {
+  max-width: var(--lp-size-layout-max);
+  margin: 0;
+  padding: 0 var(--lp-space-inset-page-gutter);
+}
+
+.lp-editor-shell-fullscreen {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: calc(100vh - var(--lp-size-bar-editor-height));
+  background: var(--surface-page);
+}
+
+.lp-editor-fullscreen {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--lp-size-bar-compact-height));
+}
+
+.lp-editor-main-fullscreen {
+  flex: 1;
+  min-width: 0;
+}
+
+.lp-editor-writing-view,
+.lp-editor-settings-view {
+  width: 100%;
+}
+
+.lp-editor-writing-view[hidden],
+.lp-editor-settings-view[hidden] {
+  display: none;
+}
+
+.lp-editor-writing-col {
+  width: 100%;
+  max-width: var(--lp-size-layout-main-max);
+  margin: 0 auto;
+  padding: var(--lp-space-inset-page-y) var(--lp-space-inset-section) var(--lp-space-inset-stage-y);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.lp-editor-writing-col:not([class*="lp-gap-"]) {
+  gap: var(--lp-space-stack-field-to-field);
+}
+
+@media (min-width: __LP_BP_MD__) {
+  .lp-editor-writing-col {
+    padding: var(--lp-space-inset-page-y) var(--lp-space-inset-dialog) var(--lp-space-inset-stage-y);
+  }
+}
+
+/* 2. Editor sticky header & toolbar (D-FINAL #15, #16, D-H H5) */
+/* Base toolbar & compact mobile rules come before .lp-editor-header-row / .lp-format-bar so D-FINAL geometry wins */
+.lp-editor-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--lp-z-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lp-space-stack-label-to-control);
+  flex-wrap: nowrap;
+  min-height: var(--lp-size-bar-compact-height);
+  padding: var(--lp-space-inset-item-x) var(--lp-space-inset-section);
+  background: var(--surface-page);
+}
+
+@media (max-width: __LP_BP_SM_MAX__) {
+  .lp-editor-toolbar {
+    flex-wrap: nowrap;
+    padding: var(--lp-space-inset-item-x) var(--lp-space-inset-track);
+    gap: var(--lp-space-proximity-1);
+  }
+
+  .lp-editor-toolbar-center {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--vv-bottom, 0);
+    z-index: var(--lp-z-sticky);
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: var(--lp-space-proximity-1);
+    padding: var(--lp-space-inset-item-x) var(--lp-space-inset-section);
+    background: var(--surface-page);
+    border-radius: 0;
+    box-shadow: var(--lp-elevation-e2);
+  }
+
+  .lp-editor-toolbar-center #ref-btn-source-toggle {
+    display: none;
+  }
+}
+
+.lp-editor-header-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  min-height: var(--lp-size-bar-editor-height);
+  height: var(--lp-size-bar-editor-height);
+  padding: 0 var(--lp-space-inset-item-y);
+  background: var(--surface-l0);
+  border-bottom: 0;
+  gap: var(--lp-space-proximity-1);
+}
+
+.lp-editor-toolbar-sticky {
+  position: sticky;
+  top: var(--lp-size-bar-top-height);
+  z-index: var(--lp-z-sticky);
+  background: var(--surface-l0);
+}
+
+.lp-editor-toolbar-sticky[data-scrolled="true"] {
+  border-bottom: var(--lp-border-hairline) solid var(--border-subtle);
+}
+
+.lp-editor-toolbar-left {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--lp-space-stack-label-to-control);
+}
+
+.lp-editor-toolbar-center-slot {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+}
+
+.lp-editor-toolbar-right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--lp-space-proximity-1);
+}
+
+@media (min-width: __LP_BP_SM__) {
+  .lp-editor-toolbar-right {
+    gap: var(--lp-space-stack-label-to-control);
+  }
+
+  .lp-editor-mobile-only {
+    display: none;
+  }
+}
+
+@media (max-width: __LP_BP_SM_MAX__) {
+  .lp-editor-desktop-only {
+    display: none;
+  }
+
+  .lp-editor-toolbar-right .lp-btn {
+    padding: 0 var(--lp-space-inset-item-x);
+  }
+}
+
+/* 3. Title, details line, prose surface, TipTap & source editor */
+.lp-editor-title-wrap .lp-editor-title-input,
+.lp-editor-title-input {
+  width: 100%;
+  height: auto;
+  min-height: var(--lp-size-target-min);
+  field-sizing: content;
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text-1);
+  font-family: var(--lp-font-family-ui);
+  font-size: var(--lp-font-size-24);
+  font-weight: var(--lp-font-weight-600);
+  line-height: var(--lp-font-line-32);
+  outline: none;
+}
+
+.lp-editor-details-line {
+  display: inline-block;
+  max-width: 100%;
+  text-align: left;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: var(--lp-font-size-13);
+  line-height: var(--lp-font-line-16);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.lp-editor-surface-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.lp-editor-surface-wrap.is-drop-active {
+  outline: var(--lp-border-focus) dashed var(--focus-ring);
+  outline-offset: var(--lp-border-focus);
+  border-radius: var(--lp-radius-r2);
+}
+
+.lp-tiptap-mount {
+  flex: 1;
+  min-height: var(--lp-size-editor-canvas-min-h);
+}
+
+.lp-tiptap-prose {
+  font-family: var(--lp-font-family-reading);
+  font-size: var(--lp-font-size-16);
+  line-height: var(--lp-font-line-reading);
+  color: var(--text);
+  outline: none;
+  min-height: var(--lp-size-editor-canvas-min-h);
+}
+
+.lp-tiptap-prose p {
+  margin: 0;
+}
+
+.lp-tiptap-prose h1,
+.lp-tiptap-prose h2,
+.lp-tiptap-prose h3 {
+  font-family: var(--lp-font-family-reading);
+  margin: 0;
+}
+
+.lp-prose .ProseMirror {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-stack-field-to-field);
+  padding-bottom: var(--lp-space-inset-stage-y);
+}
+
+.lp-prose .ProseMirror > * {
+  margin: 0;
+}
+
+.lp-prose .ProseMirror h1,
+.lp-prose .ProseMirror h2,
+.lp-prose .ProseMirror h3 {
+  padding-top: var(--lp-space-inset-item-x);
+  line-height: var(--lp-font-line-32);
+}
+
+.lp-editor-source-textarea {
+  font-family: var(--lp-font-family-code);
+  font-size: var(--lp-font-size-14);
+  line-height: var(--lp-font-line-reading);
+  min-height: var(--lp-size-editor-canvas-min-h);
+}
+
+.lp-slash-menu {
+  z-index: var(--lp-z-popover);
+  --_popover-min-w: calc(var(--lp-space-proximity-5) * 5);
+  min-width: var(--_popover-min-w);
+  padding: var(--lp-space-inset-item-x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-proximity-1);
+}
+
+@media (min-width: __LP_BP_SM__) {
+  .lp-slash-menu {
+    position: absolute;
+    top: var(--lp-space-stack-section-to-section);
+    left: 0;
+  }
+}
+
+.lp-slash-menu[hidden] {
+  display: none;
+}
+
+/* 4. Floating format bar & pressed controls */
+.lp-format-bar {
+  position: fixed;
+  bottom: calc(var(--lp-space-stack-field-to-field) + var(--vv-bottom, 0));
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: calc(100% - var(--lp-space-proximity-4));
+  box-sizing: border-box;
+  z-index: var(--lp-z-overlay);
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  align-self: center;
+  gap: var(--lp-space-proximity-1);
+  padding: var(--lp-space-inset-track) var(--lp-space-inset-item-x);
+  background: var(--surface-l1);
+  border: var(--lp-border-hairline) solid var(--border-overlay);
+  border-radius: var(--lp-radius-r2);
+  box-shadow: var(--lp-elevation-e1-up);
+  transition: opacity var(--lp-motion-duration-base) var(--lp-motion-easing-out),
+    transform var(--lp-motion-duration-base) var(--lp-motion-easing-out);
+}
+
+.lp-format-bar .lp-icon-btn:active {
+  transform: scale(0.96);
+  transition-duration: var(--lp-motion-duration-fast);
+}
+
+[data-modal-open="true"] .lp-format-bar {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (min-width: __LP_BP_MD__) {
+  .lp-editor-drawer:not([hidden]) + .lp-editor-main-fullscreen .lp-format-bar {
+    left: var(--lp-size-layout-list-col);
+  }
+}
+
+.lp-btn[aria-pressed="true"],
+.lp-icon-btn[aria-pressed="true"] {
+  background: var(--surface-l2);
+  color: var(--accent);
+}
+
+/* 5. History drawer, history banner & version cards (WP-18.14d Round 7) */
+.lp-editor-drawer {
+  position: fixed;
+  top: var(--lp-size-bar-top-height);
+  bottom: 0;
+  left: 0;
+  z-index: var(--lp-z-drawer);
+  width: var(--lp-size-layout-list-col);
+  background: var(--surface-overlay);
+  border: 0;
+  border-right: var(--lp-border-hairline) solid var(--border-overlay);
+  box-shadow: none;
+  padding: var(--lp-space-inset-section);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-stack-field-to-field);
+  transition: width var(--lp-motion-duration-slow) var(--lp-motion-easing-out),
+    flex-basis var(--lp-motion-duration-slow) var(--lp-motion-easing-out);
+}
+
+@media (min-width: __LP_BP_MD__) {
+  .lp-editor-drawer {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    flex: 0 0 var(--lp-size-layout-list-col);
+  }
+}
+
+.lp-editor-drawer[hidden] {
+  display: none;
+}
+
+.lp-editor-drawer-left {
+  border: 0;
+  border-right: var(--lp-border-hairline) solid var(--border-overlay);
+}
+
+.lp-editor-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lp-space-stack-label-to-control);
+}
+
+.lp-history-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lp-space-proximity-2);
+  padding: var(--lp-space-inset-item-y) var(--lp-space-inset-section);
+  background: var(--surface-subtle);
+  border-bottom: var(--lp-border-hairline) solid var(--border-subtle);
+  font-size: var(--lp-font-size-13);
+  color: var(--text-2);
+}
+
+.lp-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-proximity-2);
+  margin: 0;
+  padding: 0;
+}
+
+.lp-history-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-proximity-1);
+  padding: var(--lp-space-inset-panel) 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.lp-history-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--lp-space-inset-panel) * -1);
+  border-radius: var(--lp-radius-r2);
+  background: transparent;
+  pointer-events: none;
+}
+
+.lp-history-card > * {
+  position: relative;
+}
+
+.lp-history-card:hover::before {
+  background: var(--surface-l1);
+}
+
+.lp-history-card[aria-current="true"]::before {
+  background: var(--surface-l2);
+}
+
+.lp-history-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lp-space-proximity-2);
+  min-width: 0;
+}
+
+.lp-history-current-label {
+  font-size: var(--lp-font-size-13);
+  line-height: var(--lp-font-line-16);
+  font-weight: var(--lp-font-weight-600);
+  color: var(--status-ok);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.lp-history-excerpt {
+  font-size: var(--lp-font-size-13);
+  line-height: var(--lp-font-line-20);
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: var(--lp-line-clamp-2);
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lp-entry-list-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* 6. Media blocks & columns container directives (WP-18.4, WP-18.5) */
+.lp-editor-media-block {
+  margin: 0;
+  padding: var(--lp-space-inset-section);
+  border: var(--lp-border-hairline) solid var(--lp-color-border-hairline);
+  border-radius: var(--lp-radius-container);
+  background: var(--lp-color-surface-raised);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-proximity-2);
+}
+
+.lp-editor-media-img,
+.lp-editor-media-video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--lp-radius-r2);
+  background: var(--lp-color-surface-sunken);
+}
+
+.lp-editor-media-embed-card {
+  padding: var(--lp-space-inset-section);
+  border: var(--lp-border-hairline) solid var(--lp-color-border-hairline);
+  border-radius: var(--lp-radius-r2);
+  background: var(--lp-color-surface-sunken);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-proximity-1);
+}
+
+.lp-editor-media-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--lp-space-proximity-2);
+}
+
+.lp-editor-media-caption {
+  margin: 0;
+  font-size: var(--lp-font-size-13);
+  line-height: var(--lp-font-line-20);
+  color: var(--text-2);
+}
+
+.lp-editor-columns {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lp-space-proximity-3);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.lp-editor-column {
+  margin: 0;
+  min-width: 0;
+  padding: var(--lp-space-inset-section);
+  border: var(--lp-border-hairline) dashed var(--lp-color-border-hairline);
+  border-radius: var(--lp-radius-r2);
+  background: var(--lp-color-surface-sunken);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-proximity-2);
+}
+
+.lp-editor-column > * {
+  margin: 0;
+}
+
+@media (min-width: __LP_BP_MD__) {
+  .lp-editor-columns[data-cols="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lp-editor-columns[data-cols="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lp-editor-columns[data-cols="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* 7. Settings view, publish dialog, safety bar & escalations */
+#ref-claims-list.lp-is-empty,
+#ref-evidence-list.lp-is-empty {
+  display: none;
+}
+
+.lp-publish-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-stack-field-to-field);
+}
+
+.lp-publish-step h3 {
+  margin: 0;
+  font-size: var(--lp-font-size-16);
+  line-height: var(--lp-font-line-24);
+  font-weight: var(--lp-font-weight-600);
+}
+
+.lp-publish-step p {
+  margin: 0;
+  font-size: var(--lp-font-size-14);
+  line-height: var(--lp-font-line-20);
+}
+
+.lp-publish-matches {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-stack-label-to-control);
+}
+
+.lp-publish-matches[hidden] {
+  display: none;
+}
+
+.lp-publish-match-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lp-space-stack-label-to-control);
+  padding: var(--lp-space-inset-item-x);
+  border: var(--lp-border-hairline) solid var(--border-subtle);
+  border-radius: var(--lp-radius-control);
+  background: var(--surface-subtle);
+  font-size: var(--lp-font-size-14);
+}
+
+.lp-publish-match-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lp-space-stack-label-to-control);
+}
+
+.lp-publish-match-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: var(--lp-size-hit-area);
+  display: inline-flex;
+  align-items: center;
+}
+
+.lp-workspace-safety-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-stack-field-to-field);
+  margin: 0;
+  padding-top: var(--lp-space-inset-section);
+  border-top: var(--lp-border-hairline) solid var(--border-subtle);
+}
+
+.lp-killswitch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lp-space-stack-label-to-control);
+  padding: var(--lp-space-inset-section);
+  border: var(--lp-border-hairline) solid var(--border-subtle);
+  border-radius: var(--lp-radius-control);
+  background: var(--surface-raised);
+}
+
+.lp-killswitch-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-proximity-1);
+}
+
+.lp-escalations-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-stack-label-to-control);
+  padding: var(--lp-space-inset-section);
+  border: var(--lp-border-hairline) solid var(--border-subtle);
+  border-radius: var(--lp-radius-control);
+  background: var(--surface-raised);
+}
+
+.lp-escalations-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lp-space-stack-label-to-control);
+}
+
+.lp-escalations-title {
+  margin: 0;
+  font-size: var(--lp-font-size-16);
+  font-weight: var(--lp-font-weight-600);
+}
+
+.lp-escalation-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-stack-label-to-control);
+}
+
+.lp-escalation-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-stack-label-to-control);
+  padding: var(--lp-space-inset-item-x);
+  border: var(--lp-border-hairline) solid var(--border-subtle);
+  border-radius: var(--lp-radius-control);
+  background: var(--surface-subtle);
+}
+
+.lp-escalation-question {
+  margin: 0;
+  font-weight: var(--lp-font-weight-600);
+  font-size: var(--lp-font-size-14);
+}
+
+.lp-escalation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lp-space-stack-label-to-control);
+}
+
+/* 8. Foundations gallery preview & canary fixtures (loaded on gallery routes) */
+.lp-entry-row {
+  text-decoration: none;
+  min-height: var(--lp-size-target-min);
+}
+
+.lp-editor-action-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lp-space-stack-label-to-control);
+  padding-top: var(--lp-space-inset-section);
+  border-top: var(--lp-border-hairline) solid var(--border-subtle);
+}
+
+.lp-canary-center { text-align: center; }
+.lp-canary-empty-tall { height: var(--lp-size-bar-compact-height); }
+.lp-canary-gap-80 { display: flex; flex-direction: column; gap: var(--_canary-probe); }
+.lp-canary-hairline { border-bottom: var(--lp-border-hairline) solid var(--border-subtle); padding: var(--lp-space-inset-item-x) 0; }
+.lp-canary-zero-pad-clip { padding: 0; overflow: hidden; }
+.lp-canary-outlined-icon-btn { border: var(--lp-border-hairline) solid var(--border-control); background: transparent; }
+.lp-canary-wide-row { display: flex; width: 100%; overflow: hidden; }
+.lp-canary-wide-btn { min-width: var(--lp-size-layout-narrow-max); }
+.lp-canary-btn-narrow { width: var(--lp-size-btn-action-min) !important; max-width: var(--lp-size-btn-action-min) !important; }
+.lp-canary-formatting-offcenter { position: relative; }
+.lp-canary-bar-offset {
+  position: fixed;
+  left: 0;
+  bottom: var(--lp-space-stack-field-to-field);
+  --_popover-min-w: calc(var(--lp-space-proximity-5) * 5);
+  width: var(--_popover-min-w);
+}
+
+/* 9. Canonical passage role accents & editor token contracts (WP-19.0 V33, D-L5) */
+.lp-passage-role[data-passage-role="approach"] { border-left-color: var(--lp-color-passage-approach); }
+.lp-passage-role[data-passage-role="friction"] { border-left-color: var(--lp-color-passage-friction); }
+.lp-passage-role[data-passage-role="lesson"] { border-left-color: var(--lp-color-passage-lesson); }
+.lp-passage-role[data-passage-role="neutral"] { border-left-color: var(--lp-color-passage-neutral); }
+.lp-editor-source-fallback { min-height: var(--lp-editor-min-h); }
+
+@media (min-width: __LP_BP_LG__) {
+  .lp-editor-shell {
+    grid-template-columns: var(--lp-size-admin-nav-width) minmax(0, 1fr) var(--lp-size-admin-inspector-width);
+    gap: var(--lp-space-stack-field-to-field);
+  }
+}

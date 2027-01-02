@@ -1,14 +1,14 @@
 {
   "$schema": "limn.css-architecture-baseline.v1",
-  "updated": "2026-12-02",
+  "updated": "2027-01-02",
   "note": "V83 ratchet baseline: per-rule counts may only decrease or stay equal; planting any new violation fails CI.",
   "importantAllowlist": [],
   "rules": {
-    "layer-order-and-wrapping": 31,
+    "layer-order-and-wrapping": 27,
     "no-bare-element-outside-base": 55,
     "component-ownership": 143,
-    "specificity-and-important": 133,
-    "no-baked-is-state": 32,
+    "specificity-and-important": 128,
+    "no-baked-is-state": 29,
     "no-literal-z-index": 0
   }
 }
