@@ -3,15 +3,56 @@ import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
 import { markdownToTiptapDoc, tiptapDocToMarkdown } from '../../editor/markdown-bridge.js';
 import type { PMJsonNode } from '../../editor/block-registry.js';
-import { CalloutNode, ColumnNode, ColumnsNode, DirectiveBlockNode, MediaImageNode, MediaVideoNode, TableBlockNode } from './tiptap-nodes.js';
+import {
+  ButtonBlockNode,
+  CalloutNode,
+  ColumnNode,
+  ColumnsNode,
+  DirectiveBlockNode,
+  MediaImageNode,
+  MediaVideoNode,
+  TableBlockNode,
+} from './tiptap-nodes.js';
 
 export interface SlashCommandItem {
   id: string;
   label: string;
+  dividerBefore?: boolean;
   run: (editor: Editor) => void;
 }
 
+export function convertToPlainText(ed: Editor): void {
+  const chain = ed.chain().focus();
+  if (ed.isActive('bulletList') || ed.isActive('orderedList') || ed.isActive('blockquote')) {
+    chain.clearNodes();
+  }
+  chain.setParagraph().run();
+}
+
+export function insertButtonBlock(ed: Editor): void {
+  const { $from } = ed.state.selection;
+  if ($from.parent.type.name === 'buttonBlock') {
+    const afterPos = $from.after();
+    ed.chain()
+      .focus()
+      .insertContentAt(afterPos, {
+        type: 'buttonBlock',
+        content: [{ type: 'text', text: 'Button' }],
+      })
+      .run();
+    return;
+  }
+  ed.chain()
+    .focus()
+    .insertContent({
+      type: 'buttonBlock',
+      content: [{ type: 'text', text: 'Button' }],
+    })
+    .run();
+}
+
 export const SLASH_COMMANDS: SlashCommandItem[] = [
+  { id: 'text', label: 'Text', run: (ed) => convertToPlainText(ed) },
   { id: 'h1', label: 'Heading 1', run: (ed) => ed.chain().focus().toggleHeading({ level: 1 }).run() },
   { id: 'h2', label: 'Heading 2', run: (ed) => ed.chain().focus().toggleHeading({ level: 2 }).run() },
   { id: 'h3', label: 'Heading 3', run: (ed) => ed.chain().focus().toggleHeading({ level: 3 }).run() },
@@ -76,6 +117,7 @@ export const SLASH_COMMANDS: SlashCommandItem[] = [
         })
         .run(),
   },
+  { id: 'button', label: 'Button', dividerBefore: true, run: (ed) => insertButtonBlock(ed) },
 ];
 
 export interface MountedTiptapController {
@@ -96,6 +138,7 @@ export function mountTiptapEditor(opts: {
   mountEl: HTMLElement;
   textareaEl: HTMLTextAreaElement;
   slashMenuEl?: HTMLElement | null;
+  selectionToolbarEl?: HTMLElement | null;
   onMarkdownChange?: (md: string) => void;
   defaultSourceMode?: boolean;
 }): MountedTiptapController {
@@ -104,6 +147,9 @@ export function mountTiptapEditor(opts: {
   let initialRawMd = opts.textareaEl.value;
   let suppressUpdate = false;
   let dismissedAtPos: number | null = null;
+  let dismissedSelection: { from: number; to: number } | null = null;
+  let linkFormOpen = false;
+  let savedLinkRange: { from: number; to: number } | null = null;
   let mediaHandlers: {
     onOpenMediaDialog: (kind: 'image' | 'video', triggerEl?: HTMLElement | null) => void;
     onEditMediaNode: (target: { pos: number; nodeType: 'mediaImage' | 'mediaVideo'; attrs: Record<string, unknown> }, triggerEl?: HTMLElement | null) => void;
@@ -134,10 +180,15 @@ export function mountTiptapEditor(opts: {
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
+        link: false,
       }),
       Link.configure({
         openOnClick: false,
+        HTMLAttributes: {
+          class: 'lp-editor-link',
+        },
       }),
+      ButtonBlockNode,
       CalloutNode,
       ColumnNode,
       ColumnsNode,
@@ -177,13 +228,25 @@ export function mountTiptapEditor(opts: {
         return false;
       },
       handleKeyDown: (_view, event) => {
-        if (!opts.slashMenuEl || opts.slashMenuEl.hasAttribute('hidden')) {
+        const slashOpen = Boolean(opts.slashMenuEl && !opts.slashMenuEl.hasAttribute('hidden'));
+        if (!slashOpen) {
+          if (
+            event.key === 'Escape' &&
+            opts.selectionToolbarEl &&
+            !opts.selectionToolbarEl.hasAttribute('hidden')
+          ) {
+            event.preventDefault();
+            const { from, to } = editor.state.selection;
+            dismissedSelection = { from, to };
+            hideSelectionToolbar();
+            return true;
+          }
           return false;
         }
         if (event.key === 'Escape') {
           event.preventDefault();
           dismissedAtPos = editor.state.selection.from;
-          opts.slashMenuEl.setAttribute('hidden', '');
+          opts.slashMenuEl?.setAttribute('hidden', '');
           return true;
         }
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -215,20 +278,34 @@ export function mountTiptapEditor(opts: {
       opts.textareaEl.value = md;
       opts.onMarkdownChange?.(md);
       updateSlashMenu(ed);
+      updateSelectionToolbar(ed);
     },
     onSelectionUpdate: ({ editor: ed }) => {
       if (suppressUpdate) return;
       if (dismissedAtPos !== null && ed.state.selection.from !== dismissedAtPos) {
         dismissedAtPos = null;
       }
+      if (
+        dismissedSelection &&
+        (ed.state.selection.from !== dismissedSelection.from || ed.state.selection.to !== dismissedSelection.to)
+      ) {
+        dismissedSelection = null;
+      }
       updateSlashMenu(ed);
+      updateSelectionToolbar(ed);
     },
     onBlur: ({ event }) => {
       const nextTarget = (event as FocusEvent | undefined)?.relatedTarget as Node | null;
-      if (nextTarget && (opts.mountEl.contains(nextTarget) || opts.slashMenuEl?.contains(nextTarget))) {
+      if (
+        nextTarget &&
+        (opts.mountEl.contains(nextTarget) ||
+          opts.slashMenuEl?.contains(nextTarget) ||
+          opts.selectionToolbarEl?.contains(nextTarget))
+      ) {
         return;
       }
       opts.slashMenuEl?.setAttribute('hidden', '');
+      hideSelectionToolbar();
     },
   });
 
@@ -315,6 +392,28 @@ export function mountTiptapEditor(opts: {
       }
     });
     if (visibleCount > 0) {
+      menu.querySelectorAll<HTMLElement>('[data-slash-divider="true"]').forEach((divider) => {
+        let hasBefore = false;
+        let hasAfter = false;
+        let prev = divider.previousElementSibling;
+        while (prev) {
+          if (prev.matches('button[data-slash-cmd]:not([hidden])')) {
+            hasBefore = true;
+            break;
+          }
+          prev = prev.previousElementSibling;
+        }
+        let next = divider.nextElementSibling;
+        while (next) {
+          if (next.matches('button[data-slash-cmd]:not([hidden])')) {
+            hasAfter = true;
+            break;
+          }
+          next = next.nextElementSibling;
+        }
+        if (hasBefore && hasAfter) divider.removeAttribute('hidden');
+        else divider.setAttribute('hidden', '');
+      });
       menu.removeAttribute('hidden');
       setActiveSlashIndex(0);
       positionSlashMenu(ed, menu);
@@ -323,11 +422,233 @@ export function mountTiptapEditor(opts: {
     }
   };
 
+  const selToolbar = opts.selectionToolbarEl ?? null;
+  const selActionsEl = selToolbar?.querySelector<HTMLElement>('#ref-sel-actions') ?? null;
+  const selBoldBtn = selToolbar?.querySelector<HTMLButtonElement>('#ref-sel-bold') ?? null;
+  const selItalicBtn = selToolbar?.querySelector<HTMLButtonElement>('#ref-sel-italic') ?? null;
+  const selLinkBtn = selToolbar?.querySelector<HTMLButtonElement>('#ref-sel-link') ?? null;
+  const selLinkFormEl = selToolbar?.querySelector<HTMLElement>('#ref-sel-link-form') ?? null;
+  const selLinkInput = selToolbar?.querySelector<HTMLInputElement>('#ref-sel-link-input') ?? null;
+  const selLinkApplyBtn = selToolbar?.querySelector<HTMLButtonElement>('#ref-sel-link-apply') ?? null;
+  const selLinkRemoveBtn = selToolbar?.querySelector<HTMLButtonElement>('#ref-sel-link-remove') ?? null;
+
+  const normalizeLinkUrl = (raw: string): string | null => {
+    const trimmed = raw.trim();
+    if (!trimmed) return '';
+    if (/^(javascript|vbscript|data):/i.test(trimmed)) return null;
+    if (/^(https?:\/\/|mailto:|\/|#|\?)/i.test(trimmed)) return trimmed;
+    return `https://${trimmed}`;
+  };
+
+  const closeLinkForm = () => {
+    linkFormOpen = false;
+    savedLinkRange = null;
+    selLinkFormEl?.setAttribute('hidden', '');
+    selActionsEl?.removeAttribute('hidden');
+    selLinkInput?.removeAttribute('aria-invalid');
+  };
+
+  const hideSelectionToolbar = () => {
+    closeLinkForm();
+    selToolbar?.setAttribute('hidden', '');
+  };
+
+  const syncSelectionToolbarStates = (ed: Editor) => {
+    selBoldBtn?.setAttribute('aria-pressed', ed.isActive('bold') ? 'true' : 'false');
+    selItalicBtn?.setAttribute('aria-pressed', ed.isActive('italic') ? 'true' : 'false');
+    selLinkBtn?.setAttribute('aria-pressed', ed.isActive('link') ? 'true' : 'false');
+  };
+
+  const positionSelectionToolbar = (ed: Editor, toolbar: HTMLElement) => {
+    const surfaceWrap = opts.mountEl.parentElement;
+    if (!surfaceWrap) return;
+    try {
+      const range = savedLinkRange ?? { from: ed.state.selection.from, to: ed.state.selection.to };
+      const startCoords = ed.view.coordsAtPos(range.from);
+      const endCoords = ed.view.coordsAtPos(range.to);
+      let selTop = Math.min(startCoords.top, endCoords.top);
+      let selBottom = Math.max(startCoords.bottom, endCoords.bottom);
+      let selLeft = Math.min(startCoords.left, endCoords.left);
+      let selRight = Math.max(startCoords.right, endCoords.right);
+
+      const domSel = window.getSelection();
+      if (domSel && domSel.rangeCount > 0 && !domSel.isCollapsed) {
+        const domRange = domSel.getRangeAt(0);
+        if (opts.mountEl.contains(domRange.commonAncestorContainer)) {
+          const domRect = domRange.getBoundingClientRect();
+          if (domRect.width > 0 || domRect.height > 0) {
+            selTop = domRect.top;
+            selBottom = domRect.bottom;
+            selLeft = domRect.left;
+            selRight = domRect.right;
+          }
+        }
+      }
+
+      const wrapRect = surfaceWrap.getBoundingClientRect();
+      const tbRect = toolbar.getBoundingClientRect();
+      const tbW = tbRect.width || toolbar.offsetWidth || 132;
+      const tbH = tbRect.height || toolbar.offsetHeight || 44;
+
+      const stickyBar = document.querySelector<HTMLElement>('.lp-editor-toolbar-sticky');
+      const stickyBottom = stickyBar ? stickyBar.getBoundingClientRect().bottom : 0;
+      const topLimit = Math.max(8, Math.round(stickyBottom) + 8);
+
+      const fmtBar = document.getElementById('ref-format-bar');
+      const fmtBarRect = fmtBar && fmtBar.offsetParent !== null ? fmtBar.getBoundingClientRect() : null;
+      const bottomLimit =
+        fmtBarRect && fmtBarRect.top > topLimit + 48
+          ? Math.min(window.innerHeight - 12, Math.round(fmtBarRect.top) - 8)
+          : window.innerHeight - 12;
+
+      const gap = 8;
+      let viewportTop = selTop - tbH - gap;
+      if (viewportTop < topLimit) {
+        const belowTop = selBottom + gap;
+        if (belowTop + tbH <= bottomLimit) {
+          viewportTop = belowTop;
+        } else {
+          viewportTop = Math.max(topLimit, Math.min(viewportTop, bottomLimit - tbH));
+        }
+      }
+      viewportTop = Math.max(topLimit, Math.min(viewportTop, Math.max(topLimit, bottomLimit - tbH)));
+
+      const edgePad = 8;
+      const selMidX = (selLeft + selRight) / 2;
+      const maxViewportLeft = Math.max(edgePad, window.innerWidth - tbW - edgePad);
+      const viewportLeft = Math.max(edgePad, Math.min(Math.round(selMidX - tbW / 2), maxViewportLeft));
+
+      const relTop = Math.round(viewportTop - wrapRect.top);
+      const relLeft = Math.round(viewportLeft - wrapRect.left);
+      toolbar.style.setProperty('--_sel-top', `${relTop}px`);
+      toolbar.style.setProperty('--_sel-left', `${relLeft}px`);
+    } catch {
+      // Ignore positioning errors when layout metrics are unavailable (e.g. jsdom)
+    }
+  };
+
+  const updateSelectionToolbar = (ed: Editor) => {
+    if (!selToolbar) return;
+    if (sourceMode) {
+      hideSelectionToolbar();
+      return;
+    }
+    if (linkFormOpen) {
+      syncSelectionToolbarStates(ed);
+      return;
+    }
+    const slashOpen = Boolean(opts.slashMenuEl && !opts.slashMenuEl.hasAttribute('hidden'));
+    const { selection } = ed.state;
+    const isNodeSel = Boolean((selection as unknown as { node?: unknown }).node);
+    if (slashOpen || selection.empty || isNodeSel || selection.from >= selection.to) {
+      hideSelectionToolbar();
+      return;
+    }
+    if (
+      dismissedSelection &&
+      dismissedSelection.from === selection.from &&
+      dismissedSelection.to === selection.to
+    ) {
+      selToolbar.setAttribute('hidden', '');
+      return;
+    }
+    syncSelectionToolbarStates(ed);
+    selToolbar.removeAttribute('hidden');
+    positionSelectionToolbar(ed, selToolbar);
+  };
+
+  const applyLinkFromForm = () => {
+    if (!linkFormOpen || !selLinkInput) return;
+    const normalized = normalizeLinkUrl(selLinkInput.value);
+    if (normalized === null) {
+      selLinkInput.setAttribute('aria-invalid', 'true');
+      selLinkInput.focus();
+      return;
+    }
+    const range = savedLinkRange ?? { from: editor.state.selection.from, to: editor.state.selection.to };
+    editor.view.focus();
+    closeLinkForm();
+    if (normalized === '') {
+      editor.chain().setTextSelection(range).extendMarkRange('link').unsetLink().run();
+    } else {
+      editor.chain().setTextSelection(range).setLink({ href: normalized }).run();
+    }
+    updateSelectionToolbar(editor);
+  };
+
+  if (selToolbar) {
+    for (const btn of [selBoldBtn, selItalicBtn, selLinkBtn, selLinkApplyBtn, selLinkRemoveBtn]) {
+      btn?.addEventListener('mousedown', (e) => e.preventDefault());
+    }
+    selBoldBtn?.addEventListener('click', () => {
+      editor.chain().focus().toggleBold().run();
+      updateSelectionToolbar(editor);
+    });
+    selItalicBtn?.addEventListener('click', () => {
+      editor.chain().focus().toggleItalic().run();
+      updateSelectionToolbar(editor);
+    });
+    selLinkBtn?.addEventListener('click', () => {
+      const { from, to } = editor.state.selection;
+      if (from >= to) return;
+      savedLinkRange = { from, to };
+      const existingHref = String(editor.getAttributes('link')?.href ?? '');
+      if (selLinkInput) {
+        selLinkInput.value = existingHref;
+        selLinkInput.removeAttribute('aria-invalid');
+      }
+      if (selLinkRemoveBtn) {
+        if (existingHref) selLinkRemoveBtn.removeAttribute('hidden');
+        else selLinkRemoveBtn.setAttribute('hidden', '');
+      }
+      linkFormOpen = true;
+      selActionsEl?.setAttribute('hidden', '');
+      selLinkFormEl?.removeAttribute('hidden');
+      positionSelectionToolbar(editor, selToolbar);
+      selLinkInput?.focus();
+      selLinkInput?.select();
+    });
+    selLinkApplyBtn?.addEventListener('click', applyLinkFromForm);
+    selLinkRemoveBtn?.addEventListener('click', () => {
+      const range = savedLinkRange ?? { from: editor.state.selection.from, to: editor.state.selection.to };
+      editor.view.focus();
+      closeLinkForm();
+      editor.chain().setTextSelection(range).extendMarkRange('link').unsetLink().run();
+      updateSelectionToolbar(editor);
+    });
+    selLinkInput?.addEventListener('keydown', (e) => {
+      if (!linkFormOpen) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyLinkFromForm();
+      }
+    });
+    selToolbar.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        const range = savedLinkRange ?? { from: editor.state.selection.from, to: editor.state.selection.to };
+        dismissedSelection = range;
+        editor.view.focus();
+        hideSelectionToolbar();
+        editor.chain().setTextSelection(range).run();
+      }
+    });
+    selToolbar.addEventListener('focusout', (e) => {
+      const nextTarget = (e as FocusEvent).relatedTarget as Node | null;
+      if (nextTarget && (selToolbar.contains(nextTarget) || opts.mountEl.contains(nextTarget))) {
+        return;
+      }
+      hideSelectionToolbar();
+    });
+  }
+
   if (opts.slashMenuEl) {
-    opts.slashMenuEl.innerHTML = SLASH_COMMANDS.map(
-      (cmd, idx) =>
-        `<button data-c="Button" type="button" role="menuitem" class="lp-btn lp-btn-quiet lp-btn-sm lp-menu-item" data-slash-cmd="${cmd.id}" tabindex="${idx === 0 ? '0' : '-1'}">${cmd.label}</button>`
-    ).join('');
+    opts.slashMenuEl.innerHTML = SLASH_COMMANDS.map((cmd, idx) => {
+      const divider = cmd.dividerBefore
+        ? '<div class="lp-slash-divider" role="separator" data-slash-divider="true"></div>'
+        : '';
+      return `${divider}<button data-c="Button" type="button" role="menuitem" class="lp-btn lp-btn-quiet lp-btn-sm lp-menu-item" data-slash-cmd="${cmd.id}" tabindex="${idx === 0 ? '0' : '-1'}">${cmd.label}</button>`;
+    }).join('');
 
     opts.slashMenuEl.addEventListener('mousedown', (e) => e.preventDefault());
     opts.slashMenuEl.addEventListener('click', (e) => {
@@ -411,6 +732,8 @@ export function mountTiptapEditor(opts: {
 
   const applyVisibility = () => {
     if (sourceMode) {
+      opts.slashMenuEl?.setAttribute('hidden', '');
+      hideSelectionToolbar();
       opts.mountEl.setAttribute('hidden', '');
       opts.textareaEl.removeAttribute('hidden');
       opts.textareaEl.classList.remove('lp-is-hidden');

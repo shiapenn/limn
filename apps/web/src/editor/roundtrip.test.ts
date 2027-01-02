@@ -10,17 +10,18 @@ import {
   normalizeMarkdown,
   tiptapDocToMarkdown,
 } from './markdown-bridge.js';
+import { renderMarkdown } from '../markdown.js';
 
 describe('D-LAYOUT #9 block registry and Markdown round-trip gate', () => {
   it('ensures every registered block has a publicRenderer and exportRule', () => {
     const blocks = getRegisteredBlocks();
-    expect(blocks.length).toBeGreaterThanOrEqual(10);
+    expect(blocks.length).toBeGreaterThanOrEqual(11);
     const check = validateBlockRegistry();
     expect(check.errors).toEqual([]);
     expect(check.ok).toBe(true);
   });
 
-  it('round-trips every fixture (headings, lists, quotes, callouts, code, tables, divider, and future :::columns directives) 100% losslessly', () => {
+  it('round-trips every fixture (headings, lists, quotes, callouts, code, tables, divider, button, and :::columns directives) 100% losslessly', () => {
     const fixtures = [
       '# Heading 1\n\n## Heading 2\n\n### Heading 3',
       'Paragraph with **bold**, *italic*, `inline code`, and [a link](https://example.com).',
@@ -31,6 +32,9 @@ describe('D-LAYOUT #9 block registry and Markdown round-trip gate', () => {
       '```ts\nconst x = 1;\nconsole.log(x);\n```',
       '| Column A | Column B |\n| --- | --- |\n| 1 | 2 |',
       'Before divider\n\n---\n\nAfter divider',
+      ':::button\nClick here\n:::',
+      ':::button\n[Read the docs](https://example.com/docs)\n:::',
+      ':::button\n[**Book a demo**](/book)\n:::',
       ':::columns{cols=2}\n:::column\nLeft column text.\n:::\n:::column\nRight column text.\n:::\n:::',
     ];
 
@@ -39,6 +43,28 @@ describe('D-LAYOUT #9 block registry and Markdown round-trip gate', () => {
       const out = tiptapDocToMarkdown(doc);
       expect(out).toBe(normalizeMarkdown(md));
     }
+  });
+
+  it('parses :::button into buttonBlock node and renders public HTML safely', () => {
+    const linkedMd = ':::button\n[Visit site](https://example.com/launch)\n:::';
+    const doc = markdownToTiptapDoc(linkedMd);
+    expect(doc.content?.[0]?.type).toBe('buttonBlock');
+    expect(doc.content?.[0]?.content?.[0]).toEqual({
+      type: 'text',
+      text: 'Visit site',
+      marks: [{ type: 'link', attrs: { href: 'https://example.com/launch' } }],
+    });
+
+    const publicLinked = renderMarkdown(linkedMd);
+    expect(publicLinked).toContain('class="pub-button-block"');
+    expect(publicLinked).toContain('<a class="btn btn-primary" href="https://example.com/launch" target="_blank" rel="noopener noreferrer">Visit site</a>');
+
+    const publicPlain = renderMarkdown(':::button\nComing soon\n:::');
+    expect(publicPlain).toContain('<span class="btn btn-primary">Coming soon</span>');
+
+    const publicUnsafe = renderMarkdown(':::button\n[Evil](javascript:alert(1))\n:::');
+    expect(publicUnsafe).not.toContain('javascript:');
+    expect(publicUnsafe).toContain('<span class="btn btn-primary">Evil</span>');
   });
 
   it('round-trips every seeded entry body_md from packages/db/src/seed.ts 100% identically', () => {

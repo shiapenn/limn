@@ -260,6 +260,42 @@ export function renderMarkdown(md: string, options?: MarkdownOptions): string {
       continue;
     }
 
+    // 0a3. Button container directive: :::button ... :::
+    if (line.trim() === ':::button') {
+      const btnLines: string[] = [];
+      i++;
+      while (i < lines.length && lines[i].trim() !== ':::') {
+        btnLines.push(lines[i]);
+        i++;
+      }
+      if (i < lines.length && lines[i].trim() === ':::') i++;
+      const btnText = btnLines.join(' ').trim();
+      if (btnText) {
+        const sepIdx = btnText.startsWith('[') && btnText.endsWith(')') ? btnText.indexOf('](') : -1;
+        if (sepIdx > 1 && btnText.indexOf('](', sepIdx + 2) === -1) {
+          const rawLabel = btnText.slice(1, sepIdx);
+          const rawHref = btnText.slice(sepIdx + 2, -1);
+          const safe = sanitizeUrl(rawHref);
+          const labelHtml = renderInlineMarkdown(rawLabel, options);
+          if (safe) {
+            const isExternal = safe.startsWith('http:') || safe.startsWith('https:');
+            const target = isExternal ? ' target="_blank"' : '';
+            const rel = isExternal ? ' rel="noopener noreferrer"' : '';
+            blocks.push(
+              `<p class="pub-button-block"><a class="btn btn-primary" href="${escapeHtml(safe)}"${target}${rel}>${labelHtml}</a></p>`
+            );
+          } else {
+            blocks.push(`<p class="pub-button-block"><span class="btn btn-primary">${labelHtml}</span></p>`);
+          }
+        } else {
+          blocks.push(
+            `<p class="pub-button-block"><span class="btn btn-primary">${renderInlineMarkdown(btnText, options)}</span></p>`
+          );
+        }
+      }
+      continue;
+    }
+
     // 0b. Standalone Markdown image: ![alt](url "caption")
     const imgMatch = parseStandaloneImageLine(line);
     if (imgMatch) {
@@ -374,6 +410,7 @@ export function renderMarkdown(md: string, options?: MarkdownOptions): string {
       i < lines.length &&
       lines[i].trim() &&
       !lines[i].trim().startsWith(':::video{') &&
+      lines[i].trim() !== ':::button' &&
       !parseColumnsHeader(lines[i]) &&
       !parseStandaloneImageLine(lines[i]) &&
       !lines[i].trim().startsWith('```') &&
