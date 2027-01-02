@@ -94,13 +94,10 @@ export const siteModule: SettingsModuleManifest<SiteConfig> = {
           }),
         })}
 
-        <div class="lp-stack lp-gap-related">
-          ${renderActionBar({
-            pageLevel: true,
-            primary: { id: 'btn-save-settings-module', label: 'Save', variant: 'primary', type: 'button' },
-          })}
-          <div id="settings-status-banner" class="lp-is-hidden" aria-live="polite" tabindex="-1"></div>
-        </div>
+        ${renderActionBar({
+          pageLevel: true,
+          primary: { id: 'btn-save-settings-module', label: 'Save', variant: 'primary', type: 'button' },
+        })}
       </form>
     `;
   },

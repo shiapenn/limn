@@ -1,6 +1,5 @@
 import { z } from '@limn/core';
 import { renderActionBar, renderField, renderFormSection } from '../../primitives/index.js';
-import { renderStatusLine } from '../../components/index.js';
 import type { SettingsModuleManifest } from '../registry.js';
 
 export const HomeConfigSchema = z.object({
@@ -87,13 +86,10 @@ export const homeModule: SettingsModuleManifest<HomeConfig> = {
           `,
         })}
 
-        <div class="lp-stack lp-gap-related">
-          ${renderActionBar({
-            pageLevel: true,
-            primary: { id: 'btn-save-settings-module', label: 'Save', variant: 'primary', type: 'button' },
-          })}
-          <div id="settings-status-banner" class="lp-is-hidden" aria-live="polite" tabindex="-1"></div>
-        </div>
+        ${renderActionBar({
+          pageLevel: true,
+          primary: { id: 'btn-save-settings-module', label: 'Save', variant: 'primary', type: 'button' },
+        })}
       </form>
     `;
   },

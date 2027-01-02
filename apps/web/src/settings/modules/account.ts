@@ -57,7 +57,6 @@ export const accountModule: SettingsModuleManifest<AccountConfig> = {
           level: 'item',
           secondary: { id: 'btn-update-credentials', label: 'Save credentials', variant: 'secondary', type: 'button', size: 'sm' },
         }),
-        feedbackHtml: `<div id="account-creds-notice" class="lp-is-hidden" aria-live="assertive" tabindex="-1"></div>`,
       })}
 
       ${renderFormSection({
@@ -104,7 +103,6 @@ export const accountModule: SettingsModuleManifest<AccountConfig> = {
                   })}
                 </div>
               </div>
-              <div id="account-totp-notice" class="lp-is-hidden" aria-live="assertive" tabindex="-1"></div>
             </div>`,
           })}
 
@@ -124,7 +122,6 @@ export const accountModule: SettingsModuleManifest<AccountConfig> = {
                 values: [],
                 hidden: true,
               })}
-              <div id="account-recovery-notice" class="lp-is-hidden" aria-live="assertive" tabindex="-1"></div>
             </div>`,
           })}
 
@@ -133,13 +130,10 @@ export const accountModule: SettingsModuleManifest<AccountConfig> = {
             title: 'Other sessions',
             consequence: 'Signs out all other browsers and devices immediately.',
             bodyHtml: '',
-            actionBarHtml: `<div class="lp-stack lp-gap-related">
-              ${renderActionBar({
-                level: 'item',
-                secondary: { id: 'btn-revoke-other-sessions', label: 'End sessions', variant: 'secondary', type: 'button', size: 'sm' },
-              })}
-              <div id="account-sessions-notice" class="lp-is-hidden" aria-live="polite" tabindex="-1"></div>
-            </div>`,
+            actionBarHtml: renderActionBar({
+              level: 'item',
+              secondary: { id: 'btn-revoke-other-sessions', label: 'End sessions', variant: 'secondary', type: 'button', size: 'sm' },
+            }),
           })}
         </div>`,
       })}
@@ -162,22 +156,18 @@ export const accountModule: SettingsModuleManifest<AccountConfig> = {
           level: 'item',
           secondary: { id: 'btn-create-token', label: 'Create token', variant: 'secondary', type: 'button', size: 'sm' },
         }),
-        feedbackHtml: `
-          ${renderCredential({
-            id: 'account-token-created',
-            variant: 'single',
-            value: '',
-            hidden: true,
-          })}
-          <div id="account-tokens-notice" class="lp-is-hidden" aria-live="assertive" tabindex="-1"></div>
-        `,
+        feedbackHtml: renderCredential({
+          id: 'account-token-created',
+          variant: 'single',
+          value: '',
+          hidden: true,
+        }),
       })}
 
       ${renderFormSection({
         id: 'account-tokens-list-section',
         title: 'Active tokens',
         fieldsHtml: `<div id="account-tokens-container" data-c="List" data-variant="plain" class="lp-list lp-list-plain"></div>`,
-        feedbackHtml: `<div id="account-tokens-list-notice" class="lp-is-hidden" aria-live="polite" tabindex="-1"></div>`,
       })}
     </form>
     ${renderDialog({

@@ -22,7 +22,7 @@ test.describe.serial('WP-17.8: Appearance v2 (/admin/settings/appearance & /admi
     await page.selectOption('#setting-theme-pack', 'warm-ink');
     await expect(page.locator('#appearance-aa-error')).toBeHidden();
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved admin appearance');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved admin appearance' })).toBeVisible();
 
     const themeLinkHref = await page.evaluate(() => {
       const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]'));
@@ -46,13 +46,13 @@ test.describe.serial('WP-17.8: Appearance v2 (/admin/settings/appearance & /admi
 
     await page.fill('#setting-theme-import-json', JSON.stringify({ ...parsedExport, customCss: 'body{display:none}' }));
     await page.click('#btn-import-theme-pack');
-    await expect(page.locator('#appearance-import-feedback')).toContainText('customCss');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="danger"]', { hasText: 'customCss' })).toBeVisible();
 
     // 5. Public scope saves & validates, without restyling public pages
     await page.selectOption('#setting-appearance-scope', 'public');
     await page.selectOption('#setting-theme-pack', 'high-contrast');
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved public appearance');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved public appearance' })).toBeVisible();
 
     const publicRes = await page.request.get('/home');
     expect(publicRes.status()).toBe(200);
@@ -63,6 +63,6 @@ test.describe.serial('WP-17.8: Appearance v2 (/admin/settings/appearance & /admi
     await page.selectOption('#setting-appearance-scope', 'admin');
     await page.selectOption('#setting-theme-pack', 'quiet-default');
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved admin appearance');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved admin appearance' })).toBeVisible();
   });
 });

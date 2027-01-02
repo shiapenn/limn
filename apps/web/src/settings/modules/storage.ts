@@ -7,7 +7,6 @@ import {
   renderList,
   renderText,
 } from '../../primitives/index.js';
-import { renderPageNotice, renderStatusLine } from '../../components/index.js';
 import type { SettingsModuleManifest } from '../registry.js';
 
 export const StorageConfigSchema = z.object({
@@ -103,10 +102,6 @@ export const storageModule: SettingsModuleManifest<StorageConfig> = {
             level: 'page',
             primary: { id: 'btn-save-storage-settings', label: 'Save', variant: 'primary', type: 'button' },
           }),
-          feedbackHtml: `
-            ${renderStatusLine({ id: 'storage-save-status', message: '', className: 'lp-is-hidden' })}
-            ${renderPageNotice({ id: 'storage-save-error', tone: 'danger', message: '', role: 'none', hidden: true })}
-          `,
         })}
       </form>
       <script>
@@ -115,23 +110,11 @@ export const storageModule: SettingsModuleManifest<StorageConfig> = {
           const usageEl = document.getElementById('storage-usage-summary');
           const backendEl = document.getElementById('storage-backend-value');
           const saveBtn = document.getElementById('btn-save-storage-settings');
-          const saveStatus = document.getElementById('storage-save-status');
-          const saveError = document.getElementById('storage-save-error');
-
-          function setNotice(el, msg) {
-            if (!el) return;
-            const body = el.querySelector('.lp-notice-text') || el;
-            body.textContent = msg || '';
-            if (msg) {
-              el.setAttribute('role', 'alert');
-              el.removeAttribute('hidden');
-              el.classList.remove('lp-is-hidden');
-            } else {
-              el.removeAttribute('role');
-              el.setAttribute('hidden', '');
-              el.classList.add('lp-is-hidden');
+          const emitToast = function(msg, tone) {
+            if (typeof window.showToast === 'function' && msg) {
+              window.showToast({ message: String(msg), tone: tone || 'neutral' });
             }
-          }
+          };
 
           async function loadUsage() {
             try {
@@ -153,8 +136,6 @@ export const storageModule: SettingsModuleManifest<StorageConfig> = {
 
           if (saveBtn) {
             saveBtn.addEventListener('click', async function() {
-              setNotice(saveError, '');
-              if (saveStatus) { saveStatus.textContent = ''; saveStatus.classList.add('lp-is-hidden'); }
               const maxImageMb = Number((document.getElementById('setting-storage-max-image-mb') || {}).value || 10);
               const maxVideoMb = Number((document.getElementById('setting-storage-max-video-mb') || {}).value || 100);
               const quotaGb = Number((document.getElementById('setting-storage-quota-gb') || {}).value || 5);
@@ -165,13 +146,13 @@ export const storageModule: SettingsModuleManifest<StorageConfig> = {
                   body: JSON.stringify({ maxImageMb: maxImageMb, maxVideoMb: maxVideoMb, quotaGb: quotaGb }),
                 });
                 if (res.ok) {
-                  if (saveStatus) { saveStatus.textContent = 'Storage limits saved.'; saveStatus.classList.remove('lp-is-hidden'); }
+                  emitToast('Storage limits saved.', 'success');
                 } else {
                   const data = await res.json().catch(function() { return {}; });
-                  setNotice(saveError, data.error || ('Save failed (HTTP ' + res.status + ').'));
+                  emitToast(data.error || ('Save failed (HTTP ' + res.status + ').'), 'danger');
                 }
               } catch {
-                setNotice(saveError, 'Network error saving storage limits.');
+                emitToast('Network error saving storage limits.', 'danger');
               } finally {
                 saveBtn.removeAttribute('aria-busy');
               }

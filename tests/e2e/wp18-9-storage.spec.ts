@@ -62,7 +62,7 @@ test.describe('WP-18.9 Settings > Storage module E2E', () => {
     await expect(page.locator('#storage-usage-summary')).toContainText('of');
     await page.fill('#setting-storage-max-image-mb', '15');
     await page.click('#btn-save-storage-settings');
-    await expect(page.locator('#storage-save-status')).toContainText('Storage limits saved.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Storage limits saved.' })).toBeVisible();
 
     // 4. Follow Manage files -> /admin/media (V24 split): In-use row has NO Delete button (K64)
     await page.click('#link-storage-manage-files');

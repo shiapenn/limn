@@ -52,7 +52,7 @@ test.describe('WP-18.13e Setup and Import Journeys (K106-K116)', () => {
     await page.fill('#setting-site-public-address', 'https://jordan.example.org');
     await page.locator('#setting-site-hosting-preset .lp-choice').nth(1).click();
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved.' })).toBeVisible();
 
     // Reload Settings > Site and verify persistence
     await page.reload({ waitUntil: 'load' });
@@ -68,7 +68,7 @@ test.describe('WP-18.13e Setup and Import Journeys (K106-K116)', () => {
     await safeGoto(page, '/admin/settings/notifications');
     await page.fill('#setting-notify-topic', 'https://ntfy.sh/k107-alerts');
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved.' })).toBeVisible();
     await page.reload({ waitUntil: 'load' });
     await expect(page.locator('#setting-notify-topic')).toHaveValue('https://ntfy.sh/k107-alerts');
 
@@ -77,7 +77,7 @@ test.describe('WP-18.13e Setup and Import Journeys (K106-K116)', () => {
     await page.fill('#setting-backup-destination', './data/k107-backups');
     await page.fill('#setting-backup-age-key', 'age1k107testkey');
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved.' })).toBeVisible();
     await page.reload({ waitUntil: 'load' });
     await expect(page.locator('#setting-backup-destination')).toHaveValue('./data/k107-backups');
     await expect(page.locator('#setting-backup-age-key')).toHaveValue('age1k107testkey');
@@ -321,7 +321,7 @@ test.describe('WP-18.13e Setup and Import Journeys (K106-K116)', () => {
     await safeGoto(page, '/admin/settings/site');
     await page.fill('#setting-site-public-address', 'https://k116.example.org');
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved.' })).toBeVisible();
 
     // Today no longer shows #att-public-address
     await safeGoto(page, '/admin');

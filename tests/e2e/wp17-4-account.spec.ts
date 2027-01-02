@@ -23,7 +23,7 @@ test.describe.serial('WP-17.4: Account settings (/admin/settings/account, /admin
     await revokeBtn.click();
     await expect(page.locator('#account-revoke-token-dialog')).toBeVisible();
     await page.click('#btn-account-revoke-token-confirm');
-    await expect(page.locator('#account-tokens-list-notice')).toContainText('Token revoked.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Token revoked.' })).toBeVisible();
 
     // 3. Re-enrol authenticator shows QR + manual key in Credential
     await page.click('#btn-reenrol-totp');
@@ -32,7 +32,7 @@ test.describe.serial('WP-17.4: Account settings (/admin/settings/account, /admin
 
     // 4. Sign out other sessions
     await page.click('#btn-revoke-other-sessions');
-    await expect(page.locator('#account-sessions-notice')).toContainText('Other sessions signed out.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Other sessions signed out.' })).toBeVisible();
 
     // 5. Unconfirmed setup reset endpoint returns 409 once confirmed (UX-49)
     const resetRes = await page.request.post('/api/auth/setup/reset');
