@@ -2,15 +2,15 @@ import { test, expect } from '@playwright/test';
 import { ensureAdminLoggedIn } from './helpers.js';
 
 test.describe('WP-16.4 Dedicated Editor Routes & Mobile Layout (UX-92, UX-93)', () => {
-  test('/admin/entries/new starts empty with no History button and 320px editor title is within 400px of top', async ({ page }) => {
+  test('/admin/entries/new starts empty with History button and 320px editor title is within 400px of top', async ({ page }) => {
     await ensureAdminLoggedIn(page);
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/admin/entries/new');
     await expect(page.locator('#ref-field-title')).toBeVisible();
     await expect(page.locator('#ref-field-title')).toHaveValue('');
-    // V118: new unsaved entry has no revision history button
-    await expect(page.locator('#ref-btn-history')).toBeHidden();
+    // R10-10: new unsaved entry shows History button (empty state in drawer)
+    await expect(page.locator('#ref-btn-history')).toBeVisible();
 
     // At 320px, editor comes first and #ref-field-title is within 400px of the top
     await page.setViewportSize({ width: 320, height: 640 });

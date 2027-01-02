@@ -136,7 +136,7 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
   it('renders unified Reference Editor with entry fields, Structure guidance, and action controls (20261020-UX-07, WP-15.4)', async () => {
     const adminHtml = await renderAdminEntriesPage(repo, { isNew: true });
     expect(adminHtml).toContain('id="ref-btn-save"');
-    expect(adminHtml).not.toContain('id="ref-btn-history"');
+    expect(adminHtml).toContain('id="ref-btn-history"');
     expect(adminHtml).toContain('id="ref-field-title"');
     expect(adminHtml).toContain('id="ref-field-body"');
     expect(adminHtml).toContain('id="ref-btn-save"');

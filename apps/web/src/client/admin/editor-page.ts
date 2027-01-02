@@ -207,13 +207,14 @@ function bootEditorPage(): void {
   }
 
   const structureCtrl = initEditorStructure(ctx);
-  initEditorHistory(ctx);
+  const historyCtrl = initEditorHistory(ctx);
 
   let settingsCtrl: EditorSettingsController | null = null;
   const saveCtrl = initEditorSave(ctx, {
     validateBuildFields: () => settingsCtrl?.validateBuildFields() ?? true,
     readBuildMeta: () =>
       settingsCtrl?.readBuildMeta() ?? { cover: null, primaryCta: null, secondaryCta: null },
+    refreshHistory: historyCtrl.loadHistoryDrawer,
   });
   settingsCtrl = initEditorSettings(ctx, {
     onOpenSettings: structureCtrl.loadStructureData,

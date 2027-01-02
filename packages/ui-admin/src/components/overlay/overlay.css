@@ -83,13 +83,13 @@
   overflow-y: auto;
   flex: 1 1 auto;
   min-height: 0;
-  padding-bottom: var(--lp-space-proximity-4);
+  padding: var(--lp-space-inset-track);
+  margin: calc(-1 * var(--lp-space-inset-track));
 }
 
 .lp-overlay-dialog .lp-overlay-footer {
   flex-shrink: 0;
-  position: sticky;
-  bottom: 0;
+  position: static;
   background: var(--surface-overlay);
 }
 

@@ -73,6 +73,47 @@ describe('WP-15.7 Reference Editor Page', () => {
     expect(EDITOR_STRINGS.feedback.errorTitleRequired).toBe('Enter a title to save this entry.');
   });
 
+  it('renders History icon on both new and existing entries and consistent Save label across all visibilities (R10-10)', () => {
+    const newHtml = renderReferenceEditorPage({
+      entries: [
+        {
+          id: 'new',
+          slug: '',
+          title: '',
+          body: '',
+          visibility: 'draft',
+          date: '2026-12-20',
+          temporalConfidence: 'exact',
+          profile: 'freeform',
+        },
+      ],
+      selectedId: 'new',
+      isNew: true,
+    });
+    expect(newHtml).toContain('id="ref-btn-history"');
+    expect(newHtml).toMatch(/id="ref-btn-save"[^>]*><span>Save<\/span><\/button>/);
+
+    for (const visibility of ['draft', 'unlisted', 'public'] as const) {
+      const html = renderReferenceEditorPage({
+        entries: [
+          {
+            id: `entry-${visibility}`,
+            slug: `entry-${visibility}`,
+            title: `Entry ${visibility}`,
+            body: 'Body copy.',
+            visibility,
+            date: '2026-12-20',
+            temporalConfidence: 'exact',
+            profile: 'freeform',
+          },
+        ],
+        selectedId: `entry-${visibility}`,
+      });
+      expect(html).toContain('id="ref-btn-history"');
+      expect(html).toMatch(/id="ref-btn-save"[^>]*><span>Save<\/span><\/button>/);
+    }
+  });
+
   it('requires admin session and excludes reference editor routes and fixture/theme params in production', async () => {
     const routes = [
       '/admin/entries/editor',

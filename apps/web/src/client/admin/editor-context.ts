@@ -176,12 +176,6 @@ export function createEditorContext(options: {
         rowBadge.textContent = label;
         rowBadge.className = badgeCls;
       }
-      if (saveBtn) {
-        const span = saveBtn.querySelector('span');
-        const nextText = vis === 'draft' ? EDITOR_STRINGS.actions.saveDraft : EDITOR_STRINGS.actions.saveChanges;
-        if (span) span.textContent = nextText;
-        else saveBtn.textContent = nextText;
-      }
       document.querySelectorAll<HTMLInputElement>('input[name="ref-visibility-choice"]').forEach((radio) => {
         radio.checked = radio.value === vis;
       });

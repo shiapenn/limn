@@ -231,20 +231,20 @@
 .lp-dialog-panel > .lp-stack {
   min-height: 0;
   flex: 1 1 auto;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .lp-dialog-body {
   overflow-y: auto;
   min-height: 0;
   flex: 1 1 auto;
-  padding-bottom: var(--lp-space-proximity-4);
+  padding: var(--lp-space-inset-track);
+  margin: calc(-1 * var(--lp-space-inset-track));
 }
 
 .lp-dialog-footer {
   flex-shrink: 0;
-  position: sticky;
-  bottom: 0;
+  position: static;
   background: var(--surface-overlay, var(--surface-raised));
 }
 
@@ -314,6 +314,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--lp-space-stack-label-to-control);
+  flex-shrink: 0;
 }
 
 .lp-dialog-title {

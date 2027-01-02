@@ -45,11 +45,8 @@ const BASE_CSS_PARTS: Array<[string, string]> = [
   ['components', 'components/credential/credential.css'],
   ['components', 'shell/admin-header.css'],
   ['components', 'routes/gallery-foundations.css'],
-  ['components', 'routes/editor-reference.css'],
   ['components', 'shell/workspace-shell.css'],
-  ['components', 'routes/editor-c3.css'],
   ['components', 'shell/layout-templates.css'],
-  ['components', 'routes/editor-fullscreen.css'],
   ['components', 'routes/gallery-canary.css'],
   ['components', 'components/page-header/page-header.css'],
   ['components', 'components/item/item.css'],
@@ -59,7 +56,6 @@ const BASE_CSS_PARTS: Array<[string, string]> = [
   ['components', 'components/overlay/overlay.css'],
   ['components', 'components/form-section/form-section.css'],
   ['components', 'shell/overlay-mobile.css'],
-  ['components', 'routes/editor-c3-fixes.css'],
   ['components', 'patterns/dsys-foundations.css'],
   ['components', 'templates/dfinal-system.css'],
   ['components', 'templates/dghl-polish.css'],
@@ -67,7 +63,7 @@ const BASE_CSS_PARTS: Array<[string, string]> = [
 ];
 
 const EDITOR_CSS_PARTS: Array<[string, string]> = [
-  ['components', 'routes/editor-dfinal.css'],
+  ['components', 'routes/editor.css'],
 ];
 
 const GALLERY_CSS_PARTS: Array<[string, string]> = [

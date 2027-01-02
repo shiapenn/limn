@@ -66,16 +66,15 @@ export function renderEditorFormattingBar(): string {
 }
 
 export function renderEditorToolbar(
-  entry: ReferenceEditorEntry,
+  _entry: ReferenceEditorEntry,
   _statusMessage: string,
   _statusTone: 'info' | 'ok' | 'warn' | 'danger'
 ): string {
   const saveLabel = 'Save';
-  const hasHistory = Boolean(entry.id && entry.id !== 'new');
 
   return `<div class="lp-editor-toolbar-sticky"><div id="ref-editor-toolbar" class="lp-editor-toolbar lp-editor-header-row" role="toolbar" aria-label="Editor toolbar">
   <div class="lp-editor-toolbar-left">
-    ${hasHistory ? renderIconButton({
+    ${renderIconButton({
       id: 'ref-btn-history',
       ariaLabel: 'History',
       title: 'History',
@@ -84,7 +83,7 @@ export function renderEditorToolbar(
       variant: 'quiet',
       size: 'sm',
       dataAttrs: { 'aria-expanded': 'false', 'aria-pressed': 'false', 'aria-controls': 'ref-entries-drawer' },
-    }) : ''}
+    })}
   </div>
   <div class="lp-editor-toolbar-center-slot">
     ${renderSegmentedControl({
