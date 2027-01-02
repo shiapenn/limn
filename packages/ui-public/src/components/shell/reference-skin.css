@@ -195,7 +195,12 @@
     mask-image: linear-gradient(transparent, var(--pub-color-text-ref-ink) var(--pub-space-section), var(--pub-color-text-ref-ink) calc(100% - var(--pub-space-atmosphere) - var(--pub-space-stack-sm)), transparent);
   }
 
-  .pub-track:active {
+  .pub-track:active,
+  .pub-track[data-dragging="true"] {
+    cursor: grabbing;
+  }
+
+  :where(.pub-track[data-dragging="true"]) .pub-node-link {
     cursor: grabbing;
   }
 
@@ -717,6 +722,40 @@
     pointer-events: none;
   }
 
+  .pub-main {
+    width: 100%;
+    max-width: calc(var(--pub-size-reading-measure) + var(--pub-space-page-margin-desktop) * 2);
+    margin-inline: auto;
+    padding-block: var(--pub-space-stack-lg) var(--pub-space-atmosphere);
+    padding-inline: var(--pub-space-page-margin-compact);
+    box-sizing: border-box;
+  }
+
+  @container content (min-width: 580px) {
+    .pub-main {
+      padding-inline: var(--pub-space-page-margin-desktop);
+    }
+  }
+
+  .pub-footer {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    margin: var(--pub-space-section) 0px 0px;
+    padding-block: var(--pub-space-stack-md) var(--pub-space-card-pad);
+    padding-inline: var(--pub-space-page-margin-compact);
+    border-top: var(--pub-border-hairline) solid var(--pub-color-border-ref-line);
+    box-sizing: border-box;
+    transition: padding var(--pub-motion-duration-600) var(--pub-motion-easing-settle);
+  }
+
+  @container content (min-width: 580px) {
+    .pub-footer {
+      padding-left: var(--pub-edge-l);
+      padding-right: var(--pub-edge-r);
+    }
+  }
+
   /* ---------- 6. Travel Warp Overlay ---------- */
   .pub-warp {
     position: absolute;
@@ -1119,6 +1158,7 @@
     .pub-asof,
     .pub-asof-pill,
     .pub-header,
+    .pub-footer,
     .pub-scroller,
     .pub-warp,
     .pub-reel-node,
