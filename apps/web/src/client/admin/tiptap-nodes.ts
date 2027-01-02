@@ -1,5 +1,50 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 
+export const ButtonBlockNode = Node.create({
+  name: 'buttonBlock',
+  priority: 1000,
+  group: 'block',
+  content: 'inline*',
+  defining: true,
+  parseHTML() {
+    return [{ tag: 'div[data-button-block="true"]' }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return [
+      'div',
+      mergeAttributes(HTMLAttributes, {
+        class: 'lp-editor-button-block',
+        'data-button-block': 'true',
+      }),
+      0,
+    ];
+  },
+  addKeyboardShortcuts() {
+    return {
+      Enter: () => {
+        const { state } = this.editor;
+        const { $from } = state.selection;
+        if ($from.parent.type.name !== this.name) return false;
+        const afterPos = $from.after();
+        return this.editor
+          .chain()
+          .insertContentAt(afterPos, { type: 'paragraph' })
+          .setTextSelection(afterPos + 1)
+          .run();
+      },
+      Backspace: () => {
+        const { state } = this.editor;
+        const { $from, empty } = state.selection;
+        if (!empty || $from.parent.type.name !== this.name) return false;
+        if ($from.parent.content.size === 0) {
+          return this.editor.commands.setNode('paragraph');
+        }
+        return false;
+      },
+    };
+  },
+});
+
 export const CalloutNode = Node.create({
   name: 'callout',
   group: 'block',

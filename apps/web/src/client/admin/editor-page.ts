@@ -9,7 +9,12 @@ import { initEditorMedia } from './editor-media.js';
 import { initEditorSave } from './editor-save.js';
 import { initEditorSettings, type EditorSettingsController } from './editor-settings.js';
 import { initEditorStructure } from './editor-structure.js';
-import { mountTiptapEditor, type MountedTiptapController } from './tiptap-editor.js';
+import {
+  convertToPlainText,
+  insertButtonBlock,
+  mountTiptapEditor,
+  type MountedTiptapController,
+} from './tiptap-editor.js';
 
 // Keep ISO date tokens unbreakable in the title textarea using non-breaking hyphens (U+2011)
 function protectDateTokens(s: string): string {
@@ -25,27 +30,40 @@ function formatApiError(status: number, data: any): string {
 }
 
 function initFormattingToolbar(tiptapCtrl: MountedTiptapController | null): void {
-  const fmtHeading = document.getElementById('ref-fmt-heading');
-  const fmtBold = document.getElementById('ref-fmt-bold');
-  const fmtItalic = document.getElementById('ref-fmt-italic');
-  const fmtLink = document.getElementById('ref-fmt-link');
+  const fmtText = document.getElementById('ref-fmt-text');
+  const fmtH1 = document.getElementById('ref-fmt-h1');
+  const fmtH2 = document.getElementById('ref-fmt-h2');
+  const fmtH3 = document.getElementById('ref-fmt-h3');
   const fmtBullet = document.getElementById('ref-fmt-bullet');
+  const fmtOrdered = document.getElementById('ref-fmt-ordered');
   const fmtQuote = document.getElementById('ref-fmt-quote');
   const fmtCode = document.getElementById('ref-fmt-code');
   const fmtColumns = document.getElementById('ref-fmt-columns');
+  const fmtButton = document.getElementById('ref-fmt-button');
   const sourceToggleBtn = document.getElementById('ref-btn-source-toggle');
 
-  for (const btn of [fmtHeading, fmtBold, fmtItalic, fmtLink, fmtBullet, fmtQuote, fmtCode, fmtColumns]) {
+  for (const btn of [
+    fmtText,
+    fmtH1,
+    fmtH2,
+    fmtH3,
+    fmtBullet,
+    fmtOrdered,
+    fmtQuote,
+    fmtCode,
+    fmtColumns,
+    fmtButton,
+  ]) {
     btn?.addEventListener('mousedown', (e) => e.preventDefault());
   }
-  fmtHeading?.addEventListener('click', () => tiptapCtrl?.editor.chain().focus().toggleHeading({ level: 2 }).run());
-  fmtBold?.addEventListener('click', () => tiptapCtrl?.editor.chain().focus().toggleBold().run());
-  fmtItalic?.addEventListener('click', () => tiptapCtrl?.editor.chain().focus().toggleItalic().run());
-  fmtLink?.addEventListener('click', () => {
-    const href = window.prompt('Link URL', 'https://');
-    if (href) tiptapCtrl?.editor.chain().focus().setLink({ href }).run();
+  fmtText?.addEventListener('click', () => {
+    if (tiptapCtrl) convertToPlainText(tiptapCtrl.editor);
   });
+  fmtH1?.addEventListener('click', () => tiptapCtrl?.editor.chain().focus().toggleHeading({ level: 1 }).run());
+  fmtH2?.addEventListener('click', () => tiptapCtrl?.editor.chain().focus().toggleHeading({ level: 2 }).run());
+  fmtH3?.addEventListener('click', () => tiptapCtrl?.editor.chain().focus().toggleHeading({ level: 3 }).run());
   fmtBullet?.addEventListener('click', () => tiptapCtrl?.editor.chain().focus().toggleBulletList().run());
+  fmtOrdered?.addEventListener('click', () => tiptapCtrl?.editor.chain().focus().toggleOrderedList().run());
   fmtQuote?.addEventListener('click', () => tiptapCtrl?.editor.chain().focus().toggleBlockquote().run());
   fmtCode?.addEventListener('click', () => tiptapCtrl?.editor.chain().focus().toggleCodeBlock().run());
   fmtColumns?.addEventListener('click', () =>
@@ -62,6 +80,9 @@ function initFormattingToolbar(tiptapCtrl: MountedTiptapController | null): void
       })
       .run()
   );
+  fmtButton?.addEventListener('click', () => {
+    if (tiptapCtrl) insertButtonBlock(tiptapCtrl.editor);
+  });
   sourceToggleBtn?.addEventListener('click', () => {
     if (!tiptapCtrl) return;
     const next = !tiptapCtrl.isSourceMode();
@@ -182,11 +203,13 @@ function bootEditorPage(): void {
   // Mount Tiptap editor (D-LAYOUT #8 & #9)
   const tiptapMountEl = document.getElementById('ref-tiptap-editor');
   const slashMenuEl = document.getElementById('ref-slash-menu');
+  const selectionToolbarEl = document.getElementById('ref-selection-toolbar');
   if (tiptapMountEl && ctx.bodyInput) {
     const tiptapCtrl = mountTiptapEditor({
       mountEl: tiptapMountEl,
       textareaEl: ctx.bodyInput,
       slashMenuEl,
+      selectionToolbarEl,
       onMarkdownChange: () => {
         ctx.markDirty();
       },

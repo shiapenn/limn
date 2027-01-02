@@ -319,6 +319,102 @@
   display: none;
 }
 
+.lp-slash-divider {
+  height: var(--lp-border-hairline);
+  margin: var(--lp-space-proximity-1) 0;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.lp-slash-divider[hidden] {
+  display: none;
+}
+
+/* Floating text-selection toolbar (R10-11a) */
+.lp-editor-selection-toolbar {
+  position: absolute;
+  top: var(--_sel-top, 0);
+  left: var(--_sel-left, 0);
+  z-index: var(--lp-z-popover);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lp-space-proximity-1);
+  padding: var(--lp-space-inset-track);
+  background: var(--surface-overlay);
+  border: var(--lp-border-hairline) solid var(--border-overlay);
+  border-radius: var(--lp-radius-r2);
+  box-shadow: var(--lp-elevation-e2);
+}
+
+.lp-editor-selection-toolbar[hidden] {
+  display: none;
+}
+
+.lp-editor-selection-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lp-space-proximity-1);
+}
+
+.lp-editor-selection-actions[hidden] {
+  display: none;
+}
+
+.lp-editor-selection-link-form {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lp-space-proximity-1);
+  padding: 0 var(--lp-space-inset-track);
+}
+
+.lp-editor-selection-link-form[hidden] {
+  display: none;
+}
+
+.lp-editor-selection-link-input {
+  width: var(--lp-size-btn-action-max);
+  min-height: var(--lp-size-control-xs);
+  padding: var(--lp-space-inset-track) var(--lp-space-inset-item-x);
+  font-size: var(--lp-font-size-13);
+  line-height: var(--lp-font-line-20);
+}
+
+[data-modal-open="true"] .lp-editor-selection-toolbar {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Button block node in editor canvas (R10-11a) */
+.lp-editor-button-block {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  min-width: var(--lp-size-btn-item-min);
+  min-height: var(--lp-size-target-min);
+  padding: var(--lp-space-inset-item-x) var(--lp-space-inset-section);
+  border: var(--lp-border-hairline) solid var(--accent);
+  border-radius: var(--lp-radius-control);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-family: var(--lp-font-family-ui);
+  font-size: var(--lp-font-size-14);
+  font-weight: var(--lp-font-weight-600);
+  line-height: var(--lp-font-line-20);
+  text-align: center;
+  cursor: text;
+  box-sizing: border-box;
+}
+
+.lp-editor-button-block:focus-within {
+  outline: var(--lp-border-focus) solid var(--focus-ring);
+  outline-offset: var(--lp-border-focus);
+}
+
+.lp-editor-button-block .lp-editor-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
 /* 4. Floating format bar & pressed controls */
 .lp-format-bar {
   position: fixed;
@@ -348,6 +444,14 @@
 .lp-format-bar .lp-icon-btn:active {
   transform: scale(0.96);
   transition-duration: var(--lp-motion-duration-fast);
+}
+
+.lp-format-bar-divider {
+  width: var(--lp-border-hairline);
+  height: var(--lp-size-icon-md);
+  margin: 0 var(--lp-space-proximity-1);
+  background: var(--border-subtle);
+  flex-shrink: 0;
 }
 
 [data-modal-open="true"] .lp-format-bar {

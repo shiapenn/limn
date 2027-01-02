@@ -154,9 +154,10 @@ export function markdownToTiptapDoc(md: string): PMJsonNode {
       continue;
     }
 
-    // 1. Container directive (:::video or :::columns ... :::)
+    // 1. Container directive (:::video, :::button, or :::columns ... :::)
     if (line.startsWith(':::')) {
       const videoHeader = /^:::video\{(.*)\}\s*$/.exec(line.trim());
+      const isButtonDirective = line.trim() === ':::button';
       const colsHeader = parseColumnsHeader(line);
       const { rawLines: dirLines, nextIdx } = consumeContainerDirective(lines, i);
       i = nextIdx;
@@ -172,6 +173,17 @@ export function markdownToTiptapDoc(md: string): PMJsonNode {
             description: attrs.description ?? '',
             caption: attrs.caption ?? '',
           },
+        });
+        continue;
+      }
+      if (isButtonDirective && dirLines.length >= 2) {
+        const inner = dirLines
+          .slice(1, dirLines[dirLines.length - 1].trim() === ':::' ? -1 : undefined)
+          .join('\n')
+          .trim();
+        blocks.push({
+          type: 'buttonBlock',
+          content: inner ? parseInlineMarkdown(inner) : [],
         });
         continue;
       }

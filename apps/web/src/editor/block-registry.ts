@@ -367,6 +367,44 @@ registerBlock({
   exportRule: serialiseColumn,
 });
 
+const serialiseButtonBlock = (node: PMJsonNode, h: SerialiseHelpers): string => {
+  const inner = h.serialiseInline(node.content);
+  return inner ? `:::button\n${inner}\n:::` : ':::button\n:::';
+};
+
+registerBlock({
+  id: 'buttonBlock',
+  label: 'Button',
+  nodeType: 'buttonBlock',
+  schema: { content: 'inline*' },
+  editorView: 'ButtonBlockNode',
+  markdownSerialiser: serialiseButtonBlock,
+  publicRenderer: (node, h) => {
+    const content = node.content ?? [];
+    const linkHrefs = new Set<string>();
+    let hasNonLinkedText = false;
+    for (const child of content) {
+      if (child.type === 'text' && (child.text ?? '').length > 0) {
+        const linkMark = (child.marks ?? []).find((m) => m.type === 'link');
+        if (linkMark && linkMark.attrs?.href) {
+          linkHrefs.add(String(linkMark.attrs.href));
+        } else {
+          hasNonLinkedText = true;
+        }
+      }
+    }
+    if (!hasNonLinkedText && linkHrefs.size === 1) {
+      const href = escapeHtml(Array.from(linkHrefs)[0]);
+      const stripped = content.map((child) =>
+        child.marks ? { ...child, marks: child.marks.filter((m) => m.type !== 'link') } : child
+      );
+      return `<p class="pub-button-block"><a class="btn btn-primary" href="${href}">${h.renderInline(stripped)}</a></p>`;
+    }
+    return `<p class="pub-button-block"><span class="btn btn-primary">${h.renderInline(content)}</span></p>`;
+  },
+  exportRule: serialiseButtonBlock,
+});
+
 registerBlock({
   id: 'directiveBlock',
   label: 'Container directive',
