@@ -291,6 +291,7 @@ test.describe('WP-17.12 Hierarchy & Workflow Checks (K6–K13)', () => {
 
   test('K11: Chevron never alone on a row when status omitted; content titles unclamped', async ({ page }) => {
     await ensureAdminLoggedIn(page);
+    await page.request.post('/api/v1/__test__/seed-inbox').catch(() => {});
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/admin/inbox');
     const inboxCheck = await page.evaluate(() => {

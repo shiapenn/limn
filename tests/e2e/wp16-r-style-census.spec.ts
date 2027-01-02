@@ -92,6 +92,7 @@ test.describe('WP-16.L D-LAYOUT & D-MIN Style/Layout Census (every admin page & 
       tab: new Set(),
       button: new Set(),
       iconButton: new Set(),
+      btnIcon: new Set(),
       input: new Set(),
       select: new Set(),
     };
@@ -100,6 +101,7 @@ test.describe('WP-16.L D-LAYOUT & D-MIN Style/Layout Census (every admin page & 
       tab: new Set(),
       button: new Set(),
       iconButton: new Set(),
+      btnIcon: new Set(),
       input: new Set(),
       select: new Set(),
     };
@@ -183,6 +185,7 @@ test.describe('WP-16.L D-LAYOUT & D-MIN Style/Layout Census (every admin page & 
           tab: [],
           button: [],
           iconButton: [],
+          btnIcon: [],
           input: [],
           select: [],
         };
@@ -191,6 +194,7 @@ test.describe('WP-16.L D-LAYOUT & D-MIN Style/Layout Census (every admin page & 
           tab: [],
           button: [],
           iconButton: [],
+          btnIcon: [],
           input: [],
           select: [],
         };
@@ -355,13 +359,17 @@ test.describe('WP-16.L D-LAYOUT & D-MIN Style/Layout Census (every admin page & 
             heightsSeen.push(h);
             const isSegmentThumb = el.classList.contains('lp-segment-btn') || (el.classList.contains('lp-choice') && !!el.closest('.lp-choice-variant-segmented'));
             const isTextBtn = el.classList.contains('lp-btn-text');
+            // WP-17.16: .lp-btn-icon is a 44x44 (--lp-size-hit-area) icon-only secondary button (e.g. pagination controls)
+            const isBtnIcon = el.classList.contains('lp-btn-icon');
             const expectedH = el.classList.contains('lp-icon-btn')
               ? 36
-              : isTextBtn
-                ? 32
-                : isSegmentThumb
-                  ? (window.innerWidth < 640 ? 36 : 32)
-                  : (window.innerWidth < 640 ? 44 : 40);
+              : isBtnIcon
+                ? 44
+                : isTextBtn
+                  ? 32
+                  : isSegmentThumb
+                    ? (window.innerWidth < 640 ? 36 : 32)
+                    : (window.innerWidth < 640 ? 44 : 40);
             if (h !== expectedH) badHeights++;
           }
 
@@ -379,6 +387,9 @@ test.describe('WP-16.L D-LAYOUT & D-MIN Style/Layout Census (every admin page & 
           } else if (el.getAttribute('role') === 'tab' || el.classList.contains('lp-tab')) {
             sigs.tab.push(`${Math.round(rect.height)}|${radPx}|${cs.borderBottomWidth}|${fs}|${cs.fontFamily}`);
             borderColors.tab.push(cs.borderBottomColor);
+          } else if (el.classList.contains('lp-btn-icon')) {
+            sigs.btnIcon.push(`${Math.round(rect.width)}x${Math.round(rect.height)}|${radPx}|${cs.borderTopWidth}`);
+            borderColors.btnIcon.push(cs.borderTopColor);
           } else if (el.classList.contains('lp-icon-btn') || (tag === 'button' && el.hasAttribute('aria-label') && !(el.textContent || '').trim())) {
             sigs.iconButton.push(`${Math.round(rect.width)}x${Math.round(rect.height)}|${radPx}|${cs.borderTopWidth}`);
             borderColors.iconButton.push(cs.borderTopColor);

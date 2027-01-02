@@ -9,8 +9,11 @@
  * 5. Full repository scan passes with 0 unlisted hits.
  */
 import { describe, it, expect } from 'vitest';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 // @ts-ignore
-import { scanContent, runHardcodeCheck } from '../../../../scripts/hardcode-check';
+import { scanContent, runHardcodeCheck, walkRepo } from '../../../../scripts/hardcode-check';
 
 describe('scripts/hardcode-check scanner rules (OSR-01, Instruction 5)', () => {
   it('flags the missed default admin token lp_pat_default_test_admin_token_001 in non-test code', () => {
@@ -86,6 +89,23 @@ describe('scripts/hardcode-check scanner rules (OSR-01, Instruction 5)', () => {
     expect(hits.length).toBeGreaterThanOrEqual(1);
     expect(hits.some((h: any) => h.ruleId === 'SAMPLE_VENDOR_OR_CLIENT')).toBe(true);
     expect(hits.some((h: any) => h.snippet.includes('Acme Corp'))).toBe(true);
+  });
+
+  it('skips ephemeral .tmp-* directories and tolerates missing ENOENT paths during walkRepo', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'limn-hc-test-'));
+    try {
+      const ephemeral = join(dir, '.tmp-backup-conformance-test');
+      mkdirSync(ephemeral, { recursive: true });
+      writeFileSync(join(ephemeral, 'lp-backup-transient.dump.age'), 'ephemeral-payload');
+      const kept = join(dir, 'keep.txt');
+      writeFileSync(kept, 'clean');
+
+      const walked = walkRepo(dir);
+      expect(walked).toEqual([kept]);
+      expect(walkRepo(join(dir, 'does-not-exist'))).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('runs full repo scan and verifies 0 unlisted hits', () => {

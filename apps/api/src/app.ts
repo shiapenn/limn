@@ -159,7 +159,7 @@ export function createApp(
       const map: Record<string, string> = {};
       for (const e of entries) {
         const detail = await repo.getEntry(e.id);
-        const payload = JSON.stringify({ slug: e.slug, title: e.title, visibility: e.visibility, view: e.view, body: detail?.currentRevision?.body_md ?? '' });
+        const payload = JSON.stringify({ slug: e.slug, title: e.title, profile: e.profile, visibility: e.visibility, view: e.view, body: detail?.currentRevision?.body_md ?? '' });
         map[e.slug] = createHash('sha256').update(payload).digest('hex').slice(0, 16);
       }
       return map;
@@ -169,6 +169,22 @@ export function createApp(
     app.post('/api/v1/__test__/reset-runtime-settings', async (c) => {
       await settingsService.resetToSeed(auth.isConfigured());
       return c.json({ ok: true, reset: true });
+    });
+    app.post('/api/v1/__test__/seed-inbox', async (c) => {
+      const pending = await repo.getEscalations('pending');
+      if (pending.length > 0) {
+        return c.json({ ok: true, seeded: false, pendingCount: pending.length });
+      }
+      const created = await repo.saveEscalation({
+        question: 'Would you recommend splitting the billing worker into a separate service before reaching 50k daily jobs?',
+        query_class: 'advisory',
+        facets: { architecture: 'modular monolith', scale: '50k jobs/day' },
+        draft: 'Keep the billing worker in the modular monolith behind a clean queue boundary until isolation actually bottlenecks.',
+        status: 'pending',
+        status_token: `test-esc-${crypto.randomUUID().slice(0, 8)}`,
+        due_at: new Date(Date.now() + 22 * 3600 * 1000).toISOString(),
+      });
+      return c.json({ ok: true, seeded: true, pendingCount: 1, id: created.id });
     });
     app.get('/api/v1/__test__/seed-diff', async (c) => {
       await settingsService.ensureHydrated();
