@@ -95,12 +95,14 @@
 .lp-btn.lp-btn-text:hover:not(:disabled),
 .lp-btn-text:hover:not(:disabled) {
   background: var(--lp-color-fill-neutral-tint-2);
+  color: var(--role-action-fg);
 }
 .lp-btn.lp-btn-text.lp-btn-text-danger:hover:not(:disabled),
 .lp-btn-text.lp-btn-text-danger:hover:not(:disabled),
 .lp-btn.lp-btn-text[data-destructive="true"]:hover:not(:disabled),
 .lp-btn-text[data-destructive="true"]:hover:not(:disabled) {
   background: var(--lp-color-role-danger-bg);
+  color: var(--lp-color-role-danger-fg);
 }
 .lp-btn:disabled {
   font-weight: var(--lp-font-weight-600);
@@ -267,6 +269,11 @@
 }
 .lp-dialog-panel {
   box-shadow: var(--lp-elevation-e2);
+  overflow: hidden;
+}
+.lp-dialog-body {
+  padding: var(--lp-space-inset-track);
+  margin: calc(-1 * var(--lp-space-inset-track));
 }
 
 @media (max-width: __LP_BP_SM_MAX__) {

@@ -41,7 +41,11 @@ function buildHistoryExcerpt(md: string): string {
   return cleaned || '(Empty body)';
 }
 
-export function initEditorHistory(ctx: EditorContext): void {
+export interface EditorHistoryController {
+  loadHistoryDrawer: () => Promise<void>;
+}
+
+export function initEditorHistory(ctx: EditorContext): EditorHistoryController {
   // Left History drawer (WP-18.14d V118: replaces entry list with current entry revision history)
   const entriesDrawer = document.getElementById('ref-entries-drawer');
   const historyToggleBtn = document.getElementById('ref-btn-history');
@@ -77,8 +81,18 @@ export function initEditorHistory(ctx: EditorContext): void {
     (window as any).__lp_set_editor_markdown?.(liveBodySnapshot);
   };
 
+  const renderEmptyHistory = () => {
+    if (!historyListEl) return;
+    historyListEl.innerHTML =
+      '<div data-c="Item" class="lp-history-card"><div class="lp-history-card-head"><span class="lp-item-title">No saved versions yet.</span></div></div>';
+  };
+
   const loadHistoryDrawer = async () => {
-    if (!historyListEl || !ctx.activeEntryId || ctx.activeEntryId === 'new') return;
+    if (!historyListEl) return;
+    if (!ctx.activeEntryId || ctx.activeEntryId === 'new') {
+      renderEmptyHistory();
+      return;
+    }
     try {
       const res = await apiRequest(`/api/entries/${encodeURIComponent(ctx.activeEntryId)}`, { method: 'GET' });
       if (!res.ok) return;
@@ -92,8 +106,7 @@ export function initEditorHistory(ctx: EditorContext): void {
         if (firstTs <= lastTs) revs = [...revs].reverse();
       }
       if (revs.length === 0) {
-        historyListEl.innerHTML =
-          '<div data-c="Item" class="lp-history-card"><div class="lp-history-card-head"><span class="lp-item-title">No revisions yet</span></div></div>';
+        renderEmptyHistory();
         return;
       }
       historyListEl.innerHTML = revs
@@ -224,4 +237,6 @@ export function initEditorHistory(ctx: EditorContext): void {
       historyToggleBtn?.focus();
     }
   });
+
+  return { loadHistoryDrawer };
 }

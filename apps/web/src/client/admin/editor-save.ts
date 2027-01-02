@@ -18,6 +18,7 @@ import { showToast } from './toast.js';
 export interface EditorSaveDeps {
   validateBuildFields: () => boolean;
   readBuildMeta: () => BuildMeta;
+  refreshHistory?: () => Promise<void> | void;
 }
 
 export interface EditorSaveController {
@@ -176,6 +177,7 @@ export function initEditorSave(ctx: EditorContext, deps: EditorSaveDeps): Editor
           ? `/admin/entries/${encodeURIComponent(ctx.activeEntryId)}`
           : `/admin?entry=${encodeURIComponent(ctx.activeEntryId)}`;
       window.history.replaceState(null, '', nextPath);
+      await deps.refreshHistory?.();
       return { ok: true };
     }
     const res = await apiRequest(`/api/entries/${encodeURIComponent(ctx.activeEntryId)}`, {
@@ -199,6 +201,7 @@ export function initEditorSave(ctx: EditorContext, deps: EditorSaveDeps): Editor
         return { ok: false, error: ctx.formatApiError(revRes.status, revRes.data) };
       }
     }
+    await deps.refreshHistory?.();
     return { ok: true };
   };
 

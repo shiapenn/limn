@@ -74,8 +74,13 @@ test.describe('WP-16.L L2 Tiptap Block Editor & Import Source Mode', () => {
     await expect(structureSection).toContainText('Grounded');
     await page.locator('#ref-switch-edit').click();
 
-    // V118: History button is hidden on /admin/entries/new, visible on saved entries
-    await expect(page.locator('#ref-btn-history')).toBeHidden();
+    // R10-10: History button is visible on /admin/entries/new (empty state) and on saved entries
+    await expect(page.locator('#ref-btn-history')).toBeVisible();
+    await page.locator('#ref-btn-history').click();
+    await expect(entriesDrawer).toBeVisible();
+    await expect(page.locator('#ref-history-list')).toContainText('No saved versions yet.');
+    await page.locator('#ref-btn-history').click();
+    await expect(entriesDrawer).toBeHidden();
     await page.goto(`/admin/entries/${encodeURIComponent(seededId)}`);
     await page.locator('#ref-btn-history').click();
     await expect(entriesDrawer).toBeVisible();

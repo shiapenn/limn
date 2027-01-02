@@ -103,11 +103,31 @@ export function mountTiptapEditor(opts: {
   let dirtyFromInitial = false;
   let initialRawMd = opts.textareaEl.value;
   let suppressUpdate = false;
+  let dismissedAtPos: number | null = null;
   let mediaHandlers: {
     onOpenMediaDialog: (kind: 'image' | 'video', triggerEl?: HTMLElement | null) => void;
     onEditMediaNode: (target: { pos: number; nodeType: 'mediaImage' | 'mediaVideo'; attrs: Record<string, unknown> }, triggerEl?: HTMLElement | null) => void;
     onUploadFile: (file: File) => void;
   } | null = null;
+
+  const getVisibleSlashButtons = (): HTMLButtonElement[] => {
+    if (!opts.slashMenuEl) return [];
+    return Array.from(opts.slashMenuEl.querySelectorAll<HTMLButtonElement>('button[data-slash-cmd]:not([hidden])'));
+  };
+
+  const setActiveSlashIndex = (idx: number, scrollIntoView = false) => {
+    const visible = getVisibleSlashButtons();
+    if (visible.length === 0) return;
+    const clamped = ((idx % visible.length) + visible.length) % visible.length;
+    visible.forEach((btn, i) => {
+      btn.setAttribute('tabindex', i === clamped ? '0' : '-1');
+      if (i === clamped) btn.setAttribute('data-active', 'true');
+      else btn.removeAttribute('data-active');
+    });
+    if (scrollIntoView) {
+      visible[clamped]?.scrollIntoView({ block: 'nearest' });
+    }
+  };
 
   const editor = new Editor({
     element: opts.mountEl,
@@ -157,11 +177,30 @@ export function mountTiptapEditor(opts: {
         return false;
       },
       handleKeyDown: (_view, event) => {
-        if (event.key === 'Enter' && opts.slashMenuEl && !opts.slashMenuEl.hasAttribute('hidden')) {
-          const firstVisible = opts.slashMenuEl.querySelector<HTMLButtonElement>('button[data-slash-cmd]:not([hidden])');
-          if (firstVisible) {
+        if (!opts.slashMenuEl || opts.slashMenuEl.hasAttribute('hidden')) {
+          return false;
+        }
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          dismissedAtPos = editor.state.selection.from;
+          opts.slashMenuEl.setAttribute('hidden', '');
+          return true;
+        }
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          const visible = getVisibleSlashButtons();
+          if (visible.length > 0) {
             event.preventDefault();
-            firstVisible.click();
+            const currentIdx = Math.max(0, visible.findIndex((btn) => btn.getAttribute('data-active') === 'true'));
+            setActiveSlashIndex(currentIdx + (event.key === 'ArrowDown' ? 1 : -1), true);
+            return true;
+          }
+        }
+        if (event.key === 'Enter') {
+          const visible = getVisibleSlashButtons();
+          const target = visible.find((btn) => btn.getAttribute('data-active') === 'true') ?? visible[0];
+          if (target) {
+            event.preventDefault();
+            target.click();
             return true;
           }
         }
@@ -171,6 +210,7 @@ export function mountTiptapEditor(opts: {
     onUpdate: ({ editor: ed }) => {
       if (suppressUpdate) return;
       dirtyFromInitial = true;
+      dismissedAtPos = null;
       const md = tiptapDocToMarkdown(ed.getJSON() as PMJsonNode);
       opts.textareaEl.value = md;
       opts.onMarkdownChange?.(md);
@@ -178,20 +218,85 @@ export function mountTiptapEditor(opts: {
     },
     onSelectionUpdate: ({ editor: ed }) => {
       if (suppressUpdate) return;
+      if (dismissedAtPos !== null && ed.state.selection.from !== dismissedAtPos) {
+        dismissedAtPos = null;
+      }
       updateSlashMenu(ed);
+    },
+    onBlur: ({ event }) => {
+      const nextTarget = (event as FocusEvent | undefined)?.relatedTarget as Node | null;
+      if (nextTarget && (opts.mountEl.contains(nextTarget) || opts.slashMenuEl?.contains(nextTarget))) {
+        return;
+      }
+      opts.slashMenuEl?.setAttribute('hidden', '');
     },
   });
 
   const getSlashQuery = (ed: Editor): string | null => {
-    const { $from } = ed.state.selection;
-    const textBefore = $from.parent.textBetween(0, $from.parentOffset, undefined, '\ufffc');
-    const m = /(?:^|\s)\/([a-z0-9]*)$/i.exec(textBefore);
+    const { selection } = ed.state;
+    if (!selection.empty) return null;
+    const { $from } = selection;
+    if ($from.parent.type.name === 'codeBlock') return null;
+    const textBefore = $from.parent.textBetween(0, $from.parentOffset, '\n', (node) =>
+      node.type.name === 'hardBreak' ? '\n' : '\ufffc'
+    );
+    const m = /(?:^|[\s\u200b\ufffc])\/([a-z0-9]*)$/i.exec(textBefore);
     return m ? m[1].toLowerCase() : null;
+  };
+
+  const positionSlashMenu = (ed: Editor, menu: HTMLElement) => {
+    const surfaceWrap = opts.mountEl.parentElement;
+    if (!surfaceWrap) return;
+    try {
+      const { from } = ed.state.selection;
+      const coords = ed.view.coordsAtPos(from);
+      const wrapRect = surfaceWrap.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      const menuW = menuRect.width || menu.offsetWidth || 200;
+      const menuH = menuRect.height || menu.offsetHeight || 240;
+
+      const stickyBar = document.querySelector<HTMLElement>('.lp-editor-toolbar-sticky');
+      const stickyBottom = stickyBar ? stickyBar.getBoundingClientRect().bottom : 0;
+      const topLimit = Math.max(8, Math.round(stickyBottom) + 8);
+
+      const fmtBar = document.getElementById('ref-format-bar');
+      const fmtBarRect = fmtBar && fmtBar.offsetParent !== null ? fmtBar.getBoundingClientRect() : null;
+      const bottomLimit = fmtBarRect && fmtBarRect.top > topLimit + 64
+        ? Math.min(window.innerHeight - 12, Math.round(fmtBarRect.top) - 8)
+        : window.innerHeight - 12;
+
+      const caretGap = 6;
+      let viewportTop = coords.bottom + caretGap;
+      if (viewportTop + menuH > bottomLimit) {
+        const aboveTop = coords.top - menuH - caretGap;
+        if (aboveTop >= topLimit) {
+          viewportTop = aboveTop;
+        } else {
+          viewportTop = Math.max(topLimit, bottomLimit - menuH);
+        }
+      }
+      viewportTop = Math.max(topLimit, Math.min(viewportTop, Math.max(topLimit, bottomLimit - menuH)));
+
+      const edgePad = 8;
+      const maxViewportLeft = Math.max(edgePad, window.innerWidth - menuW - edgePad);
+      const viewportLeft = Math.max(edgePad, Math.min(coords.left, maxViewportLeft));
+
+      const relTop = Math.round(viewportTop - wrapRect.top);
+      const relLeft = Math.round(viewportLeft - wrapRect.left);
+      menu.style.setProperty('--_slash-top', `${relTop}px`);
+      menu.style.setProperty('--_slash-left', `${relLeft}px`);
+    } catch {
+      // Ignore positioning errors when layout metrics are unavailable (e.g. jsdom)
+    }
   };
 
   const updateSlashMenu = (ed: Editor) => {
     const menu = opts.slashMenuEl;
     if (!menu) return;
+    if (dismissedAtPos !== null && ed.state.selection.from === dismissedAtPos) {
+      menu.setAttribute('hidden', '');
+      return;
+    }
     const query = getSlashQuery(ed);
     if (query === null) {
       menu.setAttribute('hidden', '');
@@ -209,8 +314,13 @@ export function mountTiptapEditor(opts: {
         btn.setAttribute('hidden', '');
       }
     });
-    if (visibleCount > 0) menu.removeAttribute('hidden');
-    else menu.setAttribute('hidden', '');
+    if (visibleCount > 0) {
+      menu.removeAttribute('hidden');
+      setActiveSlashIndex(0);
+      positionSlashMenu(ed, menu);
+    } else {
+      menu.setAttribute('hidden', '');
+    }
   };
 
   if (opts.slashMenuEl) {
@@ -227,8 +337,9 @@ export function mountTiptapEditor(opts: {
       const cmd = SLASH_COMMANDS.find((c) => c.id === cmdId);
       if (!cmd) return;
       const query = getSlashQuery(editor) ?? '';
-      const { from } = editor.state.selection;
-      editor.chain().focus().deleteRange({ from: Math.max(1, from - query.length - 1), to: from }).run();
+      const { from, $from } = editor.state.selection;
+      const deleteFrom = Math.max($from.start(), from - query.length - 1);
+      editor.chain().focus().deleteRange({ from: deleteFrom, to: from }).run();
       opts.slashMenuEl?.setAttribute('hidden', '');
       if (cmdId === 'image' || cmdId === 'video') {
         mediaHandlers?.onOpenMediaDialog(cmdId, opts.mountEl);

@@ -75,9 +75,9 @@ test.describe('WP-18.14d Admin Journeys (V113-V124; K147-K160, I14)', () => {
     const ids = await getSeededIds(page);
     await page.setViewportSize({ width: 1280, height: 800 });
 
-    // New unsaved entry has NO history control (V118)
+    // New unsaved entry shows History control (R10-10) and no legacy sidebar toggle
     await page.goto('/admin/entries/new', { waitUntil: 'networkidle' });
-    await expect(page.locator('#ref-btn-history')).toHaveCount(0);
+    await expect(page.locator('#ref-btn-history')).toBeVisible();
     await expect(page.locator('#ref-sidebar-toggle')).toHaveCount(0);
 
     // Create an isolated scratch draft entry via UI so we never mutate seeded public work entries (e.g. redis-distributed-locks-2021)
