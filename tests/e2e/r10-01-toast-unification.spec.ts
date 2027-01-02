@@ -245,15 +245,17 @@ test.describe.serial('R10-01: Global Toast Unification, Status Rebuild Fix & Vis
     ]);
     await expectUnifiedToast(page, 'Change rolled back.', 'success');
 
-    // Pages: Empty save -> danger toast + aria-invalid; Valid save -> persists success toast across reload
-    await safeGoto(page, '/admin/pages?section=about');
+    // About: Empty save -> danger toast + aria-invalid; Valid save -> persists success toast across reload
+    await safeGoto(page, '/admin/pages');
     await expect(page.locator(LEGACY_BANNER_SELECTORS)).toHaveCount(0);
-    await page.fill('#pages-body-md', '   ');
+    await page.fill('#about-field-about', '   ');
+    await page.fill('#about-field-now', '');
+    await page.fill('#about-field-uses', '');
     await page.click('#btn-save-page-section');
-    await expect(page.locator('#pages-body-md')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#about-field-about')).toHaveAttribute('aria-invalid', 'true');
     await expectUnifiedToast(page, 'Content cannot be empty.', 'danger');
 
-    await page.fill('#pages-body-md', 'R10-01 verified About content.');
+    await page.fill('#about-field-about', 'R10-01 verified About content.');
     await Promise.all([
       page.waitForNavigation({ waitUntil: 'load' }),
       page.click('#btn-save-page-section'),

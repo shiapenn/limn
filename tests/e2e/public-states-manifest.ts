@@ -33,8 +33,6 @@ export const PUBLIC_STATES: readonly PublicStateDefinition[] = [
   { id: 'pub-ask-status', route: '/ask/status/demo-status-check', markerSelector: 'main#main-content' },
   { id: 'pub-book', route: '/book', markerSelector: 'main#main-content' },
   { id: 'pub-about', route: '/about', markerSelector: 'main#main-content', checkReadingMeasure: true },
-  { id: 'pub-now', route: '/now', markerSelector: 'main#main-content', checkReadingMeasure: true },
-  { id: 'pub-uses', route: '/uses', markerSelector: 'main#main-content', checkReadingMeasure: true },
   { id: 'pub-404', route: '/nonexistent-public-page', markerSelector: 'main#main-content', expectedStatus: 404 },
   { id: 'pub-menu-sheet-open', route: '/', markerSelector: '#pub-nav-menu[data-open="true"]', shellAction: 'open-menu', viewportsOnly: [320] },
   { id: 'pub-timeline-panel-open', route: '/?timeline=1', markerSelector: '#pub-time-rail[data-open="true"]', shellAction: 'open-timeline', viewportsOnly: [1280, 1920] },

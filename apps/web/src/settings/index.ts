@@ -8,6 +8,7 @@ import { backupsModule } from './modules/backups.js';
 import { visibilityModule } from './modules/visibility.js';
 import { accountModule } from './modules/account.js';
 import { homeModule } from './modules/home.js';
+import { pagesConfigModule } from './modules/pages-config.js';
 import { storageModule } from './modules/storage.js';
 
 export {
@@ -42,6 +43,7 @@ export function ensureBuiltinSettingsModulesRegistered(): void {
   registerSettingsModule(visibilityModule);
   registerSettingsModule(accountModule);
   registerSettingsModule(homeModule);
+  registerSettingsModule(pagesConfigModule);
   registerSettingsModule(storageModule);
 }
 

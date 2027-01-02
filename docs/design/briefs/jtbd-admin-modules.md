@@ -39,14 +39,23 @@ One block per launcher module in `apps/web/src/layouts/admin-shell.ts`. Enforced
 - **Back behaviour:** Browse flow; tab switches update URL query.
 - **Empty / first-run state:** EmptyState explaining media appears when uploaded in the editor.
 
-## Pages (`id: pages`)
-- **Job statement:** Edit standalone site pages (About, Now, Uses, Home statement) and inspect revisions.
-- **Trigger:** Opening `/admin/pages` from launcher.
-- **Outcome:** Save updated page copy or restore an earlier revision.
-- **Steps to outcome:** Select page tab -> edit Markdown -> Save.
+## Home (`id: home`)
+- **Job statement:** Configure the Home statement, featured entries count, recent entries count, and pinned slugs.
+- **Trigger:** Opening `/admin/settings/home` from the Write group in the launcher or from Site pages > Home.
+- **Outcome:** Save updated Home copy and curated counts shown on the public home page.
+- **Steps to outcome:** Open Home -> edit statement, featured/recent entries counts, or pinned slugs -> Save.
 - **Dead ends:** None.
-- **Back behaviour:** Browse flow; tab selection persists via query parameter.
-- **Empty / first-run state:** Blank editor ready for owner copy (no demo prose seeded in production).
+- **Back behaviour:** Browse flow; Back returns to previous admin page.
+- **Empty / first-run state:** Default counts (3 featured, 10 recent) with empty statement ready for owner copy.
+
+## About (`id: about`)
+- **Job statement:** Edit the public About page (About, Now, Uses) on one screen and manage saved revisions.
+- **Trigger:** Opening `/admin/pages` from the Write group in the launcher or from Site pages > About.
+- **Outcome:** Save all three About fields in one action or delete earlier non-current revisions from Revision history.
+- **Steps to outcome:** Open About -> edit About, Now, and Uses in Content -> Save; switch to Revision history to inspect timestamps or delete non-current revisions.
+- **Dead ends:** None; current revision is protected from deletion.
+- **Back behaviour:** Browse flow; tab selection (`?tab=content` / `?tab=history`) updates URL query and browser history.
+- **Empty / first-run state:** Blank fields with helper prompts ready for owner copy (empty sections are hidden on public `/about`).
 
 ## Inbox (`id: inbox`)
 - **Job statement:** Review visitor questions that Ask could not answer and turn replies into reusable rules.

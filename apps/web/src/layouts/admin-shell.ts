@@ -43,13 +43,14 @@ const BUILTIN_DESTINATIONS: AdminNavDestination[] = [
   { id: 'today', group: 'Write', href: '/admin', label: 'Today', icon: 'sun', order: 1 },
   { id: 'entries', group: 'Write', href: '/admin/entries', label: 'Entries', icon: 'file-text', order: 2 },
   { id: 'media', group: 'Write', href: '/admin/media', label: 'Media', icon: 'image', order: 3 },
-  { id: 'pages', group: 'Write', href: '/admin/pages', label: 'Pages', icon: 'file-text', order: 4 },
-  { id: 'inbox', group: 'Respond', href: '/admin/inbox', label: 'Inbox', icon: 'inbox', order: 5 },
-  { id: 'bookings', group: 'Respond', href: '/admin/bookings', label: 'Bookings', icon: 'clock', order: 6 },
-  { id: 'audit', group: 'Govern', href: '/admin/audit', label: 'Audit', icon: 'shield', order: 7 },
-  { id: 'calibration', group: 'Govern', href: '/admin/calibration', label: 'Calibration', icon: 'sliders', order: 8 },
-  { id: 'structure', group: 'Govern', href: '/admin/structure', label: 'Structure', icon: 'layers', order: 9 },
-  { id: 'status', group: 'Govern', href: '/admin/status', label: 'Status', icon: 'activity', order: 10 },
+  { id: 'home', group: 'Write', href: '/admin/settings/home', label: 'Home', icon: 'sun', order: 4 },
+  { id: 'about', group: 'Write', href: '/admin/pages', label: 'About', icon: 'file-text', order: 5 },
+  { id: 'inbox', group: 'Respond', href: '/admin/inbox', label: 'Inbox', icon: 'inbox', order: 6 },
+  { id: 'bookings', group: 'Respond', href: '/admin/bookings', label: 'Bookings', icon: 'clock', order: 7 },
+  { id: 'audit', group: 'Govern', href: '/admin/audit', label: 'Audit', icon: 'shield', order: 8 },
+  { id: 'calibration', group: 'Govern', href: '/admin/calibration', label: 'Calibration', icon: 'sliders', order: 9 },
+  { id: 'structure', group: 'Govern', href: '/admin/structure', label: 'Structure', icon: 'layers', order: 10 },
+  { id: 'status', group: 'Govern', href: '/admin/status', label: 'Status', icon: 'activity', order: 11 },
 ];
 for (const d of BUILTIN_DESTINATIONS) {
   registerAdminDestination(d);
@@ -263,14 +264,16 @@ export function renderAdminShell(
   }
 
   const groupOrder: LauncherGroupId[] = ['Write', 'Respond', 'Govern', 'Configure'];
-  const settingsDests: AdminNavDestination[] = getSettingsModules().map((mod) => ({
-    id: `settings-${mod.id}`,
-    group: 'Configure',
-    href: mod.route,
-    label: mod.title,
-    icon: (mod.icon as IconName) || 'sliders',
-    order: 10 + mod.order,
-  }));
+  const settingsDests: AdminNavDestination[] = getSettingsModules()
+    .filter((mod) => mod.id !== 'home')
+    .map((mod) => ({
+      id: `settings-${mod.id}`,
+      group: 'Configure',
+      href: mod.route,
+      label: mod.title,
+      icon: (mod.icon as IconName) || 'sliders',
+      order: 20 + mod.order,
+    }));
   const allDests = [...getAdminDestinations().filter((d) => d.group !== 'Configure'), ...settingsDests];
   const launcherGroupsHtml = groupOrder
     .map((group) => {

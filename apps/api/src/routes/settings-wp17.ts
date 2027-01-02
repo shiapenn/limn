@@ -14,12 +14,14 @@ import type { RuntimeSettingsState } from './settings.js';
 import type { RuntimeSettingsService } from '../settings/runtime-settings-service.js';
 import { testProviderConnection, type ProviderTestFetch } from '../settings/provider-test-adapter.js';
 
-export type StaticPageSlug = 'about' | 'now' | 'uses' | 'home';
+export type StaticPageSlug = 'about' | 'home' | 'work' | 'writing' | 'build' | 'book';
 const PAGE_TITLES: Record<StaticPageSlug, string> = {
   about: 'About',
-  now: 'Now',
-  uses: 'Uses',
-  home: 'Home statement',
+  home: 'Home',
+  work: 'Work',
+  writing: 'Writing',
+  build: 'Build',
+  book: 'Book',
 };
 
 function ensureHomeState(state: RuntimeSettingsState) {
@@ -35,16 +37,54 @@ function ensureHomeState(state: RuntimeSettingsState) {
 }
 
 function ensurePagesState(state: RuntimeSettingsState) {
-  if (!state.pages) {
-    const now = new Date().toISOString();
-    state.pages = {
-      about: { slug: 'about', title: 'About', body_md: 'About this portfolio and its author.', updatedAt: now, revisions: [] },
-      now: { slug: 'now', title: 'Now', body_md: 'What I am currently focused on.', updatedAt: now, revisions: [] },
-      uses: { slug: 'uses', title: 'Uses', body_md: 'Tools, stack, and hardware I rely on.', updatedAt: now, revisions: [] },
-      home: { slug: 'home', title: 'Home statement', body_md: ensureHomeState(state).statement, updatedAt: now, revisions: [] },
+  const now = new Date().toISOString();
+  if (!state.pages || typeof state.pages !== 'object') {
+    state.pages = {};
+  }
+  const pages = state.pages;
+  const legacyNow = typeof pages.now?.body_md === 'string' ? pages.now.body_md : '';
+  const legacyUses = typeof pages.uses?.body_md === 'string' ? pages.uses.body_md : '';
+  if (!pages.about) {
+    pages.about = {
+      slug: 'about',
+      title: 'About',
+      body_md: '',
+      about: '',
+      now: legacyNow,
+      uses: legacyUses,
+      updatedAt: now,
+      revisions: [],
+    };
+  } else {
+    if (typeof pages.about.about !== 'string') pages.about.about = pages.about.body_md || '';
+    if (typeof pages.about.now !== 'string') pages.about.now = legacyNow;
+    if (typeof pages.about.uses !== 'string') pages.about.uses = legacyUses;
+    if (!Array.isArray(pages.about.revisions)) pages.about.revisions = [];
+  }
+  if (!pages.home) {
+    pages.home = {
+      slug: 'home',
+      title: 'Home',
+      body_md: ensureHomeState(state).statement,
+      updatedAt: now,
+      revisions: [],
     };
   }
-  return state.pages;
+  for (const slug of ['work', 'writing', 'build', 'book'] as const) {
+    if (!pages[slug]) {
+      pages[slug] = {
+        slug,
+        title: PAGE_TITLES[slug],
+        body_md: '',
+        ...(slug === 'build' ? { masonryColumns: 2 } : {}),
+        updatedAt: now,
+        revisions: [],
+      };
+    } else if (slug === 'build' && typeof pages[slug].masonryColumns !== 'number') {
+      pages[slug].masonryColumns = 2;
+    }
+  }
+  return pages;
 }
 
 /**
@@ -241,7 +281,7 @@ export function registerWp17SettingsRoutes(
     return c.json({ updated: true, home });
   });
 
-  // Static pages with revision history (WP-17.7, UX-17)
+  // Static pages with revision history (WP-17.7, WP-18.14b, R10-05 D1)
   router.get('/pages', (c) => {
     return c.json({ pages: ensurePagesState(state) });
   });
@@ -249,23 +289,103 @@ export function registerWp17SettingsRoutes(
   router.put('/pages/:slug', async (c) => {
     const slug = c.req.param('slug') as StaticPageSlug;
     if (!(slug in PAGE_TITLES)) {
-      return c.json({ error: 'Unknown page section', message: 'Valid sections are about, now, uses, and home.' }, 400);
+      return c.json(
+        { error: 'Unknown page section', message: 'Valid sections are about, home, work, writing, build, and book.' },
+        400
+      );
     }
     const body = await c.req.json().catch(() => ({}));
-    const bodyMd = typeof body.body_md === 'string' ? body.body_md : '';
     const pages = ensurePagesState(state);
     const prev = pages[slug];
     const savedAt = new Date().toISOString();
-    const revId = `rev_${Date.now().toString(36)}_${prev.revisions.length + 1}`;
-    prev.revisions.push({ id: revId, body_md: prev.body_md, savedAt });
-    prev.body_md = bodyMd;
-    prev.updatedAt = savedAt;
-    if (slug === 'home') {
-      ensureHomeState(state).statement = bodyMd.trim();
-      await persist('home');
+    const revId = `rev_${Date.now().toString(36)}_${prev.revisions.length + 1}_${Math.random().toString(36).slice(2, 6)}`;
+
+    if (slug === 'about') {
+      const hasStructured =
+        typeof body.about === 'string' || typeof body.now === 'string' || typeof body.uses === 'string';
+      const nextAbout = hasStructured
+        ? typeof body.about === 'string'
+          ? body.about
+          : typeof body.body_md === 'string'
+            ? body.body_md
+            : (prev.about ?? prev.body_md ?? '')
+        : typeof body.body_md === 'string'
+          ? body.body_md
+          : '';
+      const nextNow = typeof body.now === 'string' ? body.now : (prev.now ?? '');
+      const nextUses = typeof body.uses === 'string' ? body.uses : (prev.uses ?? '');
+      prev.revisions.push({
+        id: revId,
+        body_md: nextAbout,
+        about: nextAbout,
+        now: nextNow,
+        uses: nextUses,
+        savedAt,
+      });
+      prev.about = nextAbout;
+      prev.now = nextNow;
+      prev.uses = nextUses;
+      prev.body_md = nextAbout;
+      prev.updatedAt = savedAt;
+    } else {
+      if (slug === 'build' && body.masonryColumns !== undefined) {
+        const cols = Number(body.masonryColumns);
+        if (!Number.isFinite(cols) || !Number.isInteger(cols) || cols < 1 || cols > 4) {
+          return c.json(
+            {
+              error: 'Invalid masonry columns',
+              message: 'Build masonry columns must be an integer between 1 and 4.',
+            },
+            400
+          );
+        }
+        prev.masonryColumns = cols;
+      }
+      const nextBody =
+        typeof body.body_md === 'string'
+          ? body.body_md
+          : typeof body.intro === 'string'
+            ? body.intro
+            : prev.body_md;
+      prev.revisions.push({ id: revId, body_md: nextBody, savedAt });
+      prev.body_md = nextBody;
+      prev.updatedAt = savedAt;
+      if (slug === 'home') {
+        ensureHomeState(state).statement = nextBody.trim();
+        await persist('home');
+      }
     }
+
     await persist('pages');
     return c.json({ updated: true, page: prev, revisionId: revId });
+  });
+
+  router.delete('/pages/:slug/revisions/:revId', async (c) => {
+    const slug = c.req.param('slug') as StaticPageSlug;
+    const revId = c.req.param('revId');
+    if (!(slug in PAGE_TITLES)) {
+      return c.json(
+        { error: 'Unknown page section', message: 'Valid sections are about, home, work, writing, build, and book.' },
+        400
+      );
+    }
+    const pages = ensurePagesState(state);
+    const prev = pages[slug];
+    const revisions = Array.isArray(prev.revisions) ? prev.revisions : [];
+    const idx = revisions.findIndex((r) => r.id === revId);
+    if (idx === -1) {
+      return c.json({ error: 'Revision not found', message: 'Revision not found.' }, 404);
+    }
+    if (idx === revisions.length - 1) {
+      return c.json(
+        { error: 'Cannot delete current revision', message: 'The current revision cannot be deleted.' },
+        400
+      );
+    }
+    revisions.splice(idx, 1);
+    prev.revisions = revisions;
+    await persist('pages');
+    return c.json({ deleted: true, revisionId: revId, revisions });
   });
 
   // Appearance v2 (WP-17.8, ADR-023): typed theme packs, AA contrast gate, admin + public scopes

@@ -223,19 +223,23 @@ test.describe.serial('WP-17.9 / WP-17.10 Self-Test User Journeys (J1–J8)', () 
 
   test('J5: Edit About, save, view revision (Current on newest, none on older), save empty rejected', async ({ page }) => {
     await ensureAdminLoggedIn(page);
-    await page.goto('/admin/pages?section=about');
-    await expect(page.locator('#pages-tab-about')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#pages-tab-home')).toHaveCount(0);
+    await page.goto('/admin/pages');
+    await expect(page.locator('#about-tab-content')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#about-tab-history')).toHaveAttribute('aria-selected', 'false');
 
-    await page.fill('#pages-body-md', 'First-day owner About update for J5.');
+    await page.fill('#about-field-about', 'First-day owner About update for J5.');
     await Promise.all([
       page.waitForNavigation({ waitUntil: 'load' }),
       page.click('#btn-save-page-section'),
     ]);
+    await page.click('#about-tab-history');
     await expect(page.locator('#pages-revisions-list [data-c="Item"]').first()).toContainText('Current');
 
     // Save empty rejected with danger toast
-    await page.fill('#pages-body-md', '   ');
+    await page.click('#about-tab-content');
+    await page.fill('#about-field-about', '   ');
+    await page.fill('#about-field-now', '');
+    await page.fill('#about-field-uses', '');
     await page.click('#btn-save-page-section');
     await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="danger"]', { hasText: 'Content cannot be empty.' })).toBeVisible();
   });

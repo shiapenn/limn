@@ -375,9 +375,18 @@ export function createWebApp(options?: WebAppOptions) {
     c.html(await renderAdminBookingsPage(client, { siteName: cfg.PUBLIC_SITE_NAME }))
   );
   app.get('/admin/ventures', (c) => c.redirect('/admin/entries?type=build', 302));
-  app.get('/admin/pages', async (c) =>
-    c.html(await renderAdminPagesEditorPage(client, { section: c.req.query('section'), siteName: cfg.PUBLIC_SITE_NAME }))
-  );
+  app.get('/admin/pages', async (c) => {
+    const dashOpts = await loadDashboardOptions(c.req.header('cookie'));
+    return c.html(
+      await renderAdminPagesEditorPage(client, {
+        tab: c.req.query('tab') || c.req.query('section'),
+        siteName: cfg.PUBLIC_SITE_NAME,
+        answeringEnabled: dashOpts.answeringEnabled,
+        initialSettings: dashOpts.settings,
+      })
+    );
+  });
+  app.get('/admin/about', (c) => c.redirect('/admin/pages', 302));
   app.get('/admin/import', (c) => c.redirect('/admin/entries/import', 301));
   app.get('/admin/quick-log', async (c) => {
     const { renderAdminQuickLogPage } = await import('./pages/admin/quick-log.js');
@@ -428,7 +437,8 @@ export function createWebApp(options?: WebAppOptions) {
     return html ? c.html(html) : c.html(renderAdminSectionPage(c.req.path));
   });
   app.get('/admin/settings/:id', async (c) => {
-    const html = await renderAdminSettingsModulePage(client, c.req.param('id'));
+    const dashOpts = await loadDashboardOptions(c.req.header('cookie'));
+    const html = await renderAdminSettingsModulePage(client, c.req.param('id'), dashOpts.settings);
     if (html) return c.html(html);
     return c.html(renderAdminSectionPage(c.req.path));
   });
