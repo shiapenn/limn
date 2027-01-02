@@ -29,7 +29,6 @@
 /* Subsection & ActionBar spacing (D-G #10) */
 .lp-subsection-title { font-size: var(--lp-font-size-14); font-weight: var(--lp-font-weight-600); color: var(--text-1); line-height: var(--lp-size-icon-md); margin: 0; }
 .lp-subsection-intro { font-size: var(--lp-font-size-14); font-weight: var(--lp-font-weight-400); color: var(--text-2); line-height: var(--lp-size-icon-md); margin: 0; }
-#ref-claims-list.lp-is-empty, #ref-evidence-list.lp-is-empty { display: none; }
 .lp-subsection.lp-stack.lp-gap-group { gap: var(--lp-space-stack-subsection-to-subsection); }
 .lp-subsection.lp-stack.lp-gap-group.lp-gap-related { gap: var(--lp-space-stack-dialog-title-to-body); }
 
@@ -268,6 +267,24 @@
 }
 .lp-dialog-panel {
   box-shadow: var(--lp-elevation-e2);
+}
+
+@media (max-width: __LP_BP_SM_MAX__) {
+  .lp-popover-menu,
+  .lp-launcher-panel,
+  .lp-status-popover {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100vh - var(--lp-size-control-xs));
+    overflow-y: auto;
+    border-radius: var(--lp-radius-overlay) var(--lp-radius-overlay) 0 0;
+    z-index: var(--lp-z-popover);
+  }
 }
 
 /* Visually-hidden screen-reader-only utility (D-H H10, zero margin) */
