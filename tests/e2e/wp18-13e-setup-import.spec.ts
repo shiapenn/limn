@@ -198,9 +198,10 @@ test.describe('WP-18.13e Setup and Import Journeys (K106-K116)', () => {
       if (req.url().includes('/api/import/plan')) planCalled = true;
     });
 
-    // Step 1 of 2, no "plan" in visible page text, no Load sample button
-    await expect(page.locator('#import-stepper')).toContainText('Step 1 of 2 · Add material');
+    // Step 1 of 2, no "plan" in visible page text, no Load sample button, no paste textarea (D2)
+    await expect(page.locator('#import-stepper')).toContainText('Step 1 of 2 · Upload files');
     await expect(page.locator('#btn-load-sample')).toHaveCount(0);
+    await expect(page.locator('#import-paste-area')).toHaveCount(0);
     const step1Text = (await page.locator('main').textContent()) ?? '';
     expect(step1Text).not.toMatch(/\bplan\b/i);
 
@@ -227,19 +228,30 @@ test.describe('WP-18.13e Setup and Import Journeys (K106-K116)', () => {
     expect(stackRects.statusTop).toBeGreaterThanOrEqual(stackRects.hintBottom - 2);
     expect(stackRects.errorsTop).toBeGreaterThanOrEqual(stackRects.statusBottom - 2);
 
-    // Step 2 of 2: Review — no /api/import/plan call, no confidence/High/Medium, bulk = "Include all"
-    await page.fill('#import-paste-area', '# Note One\n\nBody one.\n\n---\n\n# Note Two\n\nBody two.');
-    await page.click('#btn-import-review');
-    await page.locator('#import-step-triage:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
+    // Step 2 of 2: Settings — no /api/import/plan call, no confidence/High/Medium, no items/Include/Leave out/Change type
+    await page.locator('#import-files-input').setInputFiles([
+      {
+        name: 'note-one.md',
+        mimeType: 'text/markdown',
+        buffer: Buffer.from('# Note One\n\nBody one.', 'utf8'),
+      },
+      {
+        name: 'note-two.md',
+        mimeType: 'text/markdown',
+        buffer: Buffer.from('# Note Two\n\nBody two.', 'utf8'),
+      },
+    ]);
+    await expect(page.locator('#import-files-list [data-import-file]')).toHaveCount(2);
+    await page.click('#btn-import-settings');
+    await page.locator('#import-step-settings:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
     expect(planCalled).toBe(false);
-    await expect(page.locator('#import-stepper')).toContainText('Step 2 of 2 · Review');
-    await expect(page.locator('#btn-bulk-accept')).toContainText('Include all');
-    const reviewText = (await page.locator('#import-step-triage').textContent()) ?? '';
-    expect(reviewText).not.toMatch(/\bplan\b/i);
-    expect(reviewText).not.toMatch(/confidence|\bHigh\b|\bMedium\b/i);
+    await expect(page.locator('#import-stepper')).toContainText('Step 2 of 2 · Settings');
+    const settingsText = (await page.locator('#import-step-settings').textContent()) ?? '';
+    expect(settingsText).not.toMatch(/\bplan\b/i);
+    expect(settingsText).not.toMatch(/confidence|\bHigh\b|\bMedium\b/i);
+    expect(settingsText).not.toMatch(/\bitems\b|\bInclude\b|Leave out|Change type/i);
 
     // Error mapping on batch commit: 401, CSRF 403, staging 403
-    await page.click('#btn-bulk-accept');
     const cases = [
       { status: 401, body: { error: 'Unauthorized' }, expected: /session has expired/i },
       { status: 403, body: { code: 'CSRF_INVALID', error: 'Invalid CSRF token' }, expected: /Reload and try again/i },
@@ -267,7 +279,7 @@ test.describe('WP-18.13e Setup and Import Journeys (K106-K116)', () => {
     await page.unroute('**/api/import/batch');
   });
 
-  test('K114: Entries header has primary New entry menu button (with Import inside) and empty state has NO second New entry', async ({ page }) => {
+  test('K114: Entries header has primary New entry menu button (with Add & Import inside) and empty state has NO standalone Import or second New entry (D2)', async ({ page }) => {
     await ensureAdminLoggedIn(page);
     await safeGoto(page, '/admin/entries');
 
@@ -276,13 +288,14 @@ test.describe('WP-18.13e Setup and Import Journeys (K106-K116)', () => {
     await expect(newBtn).toHaveClass(/lp-btn-primary/);
     await expect(newBtn).toHaveAttribute('aria-haspopup', 'menu');
     await newBtn.click();
+    await expect(page.locator('#entries-new-menu a[href="/admin/entries/new"]')).toBeVisible();
     await expect(page.locator('#entries-new-menu a[href="/admin/entries/import"]')).toBeVisible();
     await page.keyboard.press('Escape');
 
-    // Trigger empty state via search and assert exactly 1 "New entry" button on the page
+    // Trigger empty state via search and assert NO standalone Import button and exactly 1 "New entry" button
     await page.fill('#entries-search', '__no_matching_entry_k114__');
     await page.locator('#entries-empty-state:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
-    await expect(page.locator('#btn-entries-empty-import')).toBeVisible();
+    await expect(page.locator('#btn-entries-empty-import')).toHaveCount(0);
     await expect(page.locator('a:has-text("New entry"), button:has-text("New entry")')).toHaveCount(1);
   });
 

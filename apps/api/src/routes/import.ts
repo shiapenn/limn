@@ -324,7 +324,7 @@ export function createImportRoutes(
   });
 
   router.post('/batch', async (c) => {
-    const { items, publishAsIs, jobId } = await c.req.json();
+    const { items, publishAsIs, jobId, settings } = await c.req.json();
     if (!Array.isArray(items)) return c.json({ error: 'Items array required' }, 400);
     const normalizedJobId = typeof jobId === 'string' && jobId.trim() ? jobId.trim() : null;
     if (normalizedJobId && consumedBatchJobs.has(normalizedJobId)) {
@@ -338,8 +338,17 @@ export function createImportRoutes(
       );
     }
 
-    if (publishAsIs) {
-      for (const item of items) {
+    const batchSettings = settings && typeof settings === 'object' ? settings : {};
+    const normalizeVisibility = (raw: unknown, fallbackPublic: boolean): 'private' | 'unlisted' | 'public' => {
+      if (raw === 'public') return 'public';
+      if (raw === 'unlisted') return 'unlisted';
+      if (raw === 'private' || raw === 'draft') return 'private';
+      return fallbackPublic ? 'public' : 'private';
+    };
+
+    for (const item of items) {
+      const targetVisibility = normalizeVisibility(item.visibility ?? batchSettings.visibility, Boolean(publishAsIs));
+      if (targetVisibility === 'public') {
         const bodyMd = String(item.body_md || '');
         const warnings = scanForConfidentialData(bodyMd);
         const check = auth.verifyRedactionPreviewToken(item.redactionPreviewToken, {
@@ -370,20 +379,28 @@ export function createImportRoutes(
       if (h1Match && normStr(h1Match[1]) === normStr(resolvedTitle)) {
         bodyMd = bodyMd.slice(h1Match[0].length).replace(/^\r?\n+/, '');
       }
+      const resolvedVisibility = normalizeVisibility(item.visibility ?? batchSettings.visibility, Boolean(publishAsIs));
+      const resolvedProfile = String(item.profile || batchSettings.profile || 'case-study');
+      const resolvedTemporal = (item.temporal_level || batchSettings.temporal_level || 'estimated') as
+        | 'exact'
+        | 'range'
+        | 'estimated';
+      const resolvedValidFrom = item.valid_from || batchSettings.valid_from;
+
       const { entry, revision } = await repo.createEntry(
         {
           slug,
           title: resolvedTitle,
-          profile: item.profile || 'case-study',
+          profile: resolvedProfile,
           view: 'article',
-          visibility: publishAsIs ? 'public' : 'private',
+          visibility: resolvedVisibility,
           current_revision_id: null,
         },
         {
           body_md: bodyMd,
           body_hash: sha256Hex(bodyMd),
-          temporal_level: item.temporal_level || 'estimated',
-          valid_from: item.valid_from,
+          temporal_level: resolvedTemporal,
+          valid_from: resolvedValidFrom,
           valid_to: null,
           is_hindsight: false,
         }
@@ -391,6 +408,27 @@ export function createImportRoutes(
 
       const chunks = chunkMarkdown(revision.id, bodyMd);
       await repo.saveSpans(chunks);
+
+      const rawTags = Array.isArray(item.tags)
+        ? item.tags
+        : Array.isArray(batchSettings.tags)
+          ? batchSettings.tags
+          : [];
+      const seenTags = new Set<string>();
+      for (const rawTag of rawTags) {
+        const tag = String(rawTag || '').trim();
+        if (!tag || seenTags.has(tag.toLowerCase())) continue;
+        seenTags.add(tag.toLowerCase());
+        await repo.saveFacet({
+          entry_id: entry.id,
+          revision_id: revision.id,
+          key: 'tag',
+          value: tag,
+          source: 'owner',
+          status: 'confirmed',
+          confidence: 1.0,
+        });
+      }
 
       imported.push({ entry, revision, chunksCount: chunks.length });
     }

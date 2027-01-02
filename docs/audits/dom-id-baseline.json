@@ -16,6 +16,7 @@
       "btn-admin-settings",
       "btn-attach-evidence",
       "btn-backup-drill",
+      "btn-bulk-accept",
       "btn-cancel-publish",
       "btn-close-publish-dialog",
       "btn-close-redaction-drawer",
@@ -24,6 +25,7 @@
       "btn-dismiss-walkthrough",
       "btn-drawer-redact-all",
       "btn-guided-compile",
+      "btn-import-review",
       "btn-import-triage",
       "btn-key-accept",
       "btn-key-date",
@@ -97,7 +99,10 @@
       "guided-outcome",
       "guided-problem",
       "import-done-next-steps",
+      "import-paste-area",
+      "import-review-counter",
       "import-source-toggle",
+      "import-step-triage",
       "import-tiptap-editor",
       "inbox-heading",
       "inspector-annotations-list",
@@ -193,7 +198,8 @@
       "tab-btn-structure",
       "theme-toggle",
       "topology-conflicts-card",
-      "topology-status-msg"
+      "topology-status-msg",
+      "triage-cards-container"
     ],
     "removedTestIds": [],
     "removedDataHooks": [

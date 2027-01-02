@@ -22,13 +22,13 @@ One block per launcher module in `apps/web/src/layouts/admin-shell.ts`. Enforced
 - **Empty / first-run state:** Shows Getting started checklist with direct links to Entries, Answering settings, and Backups settings, plus empty message when nothing needs attention.
 
 ## Entries (`id: entries`)
-- **Job statement:** Browse, filter, create, or import portfolio entries across Work, Writing, and Build.
+- **Job statement:** Browse, filter, create, or batch-import portfolio entries across Work, Writing, and Build.
 - **Trigger:** Navigating to `/admin/entries` from launcher or after completing Import/Contradictions.
-- **Outcome:** Open an entry in the editor, start a new typed entry, or launch Import.
-- **Steps to outcome:** Filter or search -> click row (or open `New entry` menu -> pick type or Import).
-- **Dead ends:** None; empty state offers `Import existing material`.
-- **Back behaviour:** Browse flow; Back from editor returns to Entries.
-- **Empty / first-run state:** Single EmptyState with Secondary `Import existing material` CTA.
+- **Outcome:** Open an entry in the editor, add a new entry directly, or batch-import files with shared Entry Settings.
+- **Steps to outcome:** Filter or search -> click row (sorted by most recently edited), or open `New entry` dropdown -> choose `Add` (`/admin/entries/new`, setting Type in Entry Settings) or `Import` (`/admin/entries/import` -> upload files via drag-and-drop or file picker where 1 file = 1 entry -> Step 2 `Settings` to apply Visibility, Type, Date, Date precision, and optional Tags in batch -> Import files -> View entries or Import more).
+- **Dead ends:** None; `New entry` (`Add` / `Import`) stays accessible above the list and empty state, and Import completion offers exactly two next actions (`View entries`, `Import more`).
+- **Back behaviour:** Browse flow; Back from editor returns to Entries. Within the Import child wizard, Back from Settings (`/admin/entries/import?step=settings`) returns to Upload files with uploaded files intact; Back after commit stays on Result, never re-submitting.
+- **Empty / first-run state:** Single EmptyState guiding the owner to adjust filters or use `New entry` (`Add` / `Import`).
 
 ## Media (`id: media`)
 - **Job statement:** Inspect uploaded images/videos and delete unused files to reclaim storage.
@@ -38,15 +38,6 @@ One block per launcher module in `apps/web/src/layouts/admin-shell.ts`. Enforced
 - **Dead ends:** In-use items cannot be deleted until unreferenced (explained in row status).
 - **Back behaviour:** Browse flow; tab switches update URL query.
 - **Empty / first-run state:** EmptyState explaining media appears when uploaded in the editor.
-
-## Import (`id: import`)
-- **Job statement:** Bring existing Markdown, DOCX, PDF, or ZIP material into the portfolio as private drafts.
-- **Trigger:** Selecting `Import` in launcher or `Import existing material` in Entries.
-- **Outcome:** Review parsed items, include selected ones, and land on Entries.
-- **Steps to outcome:** Upload/paste -> Continue to review (`/admin/entries/import/review`) -> Include/Leave out -> Import included -> View entries or Import more.
-- **Dead ends:** Resolved in V121: removed off-topic Contradictions link; result offers exactly two next actions.
-- **Back behaviour:** Wizard flow; Back from Review returns to Add with data intact; Back after commit redirects to Result, never re-submitting.
-- **Empty / first-run state:** File picker + Markdown paste field ready for input.
 
 ## Pages (`id: pages`)
 - **Job statement:** Edit standalone site pages (About, Now, Uses, Home statement) and inspect revisions.

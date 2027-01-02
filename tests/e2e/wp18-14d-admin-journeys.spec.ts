@@ -25,13 +25,13 @@ test.describe('WP-18.14d Admin Journeys (V113-V124; K147-K160, I14)', () => {
     console.log(`[WP-18.14d K149] entries-320 firstRowTop=${firstRowTop}px`);
     expect(firstRowTop).toBeLessThanOrEqual(500);
 
-    // Keyboard open with Enter, items == Work, Writing, Build + Import existing material, Esc returns focus
+    // Keyboard open with Enter, items == Add, Import (D2), Esc returns focus
     await menuBtn.focus();
     await page.keyboard.press('Enter');
     const menu = page.locator('#entries-new-menu');
     await expect(menu).toBeVisible();
     const labels = await menu.locator('[role="menuitem"]').allInnerTexts();
-    expect(labels.map((s) => s.trim())).toEqual(['Work', 'Writing', 'Build', 'Import existing material']);
+    expect(labels.map((s) => s.trim())).toEqual(['Add', 'Import']);
     // Round 7 census: trigger label left edge aligns with menu item text left edge (shared inline padding token)
     await page.setViewportSize({ width: 1280, height: 800 });
     const alignDiff = await page.evaluate(() => {
@@ -181,15 +181,20 @@ test.describe('WP-18.14d Admin Journeys (V113-V124; K147-K160, I14)', () => {
     await expect(page.locator('#wizard-step-2')).toBeVisible();
     await expect(page.locator('#setup-origin-url')).toHaveValue('https://back-test.example.com');
 
-    // Import wizard: /admin/import redirects 301 -> /admin/entries/import; Review pushes /review
+    // Import wizard: /admin/import redirects 301 -> /admin/entries/import; Settings pushes ?step=settings
     await page.goto('/admin/import', { waitUntil: 'networkidle' });
     expect(page.url()).toContain('/admin/entries/import');
-    await page.fill('#import-paste-area', '# Nav Test Entry\n\nBody text for navigation test.');
-    await page.click('#btn-import-review');
-    expect(page.url()).toContain('/admin/entries/import/review');
+    await page.setInputFiles('#import-files-input', {
+      name: 'nav-test.md',
+      mimeType: 'text/markdown',
+      buffer: Buffer.from('# Nav Test Entry\n\nBody text for navigation test.', 'utf8'),
+    });
+    await expect(page.locator('#import-files-list [data-import-file]')).toHaveCount(1);
+    await page.click('#btn-import-settings');
+    expect(page.url()).toContain('/admin/entries/import?step=settings');
     await page.goBack();
     await expect(page.locator('#import-step-add')).toBeVisible();
-    await expect(page.locator('#import-paste-area')).toHaveValue(/Nav Test Entry/);
+    await expect(page.locator('#import-files-list')).toContainText('Nav Test Entry');
 
     // Contradictions: Done button returns to /admin/entries
     await page.goto('/admin/audit?status=contradictions', { waitUntil: 'networkidle' });
@@ -242,18 +247,23 @@ test.describe('WP-18.14d Admin Journeys (V113-V124; K147-K160, I14)', () => {
     expect(canary.checked).toBeGreaterThan(0);
     expect(canary.violations.length).toBeGreaterThan(0);
 
-    // Real admin states at 320px and 1280px including import review with NBSP excerpt
+    // Real admin states at 320px and 1280px including import settings with NBSP title
     await ensureAdminLoggedIn(page);
     for (const width of [320, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/admin/entries/import', { waitUntil: 'networkidle' });
-      const nbspDoc = `# PART 2 Audit\n\nAudited${'\u00A0'}File${'\u00A0'}Set${'\u00A0'}${'src/tokens/primitives.css,'.repeat(12)}`;
-      await page.fill('#import-paste-area', nbspDoc);
-      await page.click('#btn-import-review');
-      await page.waitForSelector('#triage-cards-container [data-c="Item"]');
+      const nbspDoc = `# PART 2 Audit ${'\u00A0'}File${'\u00A0'}Set\n\nAudited${'\u00A0'}File${'\u00A0'}Set${'\u00A0'}${'src/tokens/primitives.css,'.repeat(12)}`;
+      await page.setInputFiles('#import-files-input', {
+        name: 'nbsp-audit.md',
+        mimeType: 'text/markdown',
+        buffer: Buffer.from(nbspDoc, 'utf8'),
+      });
+      await expect(page.locator('#import-files-list [data-import-file]')).toHaveCount(1);
+      await page.click('#btn-import-settings');
+      await page.waitForSelector('#import-settings-files-list [data-c="Item"]');
       const res = await measureI14();
       expect(res.checked).toBeGreaterThan(0);
-      expect(res.violations, `I14 violations on import review at ${width}px`).toEqual([]);
+      expect(res.violations, `I14 violations on import settings at ${width}px`).toEqual([]);
     }
   });
 });
@@ -334,11 +344,15 @@ if (process.env.CAPTURE_WP18_14D_SHEETS === '1') {
         await snap('contradictions-state', width, theme);
 
         await page.goto('/admin/entries/import', { waitUntil: 'networkidle' });
-        await page.fill('#import-paste-area', `# PART 2 Audit\n\nAudited${'\u00A0'}File${'\u00A0'}Set${'\u00A0'}${'src/tokens/primitives.css,'.repeat(10)}`);
-        await page.click('#btn-import-review');
-        await page.waitForSelector('#triage-cards-container [data-c="Item"]');
-        await snap('import-review-long-excerpt', width, theme);
-        await page.click('#btn-bulk-accept');
+        await page.setInputFiles('#import-files-input', {
+          name: 'part2-audit.md',
+          mimeType: 'text/markdown',
+          buffer: Buffer.from(`# PART 2 Audit\n\nAudited${'\u00A0'}File${'\u00A0'}Set${'\u00A0'}${'src/tokens/primitives.css,'.repeat(10)}`, 'utf8'),
+        });
+        await page.waitForSelector('#import-files-list [data-import-file]');
+        await page.click('#btn-import-settings');
+        await page.waitForSelector('#import-settings-files-list [data-c="Item"]');
+        await snap('import-settings-long-excerpt', width, theme);
         await page.click('#btn-commit-batch');
         await page.waitForSelector('#import-step-done:not(.lp-is-hidden)');
         await snap('import-result', width, theme);
