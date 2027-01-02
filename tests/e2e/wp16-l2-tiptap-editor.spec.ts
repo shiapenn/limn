@@ -88,15 +88,20 @@ test.describe('WP-16.L L2 Tiptap Block Editor & Import Source Mode', () => {
     expect(serious, JSON.stringify(serious, null, 2)).toHaveLength(0);
   });
 
-  test('Import page has no mode toggle and renders labelled Paste Markdown or text field (D-COMP #10)', async ({ page }) => {
+  test('Import page has no mode toggle and renders labelled Upload files control (D2)', async ({ page }) => {
     await ensureAdminLoggedIn(page);
     await page.goto('/admin/import');
 
     await expect(page.locator('#import-source-toggle')).toHaveCount(0);
-    await expect(page.locator('label[for="import-paste-area"]')).toHaveText('Markdown or text');
-    const textarea = page.locator('#import-paste-area');
-    await expect(textarea).toBeVisible();
-    await textarea.fill('# Imported Title\n\nBody paragraph.');
-    expect(await textarea.inputValue()).toContain('# Imported Title');
+    await expect(page.locator('#import-paste-area')).toHaveCount(0);
+    await expect(page.locator('label.lp-field-label[for="import-files-input"]')).toHaveText('Upload files');
+    await expect(page.locator('#import-dropzone')).toBeVisible();
+    await page.locator('#import-files-input[data-import-ready="true"]').waitFor({ state: 'attached', timeout: 5000 });
+    await page.locator('#import-files-input').setInputFiles({
+      name: 'imported.md',
+      mimeType: 'text/markdown',
+      buffer: Buffer.from('# Imported Title\n\nBody paragraph.\n'),
+    });
+    await expect(page.locator('#import-files-list')).toContainText('Imported Title');
   });
 });

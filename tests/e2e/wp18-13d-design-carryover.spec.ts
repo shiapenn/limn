@@ -430,34 +430,74 @@ test.describe('WP-18.13d Design-System Carry-Over Checks (K90-K100, I12-I13)', (
     expect(ctaStyle.textDecorationLine).toBe('none');
   });
 
-  test('K98 / I13: Stacked status left edge == title left edge (+/-1px) on all review cards at 320 and 1280', async ({ page }) => {
+  test('K98 / I13: Stacked subtitle/status left edge == title left edge (+/-1px) on import settings files and entries list at 320 and 1280', async ({ page }) => {
     await ensureAdminLoggedIn(page);
     const fixtures = await seedManifestFixtures(page);
-    const entry = WP17_MANIFEST.find((e) => e.id === 'import-review')!;
+    const importSettingsEntry = WP17_MANIFEST.find((e) => e.id === 'import-review')!;
+    const entriesEntry = WP17_MANIFEST.find((e) => e.id === 'entries')!;
 
     for (const vp of [
       { width: 320, height: 800 },
       { width: 1280, height: 800 },
     ]) {
       await page.setViewportSize(vp);
-      await navigateToManifestEntry(page, entry, fixtures, 'light');
-      const diffs = await page.evaluate(() => {
-        const cards = Array.from(document.querySelectorAll<HTMLElement>('.lp-item-review'));
-        return cards.map((card, idx) => {
-          const title = card.querySelector<HTMLElement>('.lp-item-title');
-          const status = card.querySelector<HTMLElement>('.lp-item-status');
-          if (!title || !status) return { idx, delta: 0, stacked: false };
+
+      // 1. Import Step 2 (Settings): uploaded file items (#import-settings-files-list [data-c="Item"])
+      await navigateToManifestEntry(page, importSettingsEntry, fixtures, 'light');
+      const importDiffs = await page.evaluate(() => {
+        const items = Array.from(document.querySelectorAll<HTMLElement>('#import-settings-files-list [data-c="Item"]'));
+        return items.map((item, idx) => {
+          const title = item.querySelector<HTMLElement>('.lp-item-title');
+          const subtitle = item.querySelector<HTMLElement>('.lp-item-subtitle');
+          if (!title || !subtitle) return { idx, missing: true, stacked: false, titleLeft: 0, subLeft: 0, delta: 999 };
+          const tr = title.getBoundingClientRect();
+          const sr = subtitle.getBoundingClientRect();
+          const stacked = sr.top >= tr.bottom - 2;
+          return {
+            idx,
+            missing: false,
+            stacked,
+            titleLeft: Math.round(tr.left),
+            subLeft: Math.round(sr.left),
+            delta: Math.abs(sr.left - tr.left),
+          };
+        });
+      });
+      expect(importDiffs.length, `[K98/I13] @ ${vp.width}px import-settings must render > 0 file items`).toBeGreaterThan(0);
+      for (const d of importDiffs) {
+        expect(d.missing, `[K98/I13] @ ${vp.width}px import file #${d.idx} must have title and subtitle`).toBe(false);
+        expect(d.stacked, `[K98/I13] @ ${vp.width}px import file #${d.idx} subtitle must stack under title`).toBe(true);
+        expect(d.delta, `[K98/I13] @ ${vp.width}px import file #${d.idx} subLeft=${d.subLeft} vs titleLeft=${d.titleLeft}`).toBeLessThanOrEqual(1);
+      }
+
+      // 2. Live admin state with statusLabel items (Entries list): stacked .lp-item-status left edge == .lp-item-title left edge (+/-1px)
+      await navigateToManifestEntry(page, entriesEntry, fixtures, 'light');
+      const statusDiffs = await page.evaluate(() => {
+        const items = Array.from(document.querySelectorAll<HTMLElement>('[data-c="Item"]')).filter(
+          (item) => item.querySelector('.lp-item-title') && item.querySelector('.lp-item-status')
+        );
+        return items.map((item, idx) => {
+          const title = item.querySelector<HTMLElement>('.lp-item-title')!;
+          const status = item.querySelector<HTMLElement>('.lp-item-status')!;
           const tr = title.getBoundingClientRect();
           const sr = status.getBoundingClientRect();
           const stacked = sr.top >= tr.bottom - 2;
-          return { idx, stacked, titleLeft: Math.round(tr.left), statusLeft: Math.round(sr.left), delta: Math.abs(sr.left - tr.left) };
+          return {
+            idx,
+            stacked,
+            titleLeft: Math.round(tr.left),
+            statusLeft: Math.round(sr.left),
+            delta: Math.abs(sr.left - tr.left),
+          };
         });
       });
-      expect(diffs.length).toBeGreaterThan(0);
-      for (const d of diffs) {
-        if (d.stacked) {
-          expect(d.delta, `[K98/I13] @ ${vp.width}px card #${d.idx} statusLeft=${d.statusLeft} vs titleLeft=${d.titleLeft}`).toBeLessThanOrEqual(1);
-        }
+      expect(statusDiffs.length, `[K98/I13] @ ${vp.width}px entries must render > 0 items with statusLabel`).toBeGreaterThan(0);
+      const stackedStatuses = statusDiffs.filter((d) => d.stacked);
+      if (vp.width <= 320) {
+        expect(stackedStatuses.length, `[K98/I13] @ ${vp.width}px entries must have stacked .lp-item-status items`).toBeGreaterThan(0);
+      }
+      for (const d of stackedStatuses) {
+        expect(d.delta, `[K98/I13] @ ${vp.width}px entry #${d.idx} statusLeft=${d.statusLeft} vs titleLeft=${d.titleLeft}`).toBeLessThanOrEqual(1);
       }
     }
   });

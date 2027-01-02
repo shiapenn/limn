@@ -143,34 +143,33 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
     expect(adminHtml).toContain('State the goal, the decision and the outcome so visitors can follow your reasoning.');
   });
 
-  it('renders Import page with 2-step flow and J K A R D S keyboard controls (20261020-UX-07, V77)', async () => {
+  it('renders Import page with files-only 2-step Upload files -> Settings flow (R10-04 D2)', async () => {
     const importHtml = await renderAdminImportPage(repo);
     expect(importHtml).toContain('Import');
     expect(importHtml).toContain('id="import-stepper"');
-    expect(importHtml).toContain('Step 1 of 2 · Add material');
-    expect(importHtml).toContain('Markdown or text');
+    expect(importHtml).toContain('Step 1 of 2 · Upload files');
 
-    // Add controls (WP-18.13e V77: 2-step flow, no plan step, no load sample)
-    expect(importHtml).toContain('id="import-paste-area"');
+    // Step 1: drag-and-drop + multi-file picker, NO paste box, NO plan step, NO load sample
+    expect(importHtml).toContain('id="import-dropzone"');
+    expect(importHtml).toContain('id="import-files-input"');
     expect(importHtml).toContain('id="import-files-hint"');
-    expect(importHtml).toContain('id="btn-import-review"');
+    expect(importHtml).toContain('id="import-files-list"');
+    expect(importHtml).toContain('id="btn-import-settings"');
+    expect(importHtml).not.toContain('id="import-paste-area"');
     expect(importHtml).not.toContain('id="import-step-plan"');
     expect(importHtml).not.toContain('id="btn-load-sample"');
 
-    // Triage controls and keyboard legend
-    expect(importHtml).toContain('triage-keys-legend');
-    expect(importHtml).toContain('>J<');
-    expect(importHtml).toContain('>K<');
-    expect(importHtml).toContain('>A<');
-    expect(importHtml).toContain('>R<');
-    expect(importHtml).toContain('>D<');
-    expect(importHtml).toContain('>S<');
-
-    expect(importHtml).not.toContain('id="btn-key-prev"');
-    expect(importHtml).not.toContain('id="btn-key-next"');
-    expect(importHtml).toContain('id="btn-bulk-accept"');
-    expect(importHtml).toContain('Include all');
-    expect(importHtml).toContain('id="import-review-counter"');
+    // Step 2: batch Entry Settings (Visibility, Type, Date, Date precision, Tags), NO triage jargon
+    expect(importHtml).toContain('id="import-step-settings"');
+    expect(importHtml).toContain('id="import-field-profile"');
+    expect(importHtml).toContain('id="import-field-date"');
+    expect(importHtml).toContain('id="import-field-temporal"');
+    expect(importHtml).toContain('id="import-field-tags"');
+    expect(importHtml).not.toContain('triage-keys-legend');
+    expect(importHtml).not.toContain('id="btn-bulk-accept"');
+    expect(importHtml).not.toContain('Include all');
+    expect(importHtml).not.toContain('Leave out');
+    expect(importHtml).not.toContain('Change type');
     expect(importHtml).toContain('id="import-step-done"');
     expect(importHtml).toContain('id="btn-import-view-entries"');
     expect(importHtml).toContain('id="btn-commit-batch"');

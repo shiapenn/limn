@@ -6,6 +6,10 @@ export const ENTRIES_LIST_STRINGS = {
   heading: 'Entries',
   lead: 'Manage drafts, unlisted, and public entries.',
   newEntryLabel: 'New entry',
+  newMenu: {
+    add: 'Add',
+    import: 'Import',
+  },
   filters: {
     stateLabel: 'State',
     stateAll: 'All states',

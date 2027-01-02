@@ -1,8 +1,10 @@
+import { ADMIN_DATETIME_FORMATTER_SCRIPT } from '@limn/ui-core';
 import { ADMIN_API_CLIENT_SCRIPT } from '../../../lib/admin-api-client.js';
 
 export const ENTRIES_LIST_SCRIPT = `<script>
 (function() {
   ${ADMIN_API_CLIENT_SCRIPT}
+  ${ADMIN_DATETIME_FORMATTER_SCRIPT}
   const stateEl = document.getElementById('entries-filter-state');
   const typeEl = document.getElementById('entries-filter-type');
   const searchEl = document.getElementById('entries-search');
@@ -106,12 +108,18 @@ export const ENTRIES_LIST_SCRIPT = `<script>
     regionEl.innerHTML = entries.map((e) => {
       const visLabel = e.visibility === 'private' ? 'Draft' : e.visibility === 'unlisted' ? 'Unlisted' : 'Public';
       const visTone = e.visibility === 'private' ? 'neutral' : e.visibility === 'unlisted' ? 'warn' : 'ok';
+      const subtitle = String(e.profile || 'freeform')
+        .replace(/-/g, ' ')
+        .replace(/^\\w/, (ch) => ch.toUpperCase());
+      const updatedTs = e.updated_at || (e.revision && e.revision.written_at) || e.created_at;
+      const meta = updatedTs ? 'Updated ' + lpFormatAdminDate(updatedTs) : undefined;
       return lpRenderItem({
         href: '/admin/entries/' + encodeURIComponent(e.id),
         title: e.title || 'Untitled',
+        subtitle,
+        meta,
         statusLabel: visLabel,
         statusTone: visTone,
-        meta: e.profile || 'work',
         showChevron: true,
         attributes: 'data-entry-row="' + escapeHtml(e.id) + '"',
       });

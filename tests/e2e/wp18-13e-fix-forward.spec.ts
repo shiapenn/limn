@@ -130,32 +130,24 @@ test.describe('WP-18.13d Fix-Forward Canaries (K101-K105, I7b)', () => {
     expect(check.ok, `[K104] drawer+launcher precondition: ${JSON.stringify(check)}`).toBe(true);
   });
 
-  test('K105: Real import-review text-button cluster ("Leave out") changes computed background on hover', async ({ page }) => {
+  test('K105: Real import text-button action ("Remove") changes computed background on hover', async ({ page }) => {
     await ensureAdminLoggedIn(page);
-    await safeGoto(page, '/admin/import');
-    await page.fill(
-      '#import-paste-area',
-      '# Real Cluster Test\n\nDocumented design decisions for the edge gateway.'
-    );
-    const reviewTrigger = page.locator('#btn-import-review, #btn-generate-plan').first();
-    await reviewTrigger.click();
-    await Promise.race([
-      page.locator('#import-step-triage:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 }),
-      page.locator('#import-step-plan:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 }),
-    ]);
-    const proceedBtn = page.locator('#btn-proceed-triage');
-    if (await proceedBtn.isVisible().catch(() => false)) {
-      await proceedBtn.click();
-    }
-    await page.locator('#import-step-triage:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
+    await safeGoto(page, '/admin/entries/import');
+    await page.locator('#import-files-input[data-import-ready="true"]').waitFor({ state: 'attached', timeout: 5000 });
+    await page.setInputFiles('#import-files-input', {
+      name: 'real-cluster-test.md',
+      mimeType: 'text/markdown',
+      buffer: Buffer.from('# Real Cluster Test\n\nDocumented design decisions for the edge gateway.\n'),
+    });
+    await page.locator('#import-files-list [data-c="Item"]').first().waitFor({ state: 'visible', timeout: 5000 });
 
-    const leaveOut = page.locator('#triage-card-0 [data-item-action="leave-out"]').first();
-    await expect(leaveOut).toBeVisible();
-    const restBg = await leaveOut.evaluate((el) => getComputedStyle(el).backgroundColor);
-    await leaveOut.hover();
+    const removeBtn = page.locator('#import-files-list [data-remove-file]').first();
+    await expect(removeBtn).toBeVisible();
+    const restBg = await removeBtn.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await removeBtn.hover();
     await page.waitForTimeout(100);
-    const hoverBg = await leaveOut.evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(hoverBg, '[K105] Leave out text button hover background must differ from rest').not.toBe(restBg);
+    const hoverBg = await removeBtn.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(hoverBg, '[K105] Remove text button hover background must differ from rest').not.toBe(restBg);
   });
 
   test('I7b (V97): Every visible fixed/absolute element stays inside [0, viewport width] across toast & overlay states', async ({ page }) => {

@@ -291,7 +291,7 @@ test.describe('WP-18.12 Invariants & Checks (I7-I9, K68-K74)', () => {
     expect(violations).toEqual([]);
   });
 
-  test('K71: import-review gap table equals V41 relations within +/-1px and inline action order', async ({ page }) => {
+  test('K71: import-review (Step 2 Settings) gap table equals V41 relations within +/-1px and action order', async ({ page }) => {
     test.setTimeout(60_000);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await ensureAdminLoggedIn(page);
@@ -303,50 +303,53 @@ test.describe('WP-18.12 Invariants & Checks (I7-I9, K68-K74)', () => {
 
     const violations = await page.evaluate(() => {
       const errs: string[] = [];
-      const card = document.querySelector<HTMLElement>('#triage-cards-container [data-c="Item"]');
-      if (!card) return ['[K71] no triage card found'];
+      const settingsPanel = document.getElementById('import-step-settings');
+      if (!settingsPanel) return ['[K71] missing #import-step-settings'];
 
-      const title = card.querySelector<HTMLElement>('.lp-item-title');
-      const status = card.querySelector<HTMLElement>('[data-c="StatusLabel"]');
-      const meta = card.querySelector<HTMLElement>('.lp-item-meta');
-      const excerpt = card.querySelector<HTMLElement>('.lp-item-body');
-      const actionBar = card.querySelector<HTMLElement>('[data-c="ActionBar"], .lp-item-actions');
+      const item = settingsPanel.querySelector<HTMLElement>('#import-settings-files-list [data-c="Item"]');
+      if (!item) return ['[K71] no uploaded file item found in #import-settings-files-list'];
 
-      if (!title || !meta || !excerpt || !actionBar) {
-        errs.push('[K71] missing expected triage item parts');
+      const title = item.querySelector<HTMLElement>('.lp-item-title');
+      const subtitle = item.querySelector<HTMLElement>('.lp-item-subtitle');
+      const header = settingsPanel.querySelector<HTMLElement>('[data-c="SectionHeader"], .lp-section-header');
+      const summary = document.getElementById('import-settings-summary');
+      const filesList = document.getElementById('import-settings-files-list');
+      const visSection = document.getElementById('import-vis-section');
+      const detailsSection = document.getElementById('import-details-section');
+      const actionBar = settingsPanel.querySelector<HTMLElement>('[data-c="ActionBar"][data-level="page"]');
+
+      if (!title || !subtitle || !header || !summary || !filesList || !visSection || !detailsSection || !actionBar) {
+        errs.push('[K71] missing expected import-step-settings parts');
         return errs;
       }
 
       const rt = title.getBoundingClientRect();
-      const rm = meta.getBoundingClientRect();
-      const re = excerpt.getBoundingClientRect();
-      const ra = actionBar.getBoundingClientRect();
+      const rs = subtitle.getBoundingClientRect();
+      const gTitleSubtitle = Math.round(rs.top - rt.bottom);
+      if (Math.abs(gTitleSubtitle - 4) > 1) errs.push(`[K71] title->subtitle=${gTitleSubtitle}px (expected 4px S1)`);
+      if (Math.abs(rs.left - rt.left) > 1) {
+        errs.push(`[K71-H] subtitle left=${rs.left.toFixed(1)}px != title left=${rt.left.toFixed(1)}px`);
+      }
 
-      if (status) {
-        const rs = status.getBoundingClientRect();
-        const gTitleStatus = Math.round(rs.top - rt.bottom);
-        const gStatusMeta = Math.round(rm.top - rs.bottom);
-        if (Math.abs(gTitleStatus - 4) > 1) errs.push(`[K71] title->status=${gTitleStatus}px (expected 4px S1)`);
-        if (Math.abs(gStatusMeta - 4) > 1) errs.push(`[K71] status->meta=${gStatusMeta}px (expected 4px S1)`);
-      } else {
-        const gTitleMeta = Math.round(rm.top - rt.bottom);
-        if (Math.abs(gTitleMeta - 4) > 1) errs.push(`[K71] title->meta=${gTitleMeta}px (expected 4px S1)`);
-      }
-      const gMetaExcerpt = Math.round(re.top - rm.bottom);
-      const gExcerptActions = Math.round(ra.top - re.bottom);
-      if (Math.abs(gMetaExcerpt - 8) > 1) errs.push(`[K71] meta->excerpt=${gMetaExcerpt}px (expected 8px S2)`);
-      if (Math.abs(gExcerptActions - 16) > 1) errs.push(`[K71] excerpt->ActionBar=${gExcerptActions}px (expected 16px S3)`);
-      // V81 / K98 / I13: Horizontal relation — stacked status left edge == title/content edge (+/-1px)
-      if (status) {
-        const rs = status.getBoundingClientRect();
-        if (Math.abs(rs.left - rt.left) > 1) {
-          errs.push(`[K71-H] stacked status left=${rs.left.toFixed(1)}px != title left=${rt.left.toFixed(1)}px`);
-        }
-      }
+      const rh = header.getBoundingClientRect();
+      const rsum = summary.getBoundingClientRect();
+      const rfl = filesList.getBoundingClientRect();
+      const gHeaderSummary = Math.round(rsum.top - rh.bottom);
+      const gSummaryList = Math.round(rfl.top - rsum.bottom);
+      if (Math.abs(gHeaderSummary - 16) > 1) errs.push(`[K71] header->summary=${gHeaderSummary}px (expected 16px S3)`);
+      if (Math.abs(gSummaryList - 16) > 1) errs.push(`[K71] summary->filesList=${gSummaryList}px (expected 16px S3)`);
+
+      const rvis = visSection.getBoundingClientRect();
+      const rdet = detailsSection.getBoundingClientRect();
+      const ra = actionBar.getBoundingClientRect();
+      const gVisDetails = Math.round(rdet.top - rvis.bottom);
+      const gDetailsActions = Math.round(ra.top - rdet.bottom);
+      if (Math.abs(gVisDetails - 24) > 1) errs.push(`[K71] vis->details=${gVisDetails}px (expected 24px S4)`);
+      if (Math.abs(gDetailsActions - 24) > 1) errs.push(`[K71] details->ActionBar=${gDetailsActions}px (expected 24px S4)`);
 
       const actionLabels = Array.from(actionBar.querySelectorAll('button')).map((b) => (b.textContent ?? '').trim());
-      if (actionLabels.join('|') !== 'Include|Leave out|Edit details') {
-        errs.push(`[K71] action row buttons="${actionLabels.join(' | ')}" (expected "Include | Leave out | Edit details")`);
+      if (actionLabels.join('|') !== 'Import 2 files|Previous') {
+        errs.push(`[K71] action bar buttons="${actionLabels.join(' | ')}" (expected "Import 2 files | Previous")`);
       }
 
       return errs;

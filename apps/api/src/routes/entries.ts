@@ -27,6 +27,28 @@ export function createEntriesRoutes(
   worker?: PortfolioWorker
 ) {
   const router = new Hono();
+  const metadataUpdatedAt = new Map<string, string>();
+
+  const parseTimestampMs = (ts?: string | null): number => {
+    if (!ts || typeof ts !== 'string') return Number.NEGATIVE_INFINITY;
+    const ms = Date.parse(ts);
+    return Number.isFinite(ms) ? ms : Number.NEGATIVE_INFINITY;
+  };
+
+  const resolveEntryUpdatedAt = (
+    entry: { id: string; created_at?: string; updated_at?: string },
+    currentRevision?: { written_at?: string } | null
+  ): string => {
+    const candidates = [
+      currentRevision?.written_at,
+      metadataUpdatedAt.get(entry.id),
+      entry.updated_at,
+      entry.created_at,
+    ].filter((v): v is string => typeof v === 'string' && v.length > 0);
+    if (candidates.length === 0) return '';
+    candidates.sort((a, b) => parseTimestampMs(b) - parseTimestampMs(a));
+    return candidates[0];
+  };
 
   // List entries with computed structure levels and facets
   router.get('/', async (c) => {
@@ -65,17 +87,34 @@ export function createEntriesRoutes(
       }
       return true;
     });
-    const total = filteredEntries.length;
+
+    const entriesWithRevision = await Promise.all(
+      filteredEntries.map(async (entry, idx) => {
+        const full = await repo.getEntry(entry.id, visibility);
+        const currentRevision = full?.currentRevision ?? null;
+        const updatedAt = resolveEntryUpdatedAt(entry as any, currentRevision);
+        return { entry, currentRevision, updatedAt, idx };
+      })
+    );
+
+    // Owner Decision D2: sort entries by most recently edited (updated_at / latest revision DESC) by default
+    entriesWithRevision.sort((a, b) => {
+      const diff = parseTimestampMs(b.updatedAt) - parseTimestampMs(a.updatedAt);
+      if (diff !== 0) return diff;
+      const createdDiff = parseTimestampMs(b.entry.created_at) - parseTimestampMs(a.entry.created_at);
+      if (createdDiff !== 0) return createdDiff;
+      return a.idx - b.idx;
+    });
+
+    const total = entriesWithRevision.length;
     const totalPages = Math.max(1, Math.ceil(total / limit));
     const targetEntries = hasPagination
-      ? filteredEntries.slice((page - 1) * limit, page * limit)
-      : filteredEntries;
+      ? entriesWithRevision.slice((page - 1) * limit, page * limit)
+      : entriesWithRevision;
     const acceptedRelations = await repo.listAcceptedRelations();
 
     const entries = await Promise.all(
-      targetEntries.map(async (entry) => {
-        const full = await repo.getEntry(entry.id, visibility);
-        const currentRevision = full?.currentRevision ?? null;
+      targetEntries.map(async ({ entry, currentRevision, updatedAt }) => {
         const profile = getProfile(entry.profile);
         const [facets, annotations, claims, evidence] = currentRevision
           ? await Promise.all([
@@ -103,6 +142,7 @@ export function createEntriesRoutes(
 
         return {
           ...entry,
+          updated_at: updatedAt || entry.created_at,
           revision: currentRevision,
           facets,
           claims,
@@ -461,11 +501,14 @@ export function createEntriesRoutes(
       });
     }
 
+    const nowIso = new Date().toISOString();
     const updatedEntry = await repo.updateEntry(id, {
       ...parsed.data,
       ...(body.title ? { title: body.title } : {}),
-    });
+      updated_at: nowIso,
+    } as any);
     if (!updatedEntry) return c.json({ error: 'Entry not found' }, 404);
+    metadataUpdatedAt.set(id, nowIso);
 
     if (existing.currentRevision && answerCache) {
       answerCache.invalidateRevision(existing.currentRevision.id);
@@ -482,7 +525,7 @@ export function createEntriesRoutes(
       });
     }
 
-    return c.json({ entry: updatedEntry, enrichmentQueued });
+    return c.json({ entry: { ...updatedEntry, updated_at: nowIso }, enrichmentQueued });
   });
 
   // Delete entry and all derived records (§15 Deletion, Admin-only)
@@ -573,6 +616,7 @@ export function createEntriesRoutes(
       valid_from_range_end: data.valid_from_range_end,
       is_hindsight: data.is_hindsight,
     });
+    metadataUpdatedAt.set(entryId, newRevision.written_at);
 
     const newChunks = chunkMarkdown(newRevision.id, data.body_md);
     const savedNewSpans = await repo.saveSpans(newChunks);

@@ -25,6 +25,12 @@ function visibilityLabel(vis?: string): string {
   return 'Public';
 }
 
+function parseTimestampMs(ts?: string | null): number {
+  if (!ts || typeof ts !== 'string') return Number.NEGATIVE_INFINITY;
+  const ms = Date.parse(ts);
+  return Number.isFinite(ms) ? ms : Number.NEGATIVE_INFINITY;
+}
+
 export async function renderAdminEntriesListPage(
   client: WebDataClient,
   options: EntriesListOptions = {}
@@ -35,25 +41,58 @@ export async function renderAdminEntriesListPage(
       ? options.typeFilter
       : 'all';
   const rawEntries = options.simulateError ? [] : await ds.listEntries({ includePrivate: true });
-  const allEntries =
+  const filteredEntries =
     activeTypeFilter === 'all'
       ? rawEntries
       : rawEntries.filter((e) => resolveEntrySection(e.profile).id === activeTypeFilter);
+
+  // Owner Decision D2: sort entries by most recently edited (updated_at / latest revision DESC) by default
+  const entriesWithUpdatedAt = await Promise.all(
+    filteredEntries.map(async (entry, idx) => {
+      const anyEntry = entry as any;
+      let revWrittenAt: string | undefined = anyEntry.revision?.written_at || anyEntry.currentRevision?.written_at;
+      if (!revWrittenAt && !anyEntry.updated_at && typeof ds.getEntry === 'function') {
+        try {
+          const full = await ds.getEntry(entry.id, ['private', 'unlisted', 'public']);
+          revWrittenAt = full?.currentRevision?.written_at;
+        } catch {
+          // Ignore lookup error and fall back to entry timestamps
+        }
+      }
+      const candidates = [revWrittenAt, anyEntry.updated_at, entry.created_at].filter(
+        (v): v is string => typeof v === 'string' && v.length > 0
+      );
+      candidates.sort((a, b) => parseTimestampMs(b) - parseTimestampMs(a));
+      return {
+        entry,
+        updatedAt: candidates[0],
+        idx,
+      };
+    })
+  );
+  entriesWithUpdatedAt.sort((a, b) => {
+    const diff = parseTimestampMs(b.updatedAt) - parseTimestampMs(a.updatedAt);
+    if (diff !== 0) return diff;
+    const createdDiff = parseTimestampMs(b.entry.created_at) - parseTimestampMs(a.entry.created_at);
+    if (createdDiff !== 0) return createdDiff;
+    return a.idx - b.idx;
+  });
+
   const page = Math.max(1, options.page ?? 1);
   const limit = Math.max(1, options.limit ?? 10);
-  const total = allEntries.length;
+  const total = entriesWithUpdatedAt.length;
   const totalPages = Math.max(1, Math.ceil(total / limit));
-  const paged = allEntries.slice((page - 1) * limit, page * limit);
+  const paged = entriesWithUpdatedAt.slice((page - 1) * limit, page * limit);
 
   const rowsHtml = paged
-    .map((entry) =>
+    .map(({ entry, updatedAt }) =>
       renderItem({
         href: `/admin/entries/${encodeURIComponent(entry.id)}`,
         title: entry.title || 'Untitled',
         subtitle: (entry.profile || 'freeform')
           .replace(/-/g, ' ')
           .replace(/^\w/, (ch: string) => ch.toUpperCase()),
-        meta: (entry as any).updated_at ? `Updated ${formatAdminDate((entry as any).updated_at)}` : undefined,
+        meta: updatedAt ? `Updated ${formatAdminDate(updatedAt)}` : undefined,
         statusLabel: visibilityLabel(entry.visibility),
         statusTone: entry.visibility === 'public' ? 'ok' : entry.visibility === 'unlisted' ? 'warn' : 'neutral',
         showChevron: true,
@@ -80,16 +119,13 @@ ${renderButton({ id: 'btn-entries-delete-confirm', label: ENTRIES_LIST_STRINGS.d
     headingTag: 'h2',
     title: ENTRIES_LIST_STRINGS.states.emptyTitle,
     body: ENTRIES_LIST_STRINGS.states.emptyBody,
-    actionHtml: `<a id="btn-entries-empty-import" data-c="Button" href="/admin/entries/import" class="lp-btn lp-btn-secondary lp-btn-sm"><span>Import existing material</span></a>`,
     hidden: Boolean(paged.length),
   });
 
   const newEntryMenuItemsHtml = [
-    ...ENTRY_TYPES.map(
-      (t) =>
-        `<a role="menuitem" data-c="Button" href="/admin/entries/new?type=${encodeURIComponent(t.value)}" class="lp-btn lp-btn-quiet lp-btn-sm lp-menu-item"><span>${escapeHtml(t.label)}</span></a>`
-    ),
-    `<a id="btn-entries-import" role="menuitem" data-c="Button" href="/admin/entries/import" class="lp-btn lp-btn-quiet lp-btn-sm lp-menu-item lp-menu-item-separated"><span>Import existing material</span></a>`,
+    `<a id="btn-entries-add" role="menuitem" data-c="Button" href="/admin/entries/new" class="lp-btn lp-btn-quiet lp-btn-sm lp-menu-item"><span>${escapeHtml(ENTRIES_LIST_STRINGS.newMenu.add)}</span></a>`,
+    `<hr class="lp-menu-separator" role="separator" />`,
+    `<a id="btn-entries-import" role="menuitem" data-c="Button" href="/admin/entries/import" class="lp-btn lp-btn-quiet lp-btn-sm lp-menu-item"><span>${escapeHtml(ENTRIES_LIST_STRINGS.newMenu.import)}</span></a>`,
   ].join('\n');
 
   const bodyHtml = `

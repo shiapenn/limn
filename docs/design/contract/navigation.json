@@ -20,7 +20,7 @@
       "id": "import",
       "kind": "wizard",
       "route": "/admin/entries/import",
-      "steps": ["/admin/entries/import", "/admin/entries/import/review"],
+      "steps": ["/admin/entries/import", "/admin/entries/import?step=settings"],
       "historyMode": "push-per-step",
       "previousEqualsBack": true,
       "dataSurvivesBack": true,
