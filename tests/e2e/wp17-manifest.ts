@@ -285,14 +285,14 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     id: 'import-review',
     route: '/admin/entries/import',
     archetype: 'form',
-    stateLabel: 'Import entries (Step 2 of 2: Review)',
-    assertion: 'Review step shows N of M reviewed counter, Include all bulk action, no synthetic confidence labels (V77/K112/K113)',
+    stateLabel: 'Import entries (Step 2 of 2: Settings)',
+    assertion: 'Settings step shows selected files summary, file list, batch entry settings, and Import CTA (D2/V77/K112)',
     checkIds: ['K22', 'K23', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K112', 'K113'],
     action: 'import-review',
-    markerSelector: '#import-step-triage:not(.lp-is-hidden) #import-review-counter',
+    markerSelector: '#import-step-settings:not(.lp-is-hidden) #import-settings-summary',
     preconditions: [
-      { selector: '#import-step-triage:not(.lp-is-hidden)', description: 'Import Step 2 Review panel must be visible' },
-      { selector: '#triage-card-0', description: 'At least one review card must be rendered' },
+      { selector: '#import-step-settings:not(.lp-is-hidden)', description: 'Import Step 2 Settings panel must be visible' },
+      { selector: '#import-settings-files-list [data-c="Item"]', description: 'At least one uploaded file item must be rendered' },
     ],
   },
   {
@@ -1377,12 +1377,26 @@ export async function navigateToManifestEntry(
     await page.locator('.pub-embed-gate .pub-embed-load-btn').first().click();
     await page.locator('.pub-embed-gate[data-embed-state="loaded"] iframe.pub-embed-frame').first().waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'import-review') {
-    await page.fill(
-      '#import-paste-area',
-      '# Zero-Downtime Migration to Postgres Advisory Locks\n\nEliminated lock contention by migrating webhook workers to advisory locks.\n\n---\n\n# Edge Microservice Architecture\n\nDesigned multi-region edge gateways.'
-    );
-    await page.click('#btn-import-review');
-    await page.locator('#import-step-triage:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#import-files-input[data-import-ready="true"]').waitFor({ state: 'attached', timeout: 5000 });
+    await page.setInputFiles('#import-files-input', [
+      {
+        name: 'postgres-advisory-locks.md',
+        mimeType: 'text/markdown',
+        buffer: Buffer.from(
+          '# Zero-Downtime Migration to Postgres Advisory Locks\n\nEliminated lock contention by migrating webhook workers to advisory locks.\n'
+        ),
+      },
+      {
+        name: 'edge-microservice-architecture.md',
+        mimeType: 'text/markdown',
+        buffer: Buffer.from(
+          '# Edge Microservice Architecture\n\nDesigned multi-region edge gateways.\n'
+        ),
+      },
+    ]);
+    await page.locator('#import-files-list [data-c="Item"]').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page.click('#btn-import-settings');
+    await page.locator('#import-step-settings:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'import-done') {
     await page.route('**/api/import/batch', async (route) => {
       await route.fulfill({
@@ -1391,13 +1405,17 @@ export async function navigateToManifestEntry(
         body: JSON.stringify({ importedCount: 1, entries: [] }),
       });
     });
-    await page.fill(
-      '#import-paste-area',
-      '# Zero-Downtime Migration to Postgres Advisory Locks\n\nEliminated lock contention by migrating webhook workers to advisory locks.'
-    );
-    await page.click('#btn-import-review');
-    await page.locator('#import-step-triage:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
-    await page.locator('[data-item-action="include"][data-index="0"]').click();
+    await page.locator('#import-files-input[data-import-ready="true"]').waitFor({ state: 'attached', timeout: 5000 });
+    await page.setInputFiles('#import-files-input', {
+      name: 'postgres-advisory-locks.md',
+      mimeType: 'text/markdown',
+      buffer: Buffer.from(
+        '# Zero-Downtime Migration to Postgres Advisory Locks\n\nEliminated lock contention by migrating webhook workers to advisory locks.\n'
+      ),
+    });
+    await page.locator('#import-files-list [data-c="Item"]').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page.click('#btn-import-settings');
+    await page.locator('#import-step-settings:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
     await page.click('#btn-commit-batch');
     await page.locator('#import-step-done:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'setup-step-1') {

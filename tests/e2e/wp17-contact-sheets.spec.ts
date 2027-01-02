@@ -242,39 +242,41 @@ test.describe('WP-18.13d Manifest-Driven Contact Sheets Capture (Admin + Public 
     }
     await page2x.evaluate(() => (window as any).clearAllToasts());
 
-    // 3b. Text-button cluster 2x close-ups (rest / hover / focus on real import-review "Leave out")
-    await page2x.goto('/admin/import', { waitUntil: 'networkidle' });
-    await page2x.fill('#import-paste-area', '# Architecture Note\n\nDocumented design decisions for the edge gateway.\n\n---\n\n# Postgres Advisory Locks\n\nMigrated webhook workers to advisory locks.');
-    const reviewTrigger = page2x.locator('#btn-import-review, #btn-generate-plan').first();
-    await reviewTrigger.click();
-    await Promise.race([
-      page2x.locator('#import-step-triage:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 }),
-      page2x.locator('#import-step-plan:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 }),
+    // 3b. Text-button cluster 2x close-ups (rest / hover / focus on real import file-list "Remove" action)
+    await page2x.goto('/admin/entries/import', { waitUntil: 'networkidle' });
+    await page2x.locator('#import-files-input[data-import-ready="true"]').waitFor({ state: 'attached', timeout: 5000 });
+    await page2x.setInputFiles('#import-files-input', [
+      {
+        name: 'architecture-note.md',
+        mimeType: 'text/markdown',
+        buffer: Buffer.from('# Architecture Note\n\nDocumented design decisions for the edge gateway.\n'),
+      },
+      {
+        name: 'postgres-advisory-locks.md',
+        mimeType: 'text/markdown',
+        buffer: Buffer.from('# Postgres Advisory Locks\n\nMigrated webhook workers to advisory locks.\n'),
+      },
     ]);
-    const proceedBtn = page2x.locator('#btn-proceed-triage');
-    if (await proceedBtn.isVisible().catch(() => false)) {
-      await proceedBtn.click();
-    }
-    await page2x.locator('#import-step-triage:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
+    await page2x.locator('#import-files-list [data-c="Item"]').first().waitFor({ state: 'visible', timeout: 5000 });
     for (const theme of ['light', 'dark'] as const) {
       await prepCleanShot(page2x, theme);
-      const cluster = page2x.locator('#triage-card-0 [data-c="ActionBar"], #triage-card-0 .lp-action-bar').first();
-      const textBtn = cluster.locator('[data-item-action="leave-out"]').first();
+      const cluster = page2x.locator('#import-files-list [data-c="Item"]').first().locator('[data-c="ActionBar"], .lp-action-bar').first();
+      const textBtn = cluster.locator('[data-remove-file]').first();
       await cluster.screenshot({ path: join(OUT_DIR, `closeup-text-buttons-rest-2x-${theme}.png`) });
-      indexRows.push({ file: `closeup-text-buttons-rest-2x-${theme}.png`, state: `Import-review text-button cluster rest (2x ${theme})`, assertion: 'V66 rest hit box >= 32px on real Leave out cluster', checkIds: 'V66, K94, K105' });
+      indexRows.push({ file: `closeup-text-buttons-rest-2x-${theme}.png`, state: `Import file-list text-button cluster rest (2x ${theme})`, assertion: 'V66 rest hit box >= 32px on real Remove text button', checkIds: 'V66, K94, K105' });
       await textBtn.hover();
       await page2x.waitForTimeout(150);
       await cluster.screenshot({ path: join(OUT_DIR, `closeup-text-buttons-hover-2x-${theme}.png`) });
-      indexRows.push({ file: `closeup-text-buttons-hover-2x-${theme}.png`, state: `Import-review text-button cluster hover (2x ${theme})`, assertion: 'V66 tonal hover fill on Leave out', checkIds: 'V66, K94, K105, K136' });
+      indexRows.push({ file: `closeup-text-buttons-hover-2x-${theme}.png`, state: `Import file-list text-button cluster hover (2x ${theme})`, assertion: 'V66 tonal hover fill on Remove text button', checkIds: 'V66, K94, K105, K136' });
       await page2x.mouse.move(0, 0);
       await page2x.evaluate(() => {
-        const el = document.querySelector('#triage-card-0 [data-item-action="include"]') as HTMLElement | null;
+        const el = document.getElementById('import-files-input') as HTMLElement | null;
         if (el) el.focus();
       });
       await page2x.keyboard.press('Tab');
       await page2x.waitForTimeout(100);
       await cluster.screenshot({ path: join(OUT_DIR, `closeup-text-buttons-focus-2x-${theme}.png`) });
-      indexRows.push({ file: `closeup-text-buttons-focus-2x-${theme}.png`, state: `Import-review text-button cluster focus (2x ${theme})`, assertion: 'V66 visible keyboard focus-visible ring on Leave out', checkIds: 'V66, K94, K105, K136' });
+      indexRows.push({ file: `closeup-text-buttons-focus-2x-${theme}.png`, state: `Import file-list text-button cluster focus (2x ${theme})`, assertion: 'V66 visible keyboard focus-visible ring on Remove text button', checkIds: 'V66, K94, K105, K136' });
     }
 
     // 3c. Choice radio & checkbox 2x close-ups (selected, unselected, hover, focus)

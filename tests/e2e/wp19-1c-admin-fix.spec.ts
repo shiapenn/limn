@@ -134,40 +134,40 @@ test.describe('WP-19.1c Admin Fix-Forward (K135-K136 & Settings > Site hosting)'
 
   test('K136: focus-visible outline is non-none on text buttons and hover vs focus captures differ', async ({ page }) => {
     await ensureAdminLoggedIn(page);
-    await safeGoto(page, '/admin/import');
-    await page.fill(
-      '#import-paste-area',
-      '# Architecture Note\n\nDocumented design decisions for the edge gateway.\n\n---\n\n# Postgres Advisory Locks\n\nMigrated webhook workers to advisory locks.',
-    );
-    await page.locator('#btn-import-review, #btn-generate-plan').first().click();
-    await Promise.race([
-      page.locator('#import-step-triage:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 }),
-      page.locator('#import-step-plan:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 }),
+    await safeGoto(page, '/admin/entries/import');
+    await page.locator('#import-files-input[data-import-ready="true"]').waitFor({ state: 'attached', timeout: 5000 });
+    await page.setInputFiles('#import-files-input', [
+      {
+        name: 'architecture-note.md',
+        mimeType: 'text/markdown',
+        buffer: Buffer.from('# Architecture Note\n\nDocumented design decisions for the edge gateway.\n'),
+      },
+      {
+        name: 'postgres-advisory-locks.md',
+        mimeType: 'text/markdown',
+        buffer: Buffer.from('# Postgres Advisory Locks\n\nMigrated webhook workers to advisory locks.\n'),
+      },
     ]);
-    const proceedBtn = page.locator('#btn-proceed-triage');
-    if (await proceedBtn.isVisible().catch(() => false)) {
-      await proceedBtn.click();
-    }
-    await page.locator('#import-step-triage:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#import-files-list [data-c="Item"]').nth(1).waitFor({ state: 'visible', timeout: 5000 });
 
-    const cluster = page.locator('#triage-card-0 [data-c="ActionBar"], #triage-card-0 .lp-action-bar').first();
-    const leaveOutBtn = cluster.locator('[data-item-action="leave-out"]').first();
+    const cluster = page.locator('#import-files-list');
+    const removeBtn = cluster.locator('[data-remove-file]').first();
 
     // Hover capture
-    await leaveOutBtn.hover();
+    await removeBtn.hover();
     await page.waitForTimeout(120);
     const hoverPng = await cluster.screenshot();
 
-    // Real keyboard focus-visible capture (move mouse off, focus previous button, Tab to leaveOutBtn)
+    // Real keyboard focus-visible capture (move mouse off, focus file input, Tab to first Remove text button)
     await page.mouse.move(0, 0);
     await page.evaluate(() => {
-      const prev = document.querySelector('#triage-card-0 [data-item-action="include"]') as HTMLElement | null;
+      const prev = document.getElementById('import-files-input') as HTMLElement | null;
       if (prev) prev.focus();
     });
     await page.keyboard.press('Tab');
     await page.waitForTimeout(100);
 
-    const focusMetrics = await leaveOutBtn.evaluate((el) => {
+    const focusMetrics = await removeBtn.evaluate((el) => {
       const cs = getComputedStyle(el);
       return {
         isActive: document.activeElement === el,
@@ -187,10 +187,14 @@ test.describe('WP-19.1c Admin Fix-Forward (K135-K136 & Settings > Site hosting)'
     const focusHash = createHash('sha256').update(focusPng).digest('hex');
     expect(focusHash).not.toBe(hoverHash);
 
-    // Check every visible text button in the cluster has non-none outline under keyboard focus-visible
+    // Check every visible text button in the file list has non-none outline under keyboard focus-visible
     const allTextBtns = cluster.locator('.lp-btn-text:visible');
     const tbCount = await allTextBtns.count();
     expect(tbCount).toBeGreaterThanOrEqual(2);
+    await page.evaluate(() => {
+      const prev = document.getElementById('import-files-input') as HTMLElement | null;
+      if (prev) prev.focus();
+    });
     for (let i = 0; i < tbCount; i++) {
       await page.keyboard.press('Tab');
       const activeOutline = await page.evaluate(() => {
@@ -203,11 +207,10 @@ test.describe('WP-19.1c Admin Fix-Forward (K135-K136 & Settings > Site hosting)'
           outlineWidth: parseFloat(cs.outlineWidth),
         };
       });
-      if (activeOutline) {
-        expect(activeOutline.focusVisible).toBe(true);
-        expect(activeOutline.outlineStyle).not.toBe('none');
-        expect(activeOutline.outlineWidth).toBeGreaterThanOrEqual(2);
-      }
+      expect(activeOutline).not.toBeNull();
+      expect(activeOutline!.focusVisible).toBe(true);
+      expect(activeOutline!.outlineStyle).not.toBe('none');
+      expect(activeOutline!.outlineWidth).toBeGreaterThanOrEqual(2);
     }
 
     // Contact-sheet capture script must use real keyboard focus-visible (not programmatic textBtn.focus())
