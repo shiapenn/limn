@@ -57,7 +57,7 @@ export const STATES: readonly StateDefinition[] = [
   { id: 'calibration', kind: 'page', route: '/admin/calibration', fullPage: true, marker: { routePattern: '/admin/calibration', text: 'Calibration', selector: 'h1' } },
   { id: 'structure', kind: 'page', route: '/admin/structure', fullPage: true, marker: { routePattern: '/admin/structure', text: 'Structure', selector: 'h1' } },
   { id: 'bookings', kind: 'page', route: '/admin/bookings', fullPage: true, marker: { routePattern: '/admin/bookings', text: 'Bookings', selector: 'h1' } },
-  { id: 'pages', kind: 'page', route: '/admin/pages', fullPage: true, marker: { routePattern: '/admin/pages', text: 'Pages', selector: 'h1' } },
+  { id: 'pages', kind: 'page', route: '/admin/pages', fullPage: true, marker: { routePattern: '/admin/pages', text: 'About', selector: 'h1' } },
   { id: 'import', kind: 'page', route: '/admin/entries/import', fullPage: true, marker: { routePattern: '/admin/entries/import', text: 'Import', selector: 'h1' } },
   { id: 'status', kind: 'page', route: '/admin/status', fullPage: true, marker: { routePattern: '/admin/status', text: 'Status', selector: 'h1' } },
 

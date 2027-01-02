@@ -1,7 +1,6 @@
 import { z } from '@limn/core';
 import { escapeHtml } from '../../lib/html.js';
 import { renderActionBar, renderField, renderFormSection, renderItem, renderList } from '../../primitives/index.js';
-import { renderStatusLine } from '../../components/index.js';
 import type { SettingsModuleManifest } from '../registry.js';
 
 export const ProvidersConfigSchema = z.object({
@@ -108,7 +107,6 @@ export const providersModule: SettingsModuleManifest<ProvidersConfig> = {
             type: 'button',
           },
         })}
-        <div id="settings-status-banner" class="lp-is-hidden" aria-live="polite" tabindex="-1"></div>
       </form>
     `;
   },

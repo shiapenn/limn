@@ -1,6 +1,5 @@
 import { z } from '@limn/core';
 import { renderActionBar, renderField, renderFormSection } from '../../primitives/index.js';
-import { renderStatusLine } from '../../components/index.js';
 import type { SettingsModuleManifest } from '../registry.js';
 
 export const NotificationsConfigSchema = z.object({
@@ -34,23 +33,18 @@ export const notificationsModule: SettingsModuleManifest<NotificationsConfig> = 
 
     return `
       <form id="settings-module-form" data-settings-module="notifications" class="lp-stack lp-gap-section">
-        ${renderStatusLine({ id: 'settings-status-banner' })}
-
         ${renderFormSection({
           title: 'Alert destination',
-          fieldsHtml: `
-            ${renderField({
-              kind: 'input',
-              id: 'setting-notify-topic',
-              name: 'topicUrl',
-              label: 'Notification topic URL',
-              inputType: 'text',
-              value: topicUrl,
-              placeholder: 'https://ntfy.sh/owner-alerts',
-              help: 'Notified when a question needs your attention.',
-            })}
-            <div id="notify-test-result" class="lp-help-text"></div>
-          `,
+          fieldsHtml: renderField({
+            kind: 'input',
+            id: 'setting-notify-topic',
+            name: 'topicUrl',
+            label: 'Notification topic URL',
+            inputType: 'text',
+            value: topicUrl,
+            placeholder: 'https://ntfy.sh/owner-alerts',
+            help: 'Notified when a question needs your attention.',
+          }),
         })}
         ${renderActionBar({
           pageLevel: true,

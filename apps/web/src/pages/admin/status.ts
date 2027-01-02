@@ -3,8 +3,7 @@ import { adaptDataSource, type WebDataClient } from '../../lib/data-source.js';
 import { ADMIN_API_CLIENT_SCRIPT } from '../../lib/admin-api-client.js';
 import { escapeHtml } from '../../lib/html.js';
 import { renderAdminShell, renderPageTemplate } from '../../layouts/admin-shell.js';
-import { renderButton, renderItem, renderList, renderFormSection } from '../../primitives/index.js';
-import { renderStatusLine } from '../../components/index.js';
+import { renderItem, renderList } from '../../primitives/index.js';
 
 export interface StatusPageOptions {
   nonce?: string;
@@ -104,18 +103,16 @@ export async function renderAdminStatusPage(
   </div>`;
 
   const bodyHtml = `
-    ${renderStatusLine({ id: 'status-page-line' })}
     ${listHtml}
     <script${options.nonce ? ` nonce="${escapeHtml(options.nonce)}"` : ''}>
       ${ADMIN_API_CLIENT_SCRIPT}
       (function () {
-        var line = document.getElementById('status-page-line');
         var rebuildBtn = document.getElementById('status-rebuild-btn');
         var toggleBtn = document.getElementById('status-answering-toggle');
-        var setLine = function (msg) {
-          if (!line) return;
-          line.textContent = msg;
-          line.hidden = !msg;
+        var emitToast = function (msg, tone) {
+          if (typeof window.showToast === 'function' && msg) {
+            window.showToast({ message: String(msg), tone: tone || 'neutral' });
+          }
         };
         var applyAnsweringState = function (enabled) {
           if (toggleBtn) {
@@ -155,10 +152,13 @@ export async function renderAdminStatusPage(
           rebuildBtn.addEventListener('click', async function () {
             rebuildBtn.disabled = true;
             try {
-              var res = await apiClient('/api/build', { method: 'POST', body: '{}' });
-              setLine(res && res.ok ? 'Site rebuild queued.' : 'Could not queue site rebuild.');
+              var res = await apiClient('/api/publish/now', { method: 'POST', body: '{}' });
+              emitToast(
+                res && res.ok ? 'Site rebuild queued.' : 'Could not queue site rebuild.',
+                res && res.ok ? 'success' : 'danger'
+              );
             } catch (_err) {
-              setLine('Could not queue site rebuild.');
+              emitToast('Could not queue site rebuild.', 'danger');
             }
             rebuildBtn.disabled = false;
           });
@@ -175,13 +175,13 @@ export async function renderAdminStatusPage(
               });
               if (res && res.ok) {
                 applyAnsweringState(!isEnabled);
-                setLine(!isEnabled ? 'Automated answering resumed.' : 'Automated answering paused.');
+                emitToast(!isEnabled ? 'Automated answering resumed.' : 'Automated answering paused.', 'success');
                 toggleBtn.disabled = false;
                 return;
               }
-              setLine('Could not update automated answering.');
+              emitToast('Could not update automated answering.', 'danger');
             } catch (_err) {
-              setLine('Could not update automated answering.');
+              emitToast('Could not update automated answering.', 'danger');
             }
             toggleBtn.disabled = false;
           });

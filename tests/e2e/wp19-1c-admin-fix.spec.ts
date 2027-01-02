@@ -232,7 +232,7 @@ test.describe('WP-19.1c Admin Fix-Forward (K135-K136 & Settings > Site hosting)'
     // Select private-local, save, reload, verify it remains selected
     await page.locator('label.lp-choice:has(input[name="hosting-preset"][value="private-local"])').click();
     await page.locator('#btn-save-settings-module').click();
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved' })).toBeVisible();
 
     await page.reload({ waitUntil: 'networkidle' });
     const reloadedChecked = await page.locator('input[name="hosting-preset"]:checked').getAttribute('value');

@@ -33,11 +33,11 @@ test.describe.serial('WP-17.9 / WP-17.10 Self-Test User Journeys (J1–J8)', () 
     await page.fill('#setting-tier1-floor', '0.90');
     await expect(page.locator('#tier1-warning')).toBeVisible();
 
-    // Set invalid threshold -> inline field error (aria-invalid) + danger notice
+    // Set invalid threshold -> inline field error (aria-invalid) + danger toast
     await page.fill('#setting-tier1-floor', '1.50');
     await page.click('#btn-save-settings-module');
     await expect(page.locator('#setting-tier1-floor')).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.locator('#settings-status-banner.lp-notice-danger')).toContainText('0.10 and 1.00');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="danger"]', { hasText: '0.10 and 1.00' })).toBeVisible();
 
     // Switch to 320px and restore recommended via keyboard
     await page.setViewportSize({ width: 320, height: 640 });
@@ -49,21 +49,21 @@ test.describe.serial('WP-17.9 / WP-17.10 Self-Test User Journeys (J1–J8)', () 
     // Re-enable answering and save
     await page.locator('label:has(#setting-answering-enabled)').click();
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved.' })).toBeVisible();
   });
 
   test('J2: Set backup folder, run drill, download archive', async ({ page }) => {
     await ensureAdminLoggedIn(page);
     await page.goto('/admin/settings/backups');
 
-    // Unconfigured drill shows honest unavailable message
+    // Unconfigured drill shows honest unavailable toast
     await page.click('#btn-run-backup-drill');
-    await expect(page.locator('#backup-drill-result')).toContainText(/not enabled|backup folder/i);
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="danger"]', { hasText: /not enabled|backup folder/i })).toBeVisible();
 
     // Set backup folder and save
     await page.fill('#setting-backup-destination', './data/backups');
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved.' })).toBeVisible();
 
     // Download archive returns named attachment
     const exportHref = await page.locator('#btn-export-archive').getAttribute('href');
@@ -81,13 +81,13 @@ test.describe.serial('WP-17.9 / WP-17.10 Self-Test User Journeys (J1–J8)', () 
     await ensureAdminLoggedIn(page);
     await page.goto('/admin/settings/account');
 
-    // Wrong current password -> error inside credentials section below ActionBar (K2)
+    // Wrong current password -> danger toast
     await page.fill('#account-current-password', 'definitely-wrong-password');
     await page.fill('#account-new-password', 'NewValidPassphrase123!');
     await page.click('#btn-update-credentials');
-    await expect(page.locator('#account-credentials-section #account-creds-notice.lp-notice-danger')).toBeVisible();
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="danger"]').first()).toBeVisible();
 
-    // Re-enrol authenticator (QR <= 192px + manual key in Credential) & invalid 6-digit code -> section-local error
+    // Re-enrol authenticator (QR <= 192px + manual key in Credential) & invalid 6-digit code -> danger toast
     await page.click('#btn-reenrol-totp');
     await expect(page.locator('#account-totp-reenrol-box')).toBeVisible();
     await expect(page.locator('#account-totp-manual-cred[data-c="Credential"]')).toBeVisible();
@@ -95,7 +95,7 @@ test.describe.serial('WP-17.9 / WP-17.10 Self-Test User Journeys (J1–J8)', () 
     expect(qrBox!.width).toBeLessThanOrEqual(192);
     await page.fill('#account-totp-code', '000000');
     await page.click('#btn-confirm-totp');
-    await expect(page.locator('#account-totp-section #account-totp-notice.lp-notice-danger')).toBeVisible();
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="danger"]', { hasText: /invalid|code/i })).toBeVisible();
 
     // Regenerate recovery codes (8 in Credential list grid + Copy all -> Copied)
     await page.click('#btn-regen-recovery');
@@ -103,7 +103,7 @@ test.describe.serial('WP-17.9 / WP-17.10 Self-Test User Journeys (J1–J8)', () 
     await page.click('#account-recovery-output-copy-btn');
     await expect(page.locator('#account-recovery-output-copied')).toHaveText('Copied');
 
-    // Create then revoke a token (Credential single + Copy -> Copied + StatusLine on revoke)
+    // Create then revoke a token (Credential single + Copy -> Copied + toast on revoke)
     await page.fill('#account-token-label', 'journey-j3-token');
     await page.click('#btn-create-token');
     await expect(page.locator('#account-token-created[data-c="Credential"]')).toContainText('lp_pat_');
@@ -115,7 +115,7 @@ test.describe.serial('WP-17.9 / WP-17.10 Self-Test User Journeys (J1–J8)', () 
     await tokenItem.locator('button[data-revoke-token]').click();
     await expect(page.locator('#account-revoke-token-dialog')).toBeVisible();
     await page.click('#btn-account-revoke-token-confirm');
-    await expect(page.locator('#account-tokens-list-notice.lp-status-line-ok')).toContainText('Token revoked.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Token revoked.' })).toBeVisible();
   });
 
   test('J4 (extended A2): Found (2 seeded contradictions) -> supersede one -> dismiss one -> error -> retry -> clean', async ({ page }) => {
@@ -223,21 +223,25 @@ test.describe.serial('WP-17.9 / WP-17.10 Self-Test User Journeys (J1–J8)', () 
 
   test('J5: Edit About, save, view revision (Current on newest, none on older), save empty rejected', async ({ page }) => {
     await ensureAdminLoggedIn(page);
-    await page.goto('/admin/pages?section=about');
-    await expect(page.locator('#pages-tab-about')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#pages-tab-home')).toHaveCount(0);
+    await page.goto('/admin/pages');
+    await expect(page.locator('#about-tab-content')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#about-tab-history')).toHaveAttribute('aria-selected', 'false');
 
-    await page.fill('#pages-body-md', 'First-day owner About update for J5.');
+    await page.fill('#about-field-about', 'First-day owner About update for J5.');
     await Promise.all([
       page.waitForNavigation({ waitUntil: 'load' }),
       page.click('#btn-save-page-section'),
     ]);
+    await page.click('#about-tab-history');
     await expect(page.locator('#pages-revisions-list [data-c="Item"]').first()).toContainText('Current');
 
-    // Save empty rejected with danger notice
-    await page.fill('#pages-body-md', '   ');
+    // Save empty rejected with danger toast
+    await page.click('#about-tab-content');
+    await page.fill('#about-field-about', '   ');
+    await page.fill('#about-field-now', '');
+    await page.fill('#about-field-uses', '');
     await page.click('#btn-save-page-section');
-    await expect(page.locator('#pages-status-line.lp-notice-danger')).toContainText('Content cannot be empty.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="danger"]', { hasText: 'Content cannot be empty.' })).toBeVisible();
   });
 
   test('J6: Set Home counts out of range and pin an unknown slug', async ({ page }) => {
@@ -247,16 +251,16 @@ test.describe.serial('WP-17.9 / WP-17.10 Self-Test User Journeys (J1–J8)', () 
     // Out-of-range featured count
     await page.fill('#setting-home-featured-count', '99');
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner.lp-notice-danger')).toContainText('between 0 and 20');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="danger"]', { hasText: 'between 0 and 20' })).toBeVisible();
 
     // Valid count + unknown slug
     await page.fill('#setting-home-featured-count', '3');
     await page.fill('#setting-home-featured-slugs', 'unknown-nonexistent-slug');
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner.lp-notice-danger')).toContainText('Unknown entry slug');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="danger"]', { hasText: 'Unknown entry slug' })).toBeVisible();
   });
 
-  test('J7: Pick pack, fail AA (Save disabled + Notice), import bad then good JSON (K2 section-local), switch scope, reload persistence', async ({ page }) => {
+  test('J7: Pick pack, fail AA (Save disabled + Notice), import bad then good JSON (toast), switch scope, reload persistence', async ({ page }) => {
     await ensureAdminLoggedIn(page);
     await page.goto('/admin/settings/appearance');
 
@@ -267,26 +271,26 @@ test.describe.serial('WP-17.9 / WP-17.10 Self-Test User Journeys (J1–J8)', () 
     await expect(page.locator('#appearance-aa-error')).toContainText('4.5:1');
     await expect(page.locator('#btn-save-settings-module')).toBeDisabled();
 
-    // Import bad JSON (arbitrary CSS) -> rejected in Import section below ActionBar (K2)
+    // Import bad JSON (arbitrary CSS) -> rejected with danger toast
     await page.selectOption('#setting-theme-pack', 'warm-ink');
     await expect(page.locator('#btn-save-settings-module')).toBeEnabled();
     await page.click('#btn-export-theme-pack');
     const validJson = await page.locator('#setting-theme-import-json').inputValue();
     await page.fill('#setting-theme-import-json', JSON.stringify({ ...JSON.parse(validJson), customCss: 'body{}' }));
     await page.click('#btn-import-theme-pack');
-    await expect(page.locator('#appearance-portability-section #appearance-import-feedback.lp-notice-danger')).toContainText('customCss');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="danger"]', { hasText: 'customCss' })).toBeVisible();
 
-    // Import good JSON -> StatusLine (not green Notice) in Import section below ActionBar (K2)
+    // Import good JSON -> success toast
     await page.fill('#setting-theme-import-json', validJson);
     await page.click('#btn-import-theme-pack');
-    await expect(page.locator('#appearance-portability-section #appearance-import-feedback.lp-status-line-ok')).toContainText('Imported');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Imported' })).toBeVisible();
 
     // Switch scope to public -> shows contrast table, persists across reload
     await page.selectOption('#setting-appearance-scope', 'public');
     await expect(page.locator('#appearance-public-contrast-table')).toBeVisible();
     await page.selectOption('#setting-theme-pack', 'high-contrast');
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner.lp-status-line-ok')).toContainText('Saved public appearance');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved public appearance' })).toBeVisible();
 
     await page.reload();
     await expect(page.locator('#setting-theme-pack')).toHaveValue('warm-ink');

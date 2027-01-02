@@ -42,8 +42,8 @@ test.describe.serial('WP-17.5: Audit Contradictions, Calibration & Structure (/a
     await expect(page.locator('#structure-profiles-list')).toBeVisible();
     await safeGoto(page, '/admin/settings/visibility', { waitUntil: 'networkidle' });
     await page.fill('#structure-redaction-exclusions', 'Project Falcon\nCodename Aurora');
-    await page.click('#btn-save-visibility-exclusions');
-    await expect(page.locator('#visibility-exclusions-status')).toContainText('Saved.');
+    await page.click('#btn-save-settings-module');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved.' })).toBeVisible();
     await page.reload({ waitUntil: 'networkidle' });
     await expect(page.locator('#structure-redaction-exclusions')).toHaveValue('Project Falcon\nCodename Aurora');
   });

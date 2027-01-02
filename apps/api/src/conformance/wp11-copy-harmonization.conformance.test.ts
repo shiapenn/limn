@@ -231,19 +231,17 @@ describe('WP-11.5 Conformance: Copy Harmonization & Spec-Jargon Removal (2026102
     expect(askHtml).not.toContain('(hard constraint)');
   });
 
-  it('[CP-03] Zero hard-coded owner/sample content in UI templates (/now, /about, /uses)', async () => {
+  it('[CP-03] Zero hard-coded owner/sample content in /about and V60 removal of /now and /uses', async () => {
     const repo = new InMemoryPortfolioRepository();
     const app = createTestWeb(repo);
 
-    // 1. /now: unified empty template (V132)
+    // 1. /now: retired under V60 (returns 404)
     const nowRes = await app.request('/now');
-    const nowHtml = await nowRes.text();
-    expect(nowHtml).toContain('Nothing published yet');
-    expect(nowHtml).not.toContain('Building a personal engine for high-agency work');
-    expect(nowHtml).not.toContain('Ship limn v0.1');
+    expect(nowRes.status).toBe(404);
 
     // 2. /about: fresh install uses unified empty template with zero fabricated credentials
     const aboutRes = await app.request('/about');
+    expect(aboutRes.status).toBe(200);
     const aboutHtml = await aboutRes.text();
     expect(aboutHtml).toContain('Nothing published yet');
     expect(aboutHtml).not.toContain('Verified on GitHub');
@@ -251,12 +249,8 @@ describe('WP-11.5 Conformance: Copy Harmonization & Spec-Jargon Removal (2026102
     expect(aboutHtml).not.toContain('keybase:shiapeng');
     expect(aboutHtml).not.toContain('(§6.1)');
 
-    // 3. /uses: neutral instance stack information
+    // 3. /uses: retired under V60 (returns 404)
     const usesRes = await app.request('/uses');
-    const usesHtml = await usesRes.text();
-    expect(usesHtml).toContain('Tools &amp; Stack');
-    expect(usesHtml).toContain('Nothing published yet');
-    expect(usesHtml).not.toContain('M3 Max MacBook Pro 16"');
-    expect(usesHtml).not.toContain('Helix + Neovim');
+    expect(usesRes.status).toBe(404);
   });
 });

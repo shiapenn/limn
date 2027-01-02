@@ -23,6 +23,27 @@ import { registerWp17SettingsRoutes } from './settings-wp17.js';
 import type { RuntimeSettingsService } from '../settings/runtime-settings-service.js';
 import { testProviderConnection, type ProviderTestFetch } from '../settings/provider-test-adapter.js';
 
+export interface StaticPageRevision {
+  id: string;
+  body_md: string;
+  about?: string;
+  now?: string;
+  uses?: string;
+  savedAt: string;
+}
+
+export interface StaticPageRecord {
+  slug: string;
+  title: string;
+  body_md: string;
+  about?: string;
+  now?: string;
+  uses?: string;
+  masonryColumns?: number;
+  updatedAt: string;
+  revisions: StaticPageRevision[];
+}
+
 export interface RuntimeSettingsState {
   automatedAnsweringEnabled: boolean;
   calibrationFrozen: boolean;
@@ -47,7 +68,7 @@ export interface RuntimeSettingsState {
   blockAiCrawlers?: boolean;
   federationEnabled?: boolean;
   home?: { statement: string; featuredCount: number; recentCount: number; featuredSlugs: string[] };
-  pages?: Record<string, { slug: string; title: string; body_md: string; updatedAt: string; revisions: Array<{ id: string; body_md: string; savedAt: string }> }>;
+  pages?: Record<string, StaticPageRecord>;
   appearanceV2?: Record<string, unknown>;
   selectedThemePreset?: string;
   storage?: { maxImageMb: number; maxVideoMb: number; quotaGb: number };
@@ -228,6 +249,8 @@ export function createSettingsRoutes(
         sitemapEnabled: true,
       },
       activeProvider: state.activeProvider ?? null,
+      home: state.home ?? { statement: '', featuredCount: 3, recentCount: 10, featuredSlugs: [] },
+      pages: state.pages ?? {},
       redaction: {
         exclusions: state.redactionExclusions ?? [],
       },

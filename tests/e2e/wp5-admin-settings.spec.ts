@@ -31,24 +31,24 @@ test.describe.serial('WP-5.1: Admin Operations, Calibration, Scoped Constraints 
     await tier1Input.dispatchEvent('input');
     await expect(warning).toBeHidden();
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved.' })).toBeVisible();
 
     // Providers module
     await page.goto('/admin/settings/providers');
     await page.selectOption('#setting-degradation-mode', 'force_extractive');
     await page.click('#btn-save-settings-module');
-    await expect(page.locator('#settings-status-banner')).toContainText('Saved.');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="success"]', { hasText: 'Saved.' })).toBeVisible();
     await page.selectOption('#setting-degradation-mode', 'normal');
     await page.click('#btn-save-settings-module');
 
     // Notifications module (honest 501)
     await page.goto('/admin/settings/notifications');
     await page.click('#btn-test-notification');
-    await expect(page.locator('#notify-test-result')).toContainText('not enabled');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="danger"]', { hasText: 'not enabled' })).toBeVisible();
 
     // Backups module (honest 501)
     await page.goto('/admin/settings/backups');
     await page.click('#btn-run-backup-drill');
-    await expect(page.locator('#backup-drill-result')).toContainText('not enabled');
+    await expect(page.locator('#lp-toast-region [data-c="toast"][data-tone="danger"]', { hasText: 'not enabled' })).toBeVisible();
   });
 });

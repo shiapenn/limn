@@ -136,9 +136,7 @@ export function registerPublicRoutes(app: Hono, { client, siteName, getSettings 
     const res = await renderBuildVenturePage(client, c.req.param('slug'));
     return c.html(res.html, res.status as any);
   });
-  app.get('/now', async (c) => c.html(renderStaticPage('now', undefined, await loadSettings())));
   app.get('/about', async (c) => c.html(renderStaticPage('about', undefined, await loadSettings())));
-  app.get('/uses', async (c) => c.html(renderStaticPage('uses', undefined, await loadSettings())));
 
   // RSS Feed (§5.1, WP-18.13b V79 unified origin resolver)
   app.get('/rss.xml', async (c) => {
@@ -167,7 +165,7 @@ export function registerPublicRoutes(app: Hono, { client, siteName, getSettings 
     const urls = entries
       .map((e: any) => `  <url><loc>${origin}/work/${e.slug}</loc></url>`)
       .join('\n');
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${origin}/</loc></url>\n  <url><loc>${origin}/work</loc></url>\n  <url><loc>${origin}/writing</loc></url>\n  <url><loc>${origin}/build</loc></url>\n${urls}\n</urlset>`;
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${origin}/</loc></url>\n  <url><loc>${origin}/about</loc></url>\n  <url><loc>${origin}/work</loc></url>\n  <url><loc>${origin}/writing</loc></url>\n  <url><loc>${origin}/build</loc></url>\n${urls}\n</urlset>`;
     return c.text(xml, 200, { 'Content-Type': 'application/xml; charset=utf-8' });
   });
 

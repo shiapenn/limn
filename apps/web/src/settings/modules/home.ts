@@ -1,6 +1,5 @@
 import { z } from '@limn/core';
 import { renderActionBar, renderField, renderFormSection } from '../../primitives/index.js';
-import { renderStatusLine } from '../../components/index.js';
 import type { SettingsModuleManifest } from '../registry.js';
 
 export const HomeConfigSchema = z.object({
@@ -15,7 +14,7 @@ export type HomeConfig = z.infer<typeof HomeConfigSchema>;
 export const homeModule: SettingsModuleManifest<HomeConfig> = {
   id: 'home',
   title: 'Home',
-  summary: 'Home statement and featured items',
+  summary: 'Home statement and featured entries',
   icon: 'sun',
   order: 8,
   route: '/admin/settings/home',
@@ -58,7 +57,7 @@ export const homeModule: SettingsModuleManifest<HomeConfig> = {
               kind: 'input',
               id: 'setting-home-featured-count',
               name: 'featuredCount',
-              label: 'Featured items count',
+              label: 'Featured entries count',
               inputType: 'number',
               value: String(featuredCount),
               help: 'Range 0 to 20.',
@@ -68,7 +67,7 @@ export const homeModule: SettingsModuleManifest<HomeConfig> = {
               kind: 'input',
               id: 'setting-home-recent-count',
               name: 'recentCount',
-              label: 'Recent items count',
+              label: 'Recent entries count',
               inputType: 'number',
               value: String(recentCount),
               help: 'Range 1 to 50.',
@@ -87,13 +86,10 @@ export const homeModule: SettingsModuleManifest<HomeConfig> = {
           `,
         })}
 
-        <div class="lp-stack lp-gap-related">
-          ${renderActionBar({
-            pageLevel: true,
-            primary: { id: 'btn-save-settings-module', label: 'Save', variant: 'primary', type: 'button' },
-          })}
-          <div id="settings-status-banner" class="lp-is-hidden" aria-live="polite" tabindex="-1"></div>
-        </div>
+        ${renderActionBar({
+          pageLevel: true,
+          primary: { id: 'btn-save-settings-module', label: 'Save', variant: 'primary', type: 'button' },
+        })}
       </form>
     `;
   },

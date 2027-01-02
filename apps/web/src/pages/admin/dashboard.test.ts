@@ -89,11 +89,16 @@ describe('WP-16.2 / WP-16.C / R10-02 Admin Today Dashboard', () => {
     expect(fullHtml).not.toContain('id="today-checklist-card"');
   });
 
-  it('keeps BUILTIN_DESTINATIONS order values strictly unique after removing standalone import (R10-04 D2)', () => {
+  it('keeps BUILTIN_DESTINATIONS order values strictly unique with Home directly above About in Write (R10-05 D1)', () => {
     const dests = getAdminDestinations();
     const orders = dests.map((d) => d.order);
     expect(new Set(orders).size).toBe(orders.length);
     expect(dests.some((d) => d.id === 'import')).toBe(false);
-    expect(dests.some((d) => d.id === 'pages')).toBe(true);
+    expect(dests.some((d) => d.id === 'pages')).toBe(false);
+    const writeIds = dests.filter((d) => d.group === 'Write').map((d) => d.id);
+    const homeIdx = writeIds.indexOf('home');
+    const aboutIdx = writeIds.indexOf('about');
+    expect(homeIdx).toBeGreaterThanOrEqual(0);
+    expect(aboutIdx).toBe(homeIdx + 1);
   });
 });

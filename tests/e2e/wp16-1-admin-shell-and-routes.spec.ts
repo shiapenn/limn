@@ -26,6 +26,7 @@ const ADMIN_ROUTES = [
   '/admin/settings/backups',
   '/admin/settings/payments',
   '/admin/settings/home',
+  '/admin/settings/pages',
   '/admin/settings/visibility',
   '/admin/settings/account',
 ];
