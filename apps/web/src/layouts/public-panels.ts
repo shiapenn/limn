@@ -206,114 +206,59 @@ export function renderMenuSheetHtml(activePath: string): string {
 
 export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
 (function() {
-  var frame = document.getElementById('pub-frame');
-  var siteHeader = document.querySelector('.pub-header');
-  var mainEl = document.getElementById('main-content');
-  var timeRail = document.getElementById('pub-time-rail');
-  var timeContent = document.getElementById('pub-time-rail-content');
-  var askPanel = document.getElementById('pub-ask-panel');
-  var askContent = document.getElementById('pub-ask-panel-content');
-  var scrim = document.getElementById('pub-panel-scrim');
-  var timeTrigger = document.getElementById('pub-timeline-trigger');
-  var askTrigger = document.getElementById('pub-ask-trigger');
-  var menuBtn = document.getElementById('pub-menu-btn');
-  var navMenu = document.getElementById('pub-nav-menu');
-  var menuSheet = document.getElementById('pub-menu-sheet');
-  var menuTimelineBtn = document.getElementById('pub-menu-timeline-btn');
-  var menuAskBtn = document.getElementById('pub-menu-ask-btn');
+  var $ = (id) => document.getElementById(id);
+  var on = (t, ev, fn, o) => { if (t) t.addEventListener(ev, fn, o); };
+  var sa = (t, k, v) => { if (!t) return null; if (v === undefined) return t.getAttribute(k); if (v === null) t.removeAttribute(k); else t.setAttribute(k, String(v)); };
+  var mk = (tag, cls, txt) => { var n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
+  var frame = $('pub-frame'), hdr = document.querySelector('.pub-header'), mainEl = $('main-content');
+  var rail = $('pub-time-rail'), railBody = $('pub-time-rail-content');
+  var askP = $('pub-ask-panel'), askBody = $('pub-ask-panel-content'), scrim = $('pub-panel-scrim');
+  var tlBtn = $('pub-timeline-trigger'), askBtn = $('pub-ask-trigger');
+  var menuBtn = $('pub-menu-btn'), navMenu = $('pub-nav-menu'), menuSheet = $('pub-menu-sheet');
   var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
   var SPINNER_SVG = '<svg class="pub-btn-spinner" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
 
-  var state = { timeline: false, ask: false, menu: false };
-  var openStack = [];
-  var panelOpeners = { timeline: null, ask: null };
-  var menuOpener = null;
+  var st = { timeline: false, ask: false, menu: false }, stack = [], openers = { timeline: null, ask: null }, mOpener = null;
+  var isOv = () => innerWidth <= 900;
+  var isSp = () => innerWidth > 900 && innerWidth <= 1180;
+  var getFoc = (r) => r ? Array.from(r.querySelectorAll(FOCUSABLE)).filter((el) => !el.hasAttribute('hidden') && el.offsetParent !== null) : [];
+  var rmStack = (w) => { stack = stack.filter((k) => k !== w); };
+  var pushStack = (w) => { rmStack(w); stack.push(w); };
 
-  function isOverlayViewport() { return window.innerWidth <= 900; }
-  function isSinglePushViewport() { return window.innerWidth > 900 && window.innerWidth <= 1180; }
+  var syncScroll = () => sa(hdr, 'data-scrolled', scrollY > 0 ? 'true' : null);
+  syncScroll();
+  on(window, 'scroll', syncScroll, { passive: true });
 
-  function getFocusable(root) {
-    if (!root) return [];
-    return Array.prototype.slice.call(root.querySelectorAll(FOCUSABLE)).filter(function(el) {
-      return !el.hasAttribute('hidden') && el.offsetParent !== null;
-    });
-  }
-
-  function pushStack(which) {
-    openStack = openStack.filter(function(k) { return k !== which; });
-    openStack.push(which);
-  }
-  function removeStack(which) {
-    openStack = openStack.filter(function(k) { return k !== which; });
-  }
-
-  function syncHeaderScroll() {
-    if (!siteHeader) return;
-    if (window.scrollY > 0) siteHeader.setAttribute('data-scrolled', 'true');
-    else siteHeader.removeAttribute('data-scrolled');
-  }
-  syncHeaderScroll();
-  window.addEventListener('scroll', syncHeaderScroll, { passive: true });
-
-  function captureReadingAnchor() {
-    if (isOverlayViewport() || !mainEl) return null;
-    var headerBottom = siteHeader ? siteHeader.getBoundingClientRect().bottom : 0;
-    var candidates = mainEl.querySelectorAll('h1, h2, h3, p, li, section, article, figure');
-    for (var i = 0; i < candidates.length; i++) {
-      var el = candidates[i];
-      var rect = el.getBoundingClientRect();
-      if (rect.height > 0 && rect.bottom > headerBottom + 4 && rect.top >= headerBottom - 40) {
-        return { el: el, top: rect.top };
-      }
+  function capAnc() {
+    if (isOv() || !mainEl) return null;
+    var hb = hdr ? hdr.getBoundingClientRect().bottom : 0, els = mainEl.querySelectorAll('h1,h2,h3,p,li,section,article,figure');
+    for (var i = 0; i < els.length; i++) {
+      var r = els[i].getBoundingClientRect();
+      if (r.height > 0 && r.bottom > hb + 4 && r.top >= hb - 40) return { el: els[i], top: r.top };
     }
     return null;
   }
 
-  function restoreReadingAnchor(anchor) {
-    if (!anchor || !anchor.el || isOverlayViewport()) return;
-    function compensate() {
-      var afterTop = anchor.el.getBoundingClientRect().top;
-      var delta = afterTop - anchor.top;
-      if (Math.abs(delta) > 0.5) {
-        window.scrollBy(0, delta);
-      }
-    }
-    if (frame) { void frame.offsetHeight; }
-    compensate();
-    window.requestAnimationFrame(compensate);
-    setTimeout(compensate, 180);
+  function resAnc(anc) {
+    if (!anc || !anc.el || isOv()) return;
+    var fix = function() { var d = anc.el.getBoundingClientRect().top - anc.top; if (Math.abs(d) > 0.5) scrollBy(0, d); };
+    if (frame) void frame.offsetHeight;
+    fix(); requestAnimationFrame(fix); setTimeout(fix, 180);
   }
 
-  function syncOverlayAttrs() {
-    var overlay = isOverlayViewport();
-    if (timeRail) {
-      if (overlay && state.timeline) {
-        timeRail.setAttribute('role', 'dialog');
-        timeRail.setAttribute('aria-modal', 'true');
-      } else {
-        timeRail.removeAttribute('role');
-        timeRail.removeAttribute('aria-modal');
-      }
-    }
-    if (askPanel) {
-      if (overlay && state.ask) {
-        askPanel.setAttribute('role', 'dialog');
-        askPanel.setAttribute('aria-modal', 'true');
-      } else {
-        askPanel.removeAttribute('role');
-        askPanel.removeAttribute('aria-modal');
-      }
-    }
-    var lockScroll = overlay && (state.timeline || state.ask || state.menu);
-    document.documentElement.classList.toggle('pub-scroll-lock', lockScroll);
+  function syncOv() {
+    var ov = isOv();
+    [[rail, st.timeline], [askP, st.ask]].forEach(function(p) {
+      var d = ov && p[1];
+      sa(p[0], 'role', d ? 'dialog' : null);
+      sa(p[0], 'aria-modal', d ? 'true' : null);
+    });
+    document.documentElement.classList.toggle('pub-scroll-lock', ov && (st.timeline || st.ask || st.menu));
   }
 
-  function scrollSelectedStrataIntoView() {
-    if (!timeContent || !state.timeline) return;
-    var viewing = timeContent.querySelector('[data-viewing="true"]');
-    if (viewing && typeof viewing.scrollIntoView === 'function') {
-      try { viewing.scrollIntoView({ block: 'nearest' }); } catch (_) {}
-    }
+  function scrollStrata() {
+    var v = railBody && st.timeline && railBody.querySelector('[data-viewing="true"]');
+    if (v && v.scrollIntoView) try { v.scrollIntoView({ block: 'nearest' }); } catch (_) {}
   }
 
   var reelSheet = null;
@@ -324,679 +269,497 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     }
   } catch (_) {}
 
-  function alignTimelineReel() {
-    var track = document.getElementById('pub-track');
-    var nodes = document.getElementById('pub-nodes');
-    if (!track || !nodes) return;
-    var h = track.clientHeight;
-    if (!h) return;
-    var markerY = h * 0.26;
-    var readingNode = nodes.querySelector('[data-reading="true"], .reading') || nodes.querySelector('.pub-node');
-    if (!readingNode) return;
-    var dotOffset = readingNode.offsetTop + 13;
-    var shift = (markerY - dotOffset).toFixed(1);
-    if (reelSheet) {
-      reelSheet.replaceSync('#pub-nodes { transform: translate3d(0, ' + shift + 'px, 0); }');
+  var pubTrackEl = $('pub-track'), pubNodesEl = $('pub-nodes'), pubHandleEl = $('pub-handle'), pubRailDateEl = $('pub-rail-date');
+  var reducedMq = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  var rAnc = [], rH = 0, rY = 0, rTgt = 0, rVel = 0, rPeek = 0, rDrag = null;
+  var rScrub = false, rNoClick = 0, rRaf = 0, rLast = 0, rTmr = 0, rWhY = 0, rWhT = 0;
+  var initYm = ((new URLSearchParams(location.search)).get('as_of') || '').slice(0, 7);
+  var clampN = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  var monthDate = (m, end) => new Date(Date.UTC(1970, m - 23640 + (end ? 1 : 0), end ? 0 : 1));
+  var parseYm = (s) => (/^\\d{4}-\\d{2}/.test(s || '') ? (+s.slice(0, 4)) * 12 + (+s.slice(5, 7)) - 1 : null);
+  var interp = (val, from, to) => {
+    var n = rAnc.length;
+    if (n < 2) return n ? rAnc[0][to] : 0;
+    var i = 0, desc = from === 'm';
+    while (i < n - 2 && (desc ? val < rAnc[i + 1][from] : val > rAnc[i + 1][from])) i++;
+    var a = rAnc[i], b = rAnc[i + 1];
+    return a[to] + (b[to] - a[to]) * clampN((val - a[from]) / ((b[from] - a[from]) || 1), 0, 1);
+  };
+  var paintReel = () => {
+    if (!rAnc.length || !rH || !reelSheet) return;
+    reelSheet.replaceSync('#pub-nodes{transform:translate3d(0,' + (rH * 0.26 - rY + rPeek).toFixed(1) + 'px,0);}' +
+      (rPeek ? '#pub-handle{top:' + (rH * 0.26 + rPeek).toFixed(1) + 'px;}' : ''));
+  };
+  var syncReel = (mVal, dom) => {
+    if (!rAnc.length) return;
+    var loM = rAnc[rAnc.length - 1].m, hiM = rAnc[0].m, m = clampN(Math.round(mVal), loM, hiM), isNow = m >= hiM;
+    var lbl = isNow ? 'Today' : monthDate(m, false).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    sa(pubHandleEl, 'aria-valuemin', loM);
+    sa(pubHandleEl, 'aria-valuemax', hiM);
+    sa(pubHandleEl, 'aria-valuenow', m);
+    sa(pubHandleEl, 'aria-valuetext', lbl);
+    if (!dom) return;
+    if (pubRailDateEl) pubRailDateEl.textContent = lbl;
+    var rIdx = isNow ? 0 : rAnc.length - 1;
+    if (!isNow) for (var k = 1; k < rAnc.length; k++) if (rAnc[k].m <= m) { rIdx = k; break; }
+    rAnc.forEach((a, j) => {
+      var rd = j === rIdx, fut = !isNow && j > 0 && a.m > m;
+      a.li.classList.toggle('reading', rd);
+      a.li.classList.toggle('future', fut);
+      sa(a.li, 'data-reading', rd ? 'true' : null);
+      sa(a.li, 'data-future', fut ? 'true' : null);
+    });
+  };
+  var commitReel = (mVal) => {
+    if (!rAnc.length) return;
+    var m = clampN(Math.round(mVal), rAnc[rAnc.length - 1].m, rAnc[0].m), isNow = m >= rAnc[0].m;
+    var ym = isNow ? '' : monthDate(m, false).toISOString().slice(0, 7);
+    if (ym === (/^\\d{4}-\\d{2}$/.test(initYm) ? initYm : '')) return;
+    var u = new URL(location.href);
+    u.searchParams.set('timeline', '1');
+    if (isNow) u.searchParams.delete('as_of');
+    else u.searchParams.set('as_of', monthDate(m, true).toISOString().slice(0, 10) + 'T23:59:59Z');
+    location.assign(u.pathname + u.search + u.hash);
+  };
+  var tickReel = (now) => {
+    var dt = clampN((now - rLast) / 1000, 0.001, 0.05);
+    rLast = now;
+    rVel += ((rTgt - rY) * (rDrag ? 120 : 38) - rVel * (rDrag ? 20 : 10.5)) * dt;
+    rY = clampN(rY + rVel * dt, rAnc[0].y, rAnc[rAnc.length - 1].y);
+    paintReel();
+    syncReel(interp(rY, 'y', 'm'), true);
+    if (Math.abs(rTgt - rY) < 0.25 && Math.abs(rVel) < 0.5) {
+      rY = rTgt; rVel = 0; paintReel(); syncReel(interp(rY, 'y', 'm'), true); rRaf = 0; return;
     }
+    rRaf = requestAnimationFrame(tickReel);
+  };
+  var goReelY = (y, ms) => {
+    if (!rAnc.length) return;
+    rScrub = true;
+    rTgt = clampN(y, rAnc[0].y, rAnc[rAnc.length - 1].y);
+    syncReel(interp(rTgt, 'y', 'm'), true);
+    if (reducedMq && reducedMq.matches) {
+      if (rRaf) { cancelAnimationFrame(rRaf); rRaf = 0; }
+      rY = rTgt; rVel = 0; paintReel();
+    } else if (!rRaf) { rLast = performance.now(); rRaf = requestAnimationFrame(tickReel); }
+    if (ms) {
+      clearTimeout(rTmr);
+      rTmr = setTimeout(() => { if (!rDrag) commitReel(interp(rTgt, 'y', 'm')); }, ms);
+    }
+  };
+
+  function alignTimelineReel() {
+    if (!pubTrackEl || !pubNodesEl || !pubTrackEl.clientHeight) return;
+    rH = pubTrackEl.clientHeight;
+    var els = Array.from(pubNodesEl.querySelectorAll('.pub-node'));
+    if (!els.length) return;
+    var td = new Date(), nowM = td.getUTCFullYear() * 12 + td.getUTCMonth();
+    rAnc = els.map(function(li) {
+      var ym = sa(li, 'data-ym') || '', m = sa(li, 'data-strata-node') === 'now' ? null : parseYm(ym);
+      if (m !== null && m > nowM) nowM = m;
+      return { li: li, ym: ym, m: m, y: li.offsetTop + 13 };
+    });
+    rAnc.forEach(function(a) { if (a.m === null) a.m = nowM; });
+    var loY = rAnc[0].y, hiY = rAnc[rAnc.length - 1].y;
+    if (!rScrub) {
+      var rd = pubNodesEl.querySelector('[data-reading="true"], .reading') || els[0];
+      var sY = rd ? rd.offsetTop + 13 : loY, ai = parseYm(initYm);
+      if (ai !== null) {
+        var ex = rAnc.find(function(a) { return a.ym === initYm; });
+        sY = ex ? ex.y : interp(ai, 'm', 'y');
+      }
+      rY = rTgt = clampN(sY, loY, hiY);
+    } else {
+      rY = clampN(rY, loY, hiY); rTgt = clampN(rTgt, loY, hiY);
+    }
+    paintReel();
+    syncReel(interp(rY, 'y', 'm'), false);
   }
-  var pubTrackEl = document.getElementById('pub-track');
+
+  if (pubTrackEl && pubNodesEl) {
+    on(pubTrackEl, 'dragstart', (e) => e.preventDefault());
+    on(pubTrackEl, 'pointerdown', (e) => {
+      if (e.button !== 0 || !rAnc.length) return;
+      clearTimeout(rTmr);
+      rDrag = { y: e.clientY, from: rTgt, moved: false };
+    });
+    on(pubTrackEl, 'pointermove', (e) => {
+      if (!rDrag) return;
+      var dy = e.clientY - rDrag.y;
+      if (!rDrag.moved) {
+        if (Math.abs(dy) < 4) return;
+        rDrag.moved = true;
+        sa(pubTrackEl, 'data-dragging', 'true');
+        try { pubTrackEl.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      goReelY(rDrag.from - dy, 0);
+    });
+    var endDrag = (e) => {
+      if (!rDrag) return;
+      var moved = rDrag.moved;
+      rDrag = null;
+      sa(pubTrackEl, 'data-dragging', null);
+      if (e.type !== 'pointerup') return;
+      if (moved) { rNoClick = Date.now() + 300; goReelY(rTgt, 450); }
+      else if (!e.target || !e.target.closest || !e.target.closest('.pub-node-link, .pub-strata-link')) {
+        goReelY(e.clientY - pubTrackEl.getBoundingClientRect().top - (rH * 0.26 - rY + rPeek), 450);
+      }
+    };
+    on(pubTrackEl, 'pointerup', endDrag);
+    on(pubTrackEl, 'pointercancel', endDrag);
+    on(pubTrackEl, 'pointerleave', (e) => { if (rDrag && !rDrag.moved) endDrag(e); });
+    on(pubTrackEl, 'click', (e) => { if (Date.now() < rNoClick) { e.preventDefault(); e.stopPropagation(); } }, true);
+    on(pubTrackEl.parentElement || rail, 'wheel', (e) => {
+      if (e.ctrlKey || !rAnc.length) return;
+      e.preventDefault();
+      if (e.timeStamp - rWhT > 200) rWhY = rTgt;
+      rWhT = e.timeStamp;
+      var unit = 1;
+      if (e.deltaMode === 1) unit = 16;
+      else if (e.deltaMode === 2) unit = rH;
+      rWhY = clampN(rWhY + clampN(e.deltaY * unit, -120, 120) * 0.6, rAnc[0].y, rAnc[rAnc.length - 1].y);
+      goReelY(rWhY, 650);
+    }, { passive: false });
+    on(pubHandleEl, 'keydown', (e) => {
+      if (!rAnc.length) return;
+      var cur = Math.round(interp(rTgt, 'y', 'm'));
+      var km = { ArrowDown: -1, ArrowLeft: -1, ArrowUp: 1, ArrowRight: 1, PageDown: -12, PageUp: 12 };
+      if (km[e.key] !== undefined) { e.preventDefault(); goReelY(interp(clampN(cur + km[e.key], rAnc[rAnc.length - 1].m, rAnc[0].m), 'm', 'y'), 650); }
+      else if (e.key === 'Home') { e.preventDefault(); goReelY(rAnc[0].y, 650); }
+      else if (e.key === 'End') { e.preventDefault(); goReelY(rAnc[rAnc.length - 1].y, 650); }
+      else if (e.key === 'Enter') { e.preventDefault(); clearTimeout(rTmr); commitReel(cur); }
+    });
+    pubNodesEl.querySelectorAll('.pub-node-link, .pub-strata-link').forEach((link) => {
+      on(link, 'focus', () => {
+        var li = link.closest('.pub-node');
+        if (!li || !rH) return;
+        var y = (li.offsetTop + 13) + rH * 0.26 - rY;
+        rPeek = y < 20 ? (20 - y) : (y > rH - 60 ? (rH - 60 - y) : 0);
+        paintReel();
+      });
+      on(link, 'blur', () => { if (rPeek) { rPeek = 0; paintReel(); } });
+    });
+  }
+
   if (pubTrackEl && typeof ResizeObserver === 'function') {
     new ResizeObserver(alignTimelineReel).observe(pubTrackEl);
   }
   if (frame && typeof MutationObserver === 'function') {
     new MutationObserver(function() {
-      if (frame.getAttribute('data-timeline-open') === 'true') alignTimelineReel();
+      if (sa(frame, 'data-timeline-open') === 'true') alignTimelineReel();
       if (navMenu) {
-        var menuOpen = navMenu.getAttribute('data-open') === 'true';
-        if (frame.getAttribute('data-menu-open') !== String(menuOpen)) {
-          frame.setAttribute('data-menu-open', String(menuOpen));
-        }
+        var mo = sa(navMenu, 'data-open') === 'true';
+        if (sa(frame, 'data-menu-open') !== String(mo)) sa(frame, 'data-menu-open', mo);
       }
     }).observe(frame, { attributes: true, attributeFilter: ['data-timeline-open', 'data-menu-open'] });
-  }
-  if (navMenu && frame && typeof MutationObserver === 'function') {
-    new MutationObserver(function() {
-      var menuOpen = navMenu.getAttribute('data-open') === 'true';
-      frame.setAttribute('data-menu-open', String(menuOpen));
-    }).observe(navMenu, { attributes: true, attributeFilter: ['data-open'] });
+    if (navMenu) {
+      new MutationObserver(function() { sa(frame, 'data-menu-open', sa(navMenu, 'data-open') === 'true'); })
+        .observe(navMenu, { attributes: true, attributeFilter: ['data-open'] });
+    }
   }
 
   function syncUI() {
-    if (isSinglePushViewport() && state.timeline && state.ask) {
-      var oldest = openStack[0] === 'ask' ? 'ask' : 'timeline';
-      state[oldest] = false;
-      removeStack(oldest);
+    if (isSp() && st.timeline && st.ask) {
+      var old = stack[0] === 'ask' ? 'ask' : 'timeline';
+      st[old] = false; rmStack(old);
     }
-    if (frame) {
-      frame.setAttribute('data-timeline-open', state.timeline ? 'true' : 'false');
-      frame.setAttribute('data-ask-open', state.ask ? 'true' : 'false');
-      frame.setAttribute('data-menu-open', state.menu ? 'true' : 'false');
-    }
-    if (timeRail) {
-      timeRail.setAttribute('data-open', state.timeline ? 'true' : 'false');
-      if (timeContent) {
-        timeContent.inert = !state.timeline;
-      }
-    }
-    if (askPanel) {
-      askPanel.setAttribute('data-open', state.ask ? 'true' : 'false');
-      if (askContent) {
-        askContent.inert = !state.ask;
-      }
-    }
-    if (timeTrigger) timeTrigger.setAttribute('aria-expanded', state.timeline ? 'true' : 'false');
-    if (askTrigger) askTrigger.setAttribute('aria-expanded', state.ask ? 'true' : 'false');
-    if (scrim) {
-      scrim.setAttribute('hidden', '');
-    }
+    sa(frame, 'data-timeline-open', st.timeline);
+    sa(frame, 'data-ask-open', st.ask);
+    sa(frame, 'data-menu-open', st.menu);
+    sa(rail, 'data-open', st.timeline);
+    if (railBody) railBody.inert = !st.timeline;
+    sa(askP, 'data-open', st.ask);
+    if (askBody) askBody.inert = !st.ask;
+    sa(tlBtn, 'aria-expanded', st.timeline);
+    sa(askBtn, 'aria-expanded', st.ask);
+    sa(scrim, 'hidden', '');
     if (navMenu && menuBtn) {
-      navMenu.classList.toggle('open', state.menu);
-      navMenu.setAttribute('data-open', state.menu ? 'true' : 'false');
-      menuBtn.setAttribute('aria-expanded', state.menu ? 'true' : 'false');
+      navMenu.classList.toggle('open', st.menu);
+      sa(navMenu, 'data-open', st.menu);
+      sa(menuBtn, 'aria-expanded', st.menu);
     }
-    if (menuSheet) {
-      menuSheet.setAttribute('hidden', '');
-    }
-    syncOverlayAttrs();
-    if (state.timeline) alignTimelineReel();
+    sa(menuSheet, 'hidden', '');
+    syncOv();
+    if (st.timeline) alignTimelineReel();
   }
 
-  function openPanel(which, trigger) {
-    var anchor = captureReadingAnchor();
-    panelOpeners[which] = trigger || document.activeElement;
-    state.menu = false;
-    if (isSinglePushViewport() || isOverlayViewport()) {
-      var other = which === 'timeline' ? 'ask' : 'timeline';
-      state[other] = false;
-      removeStack(other);
-    }
-    state[which] = true;
-    pushStack(which);
-    syncUI();
-    restoreReadingAnchor(anchor);
-    if (which === 'timeline') scrollSelectedStrataIntoView();
-    var targetPanel = which === 'timeline' ? timeRail : askPanel;
-    if (isOverlayViewport() && targetPanel) {
-      var focusOverlay = function() {
-        var focusables = getFocusable(targetPanel);
-        if (focusables.length) focusables[0].focus();
-      };
-      focusOverlay();
-      window.requestAnimationFrame(focusOverlay);
-      setTimeout(focusOverlay, 80);
+  function openPanel(w, trig) {
+    var anc = capAnc();
+    openers[w] = trig || document.activeElement;
+    st.menu = false;
+    if (isSp() || isOv()) { var o = w === 'timeline' ? 'ask' : 'timeline'; st[o] = false; rmStack(o); }
+    st[w] = true; pushStack(w); syncUI(); resAnc(anc);
+    if (w === 'timeline') scrollStrata();
+    var tp = w === 'timeline' ? rail : askP;
+    if (isOv() && tp) {
+      var fo = function() { var f = getFoc(tp); if (f.length) f[0].focus(); };
+      fo(); requestAnimationFrame(fo); setTimeout(fo, 80);
     }
   }
 
-  function closePanel(which, restoreFocus) {
-    var anchor = captureReadingAnchor();
-    state[which] = false;
-    removeStack(which);
-    syncUI();
-    restoreReadingAnchor(anchor);
-    if (restoreFocus) {
-      var fallback = isOverlayViewport() ? menuBtn : (which === 'timeline' ? timeTrigger : askTrigger);
-      var opener = panelOpeners[which];
-      var target = (opener && opener.offsetParent !== null) ? opener : fallback;
-      if (target && typeof target.focus === 'function') target.focus();
-      panelOpeners[which] = null;
+  function closePanel(w, rf) {
+    var anc = capAnc();
+    st[w] = false; rmStack(w); syncUI(); resAnc(anc);
+    if (rf) {
+      var fb = isOv() ? menuBtn : (w === 'timeline' ? tlBtn : askBtn);
+      var op = openers[w], t = (op && op.offsetParent !== null) ? op : fb;
+      if (t && t.focus) t.focus();
+      openers[w] = null;
     }
   }
 
-  function togglePanel(which, trigger) {
-    if (state[which]) closePanel(which, true);
-    else openPanel(which, trigger);
-  }
+  function togglePanel(w, trig) { if (st[w]) closePanel(w, true); else openPanel(w, trig); }
+  function openMenu() { mOpener = menuBtn; st.menu = true; syncUI(); var f = getFoc(navMenu); if (f.length) f[0].focus(); }
+  function closeMenu(rf) { st.menu = false; syncUI(); if (rf && mOpener && mOpener.focus) mOpener.focus(); mOpener = null; }
 
-  function openMenu() {
-    menuOpener = menuBtn;
-    state.menu = true;
-    syncUI();
-    var focusables = getFocusable(navMenu);
-    if (focusables.length) focusables[0].focus();
-  }
-
-  function closeMenu(restoreFocus) {
-    state.menu = false;
-    syncUI();
-    if (restoreFocus && menuOpener && typeof menuOpener.focus === 'function') menuOpener.focus();
-    menuOpener = null;
-  }
-
-  document.addEventListener('click', function(e) {
-    if (!state.menu || !navMenu || !menuBtn) return;
-    if (!navMenu.contains(e.target) && !menuBtn.contains(e.target)) {
-      closeMenu(true);
-    }
+  on(document, 'click', (e) => {
+    if (st.menu && navMenu && menuBtn && !navMenu.contains(e.target) && !menuBtn.contains(e.target)) closeMenu(true);
   });
-
-  if (timeTrigger) {
-    timeTrigger.addEventListener('click', function(e) {
-      e.preventDefault();
-      togglePanel('timeline', timeTrigger);
-    });
-  }
-  if (askTrigger) {
-    askTrigger.addEventListener('click', function(e) {
-      e.preventDefault();
-      togglePanel('ask', askTrigger);
-    });
-  }
-  if (menuBtn) {
-    menuBtn.addEventListener('click', function() {
-      if (state.menu) closeMenu(true);
-      else openMenu();
-    });
-  }
-  if (menuTimelineBtn) {
-    menuTimelineBtn.addEventListener('click', function() {
-      openPanel('timeline', menuBtn);
-    });
-  }
-  if (menuAskBtn) {
-    menuAskBtn.addEventListener('click', function() {
-      openPanel('ask', menuBtn);
-    });
-  }
-  if (scrim) {
-    scrim.addEventListener('click', function() {
-      if (openStack.length > 0) closePanel(openStack[openStack.length - 1], true);
-      else if (state.ask) closePanel('ask', true);
-      else if (state.timeline) closePanel('timeline', true);
-    });
-  }
-  document.querySelectorAll('[data-menu-close]').forEach(function(el) {
-    el.addEventListener('click', function() { closeMenu(true); });
+  on(tlBtn, 'click', (e) => { e.preventDefault(); togglePanel('timeline', tlBtn); });
+  on(askBtn, 'click', (e) => { e.preventDefault(); togglePanel('ask', askBtn); });
+  on(menuBtn, 'click', () => { if (st.menu) closeMenu(true); else openMenu(); });
+  on($('pub-menu-timeline-btn'), 'click', () => openPanel('timeline', menuBtn));
+  on($('pub-menu-ask-btn'), 'click', () => openPanel('ask', menuBtn));
+  on(scrim, 'click', () => {
+    if (stack.length) closePanel(stack[stack.length - 1], true);
+    else if (st.ask) closePanel('ask', true);
+    else if (st.timeline) closePanel('timeline', true);
   });
+  document.querySelectorAll('[data-menu-close]').forEach((el) => on(el, 'click', () => closeMenu(true)));
 
-  // Vertical strata keyboard navigation (V99: Up/Down, Home=Now, End=oldest, Enter applies)
-  if (timeRail) {
-    var strataLinks = Array.prototype.slice.call(timeRail.querySelectorAll('[data-strata-focusable="true"]'));
-    strataLinks.forEach(function(link, idx) {
+  if (rail) {
+    var sLinks = Array.from(rail.querySelectorAll('[data-strata-focusable="true"]'));
+    sLinks.forEach(function(link, idx) {
       link.addEventListener('keydown', function(e) {
-        var targetIdx = -1;
-        if (e.key === 'ArrowDown') targetIdx = Math.min(strataLinks.length - 1, idx + 1);
-        else if (e.key === 'ArrowUp') targetIdx = Math.max(0, idx - 1);
-        else if (e.key === 'Home') targetIdx = 0;
-        else if (e.key === 'End') targetIdx = strataLinks.length - 1;
-        else if (e.key === 'Enter') {
-          e.preventDefault();
-          link.click();
-          return;
-        }
-        if (targetIdx !== -1 && targetIdx !== idx) {
-          e.preventDefault();
-          strataLinks[targetIdx].focus();
-        }
+        var t = -1;
+        if (e.key === 'ArrowDown') t = Math.min(sLinks.length - 1, idx + 1);
+        else if (e.key === 'ArrowUp') t = Math.max(0, idx - 1);
+        else if (e.key === 'Home') t = 0;
+        else if (e.key === 'End') t = sLinks.length - 1;
+        else if (e.key === 'Enter') { e.preventDefault(); link.click(); return; }
+        if (t !== -1 && t !== idx) { e.preventDefault(); sLinks[t].focus(); }
       });
     });
   }
 
-  // Ask panel interactions (WP-19.1e V126-V130): chat thread, narrowing popover, dividers, states, sessionStorage
-  var ASK_STORAGE_KEY = 'lp_pub_ask_thread_v1';
-  var MAX_TURNS = 10;
-  var MAX_CHARS = 500;
-  var COUNTER_THRESHOLD = 400;
-  var hasPublishedEntries = !askPanel || askPanel.getAttribute('data-has-entries') !== 'false';
-  var askChangeDateBtn = document.getElementById('pub-ask-change-date');
-  if (askChangeDateBtn) {
-    askChangeDateBtn.addEventListener('click', function() {
-      openPanel('timeline', askChangeDateBtn);
-    });
-  }
-  var askDateBadgeBtn = document.getElementById('pub-ask-date-badge');
-  if (askDateBadgeBtn) {
-    askDateBadgeBtn.addEventListener('click', function() {
-      openPanel('timeline', askDateBadgeBtn);
-    });
-  }
+  var ASK_KEY = 'lp_pub_ask_thread_v1', MAX_TURNS = 10, hasEnt = !askP || sa(askP, 'data-has-entries') !== 'false';
+  on($('pub-ask-change-date'), 'click', function() { openPanel('timeline', $('pub-ask-change-date')); });
+  on($('pub-ask-date-badge'), 'click', function() { openPanel('timeline', $('pub-ask-date-badge')); });
 
-  var askScopeBtns = askPanel ? Array.prototype.slice.call(askPanel.querySelectorAll('.pub-ask-scope-btn')) : [];
-  var askInput = document.getElementById('pub-ask-panel-q');
-  var askForm = document.getElementById('pub-ask-panel-form');
-  var askSubmit = document.getElementById('pub-ask-panel-submit');
-  var askSendReason = document.getElementById('pub-ask-send-reason');
-  var askThread = document.getElementById('pub-ask-thread');
-  var askCharCount = document.getElementById('pub-ask-char-count');
-  var composerToolbar = document.getElementById('pub-composer-toolbar');
-  var narrowChipsWrap = document.getElementById('pub-narrow-chips');
-  var narrowChips = askPanel ? Array.prototype.slice.call(askPanel.querySelectorAll('.pub-narrow-chip')) : [];
+  var scopeBtns = askP ? Array.from(askP.querySelectorAll('.pub-ask-scope-btn')) : [];
+  var askIn = $('pub-ask-panel-q'), askForm = $('pub-ask-panel-form'), askSub = $('pub-ask-panel-submit');
+  var sendReason = $('pub-ask-send-reason'), thread = $('pub-ask-thread'), charCnt = $('pub-ask-char-count');
+  var cBar = $('pub-composer-toolbar'), nWrap = $('pub-narrow-chips');
+  var nChips = askP ? Array.from(askP.querySelectorAll('.pub-narrow-chip')) : [];
+  var busy = false, items = [], turns = 0;
+  var lastScope = (askP && sa(askP, 'data-active-scope')) || 'everything';
+  var lastAsOf = (askP && sa(askP, 'data-asof-display')) || 'Today';
 
-  var askBusy = false;
-  var threadItems = [];
-  var visitorTurnCount = 0;
-  var lastContextScope = askPanel ? (askPanel.getAttribute('data-active-scope') || 'everything') : 'everything';
-  var lastContextAsOf = askPanel ? (askPanel.getAttribute('data-asof-display') || 'Today') : 'Today';
-
-  function updateSendAvailability() {
-    if (!askSubmit || !askInput) return;
-    var val = askInput.value || '';
-    var len = val.length;
-    if (askCharCount) {
-      if (len >= COUNTER_THRESHOLD) {
-        askCharCount.textContent = len + ' / ' + MAX_CHARS;
-        askCharCount.removeAttribute('hidden');
-        if (composerToolbar) composerToolbar.removeAttribute('hidden');
-      } else {
-        askCharCount.setAttribute('hidden', '');
-        if (composerToolbar) {
-          composerToolbar.setAttribute('hidden', '');
-        }
-      }
+  function updSend() {
+    if (!askSub || !askIn) return;
+    var val = askIn.value || '', len = val.length;
+    if (charCnt) {
+      if (len >= 400) { charCnt.textContent = len + ' / 500'; sa(charCnt, 'hidden', null); sa(cBar, 'hidden', null); }
+      else { sa(charCnt, 'hidden', ''); sa(cBar, 'hidden', ''); }
     }
-    // Auto-grow rows fallback (1..6) alongside CSS field-sizing: content
-    var lineCount = val.split('\\n').length;
-    var approxWrapped = Math.ceil(Math.max(1, val.length) / 28);
-    var targetRows = Math.min(6, Math.max(1, lineCount, approxWrapped));
-    askInput.setAttribute('rows', String(targetRows));
-
-    var reason = '';
-    if (!hasPublishedEntries) {
-      reason = 'Questions open once entries are published.';
-    } else if (visitorTurnCount >= MAX_TURNS) {
-      reason = 'Conversation reached the 10-turn limit. Start a new conversation to continue.';
-    } else if (askBusy) {
-      reason = 'Waiting for the current answer.';
-    } else if (!val.trim()) {
-      reason = 'Type a question to send.';
-    }
-    if (reason) {
-      askSubmit.setAttribute('aria-disabled', 'true');
-      if (askSendReason) askSendReason.textContent = reason;
-    } else {
-      askSubmit.removeAttribute('aria-disabled');
-      if (askSendReason) askSendReason.textContent = '';
-    }
+    sa(askIn, 'rows', Math.min(6, Math.max(1, val.split('\\n').length, Math.ceil(Math.max(1, len) / 28))));
+    var r = !hasEnt ? 'Questions open once entries are published.'
+      : turns >= MAX_TURNS ? 'Conversation reached the 10-turn limit. Start a new conversation to continue.'
+      : busy ? 'Waiting for the current answer.' : !val.trim() ? 'Type a question to send.' : '';
+    sa(askSub, 'aria-disabled', r ? 'true' : null);
+    if (sendReason) sendReason.textContent = r;
   }
 
-  function saveThread() {
-    try {
-      sessionStorage.setItem(ASK_STORAGE_KEY, JSON.stringify({
-        items: threadItems,
-        lastScope: lastContextScope,
-        lastAsOf: lastContextAsOf
-      }));
-    } catch (_) {}
+  function saveTh() {
+    try { sessionStorage.setItem(ASK_KEY, JSON.stringify({ items: items, lastScope: lastScope, lastAsOf: lastAsOf })); } catch (_) {}
   }
 
-  function scrollThreadToBottom() {
-    if (askThread) askThread.scrollTop = askThread.scrollHeight;
-  }
-
-  function renderThreadItemNode(item) {
-    if (item.kind === 'divider') {
-      var div = document.createElement('div');
-      div.className = 'pub-chat-divider';
-      div.setAttribute('role', 'separator');
-      div.textContent = item.text;
-      return div;
+  function mkMsg(it) {
+    if (it.kind === 'divider') { var d = mk('div', 'pub-chat-divider', it.text); sa(d, 'role', 'separator'); return d; }
+    var art = mk('div', 'pub-chat-msg ' + (it.role === 'visitor' ? 'pub-chat-msg-visitor' : 'pub-chat-msg-system'));
+    sa(art, 'data-c', 'ChatMessage'); sa(art, 'data-role', it.role);
+    if (it.state) sa(art, 'data-state', it.state);
+    if (it.state === 'pending') {
+      sa(art, 'aria-busy', 'true');
+      var row = mk('div', 'pub-chat-msg-pending-row'); row.innerHTML = SPINNER_SVG;
+      row.appendChild(mk('span', '', it.text || 'Checking published entries...'));
+      art.appendChild(row); return art;
     }
-    var art = document.createElement('div');
-    art.setAttribute('data-c', 'ChatMessage');
-    art.setAttribute('data-role', item.role);
-    if (item.state) art.setAttribute('data-state', item.state);
-    art.className = 'pub-chat-msg ' + (item.role === 'visitor' ? 'pub-chat-msg-visitor' : 'pub-chat-msg-system');
-    if (item.state === 'pending') {
-      art.setAttribute('aria-busy', 'true');
-      var row = document.createElement('div');
-      row.className = 'pub-chat-msg-pending-row';
-      row.innerHTML = SPINNER_SVG;
-      var sp = document.createElement('span');
-      sp.textContent = item.text || 'Checking published entries...';
-      row.appendChild(sp);
-      art.appendChild(row);
-      return art;
-    }
-    if (item.role === 'system' && item.asOf && item.asOf !== 'Today') {
-      var meta = document.createElement('div');
-      meta.className = 'pub-chat-msg-meta';
-      meta.textContent = 'As of ' + item.asOf;
-      art.appendChild(meta);
-    }
-    var p = document.createElement('p');
-    p.className = item.role === 'visitor' ? 'pub-m-0' : 'pub-chat-msg-prose';
-    p.textContent = item.text || '';
-    art.appendChild(p);
-    if (item.disclosure) {
-      var disc = document.createElement('p');
-      disc.className = 'pub-chat-disclosure';
-      disc.textContent = item.disclosure;
-      art.appendChild(disc);
-    }
-    if (Array.isArray(item.citations) && item.citations.length > 0) {
-      var wrap = document.createElement('div');
-      wrap.className = 'pub-chat-sources-wrap';
-      var lbl = document.createElement('span');
-      lbl.className = 'pub-panel-label';
-      lbl.textContent = 'Sources';
-      wrap.appendChild(lbl);
-      var ul = document.createElement('ul');
-      ul.className = 'pub-chat-sources';
-      item.citations.forEach(function(cit) {
-        var li = document.createElement('li');
-        var a = document.createElement('a');
-        a.className = 'pub-chat-source-link';
-        a.setAttribute('href', cit.href || ('/work/' + encodeURIComponent(cit.slug || '')));
-        var dateStr = cit.date || cit.published_at || '';
-        a.textContent = dateStr ? ((cit.title || cit.slug || 'Source') + ' · ' + dateStr) : (cit.title || cit.slug || 'Source');
-        li.appendChild(a);
-        ul.appendChild(li);
+    if (it.role === 'system' && it.asOf && it.asOf !== 'Today') art.appendChild(mk('div', 'pub-chat-msg-meta', 'As of ' + it.asOf));
+    art.appendChild(mk('p', it.role === 'visitor' ? 'pub-m-0' : 'pub-chat-msg-prose', it.text || ''));
+    if (it.disclosure) art.appendChild(mk('p', 'pub-chat-disclosure', it.disclosure));
+    if (Array.isArray(it.citations) && it.citations.length) {
+      var w = mk('div', 'pub-chat-sources-wrap'), ul = mk('ul', 'pub-chat-sources');
+      w.appendChild(mk('span', 'pub-panel-label', 'Sources'));
+      it.citations.forEach(function(c) {
+        var li = mk('li'), ds = c.date || c.published_at || '', t = c.title || c.slug || 'Source';
+        var a = mk('a', 'pub-chat-source-link', ds ? (t + ' · ' + ds) : t);
+        sa(a, 'href', c.href || ('/work/' + encodeURIComponent(c.slug || '')));
+        li.appendChild(a); ul.appendChild(li);
       });
-      wrap.appendChild(ul);
-      art.appendChild(wrap);
+      w.appendChild(ul); art.appendChild(w);
     }
-    if (item.state === 'no-answer') {
-      var actions = document.createElement('div');
-      actions.className = 'pub-chat-msg-actions';
-      var book = document.createElement('a');
-      book.className = 'btn btn-secondary pub-chat-book-btn';
-      book.setAttribute('href', item.bookingUrl || ('/book?q=' + encodeURIComponent(item.query || '')));
-      book.textContent = 'Book a conversation';
-      actions.appendChild(book);
-      art.appendChild(actions);
+    if (it.state === 'no-answer') {
+      var act = mk('div', 'pub-chat-msg-actions'), bk = mk('a', 'btn btn-secondary pub-chat-book-btn', 'Book a conversation');
+      sa(bk, 'href', it.bookingUrl || ('/book?q=' + encodeURIComponent(it.query || '')));
+      act.appendChild(bk); art.appendChild(act);
     }
-    if (item.state === 'error') {
-      var errActions = document.createElement('div');
-      errActions.className = 'pub-chat-msg-actions';
-      var retryBtn = document.createElement('button');
-      retryBtn.type = 'button';
-      retryBtn.className = 'pub-text-btn pub-chat-retry-btn';
-      retryBtn.textContent = 'Retry';
-      retryBtn.addEventListener('click', function() {
-        if (item.query) sendQuestion(item.query);
-      });
-      errActions.appendChild(retryBtn);
-      art.appendChild(errActions);
+    if (it.state === 'error') {
+      var ea = mk('div', 'pub-chat-msg-actions'), rb = mk('button', 'pub-text-btn pub-chat-retry-btn', 'Retry');
+      rb.type = 'button'; on(rb, 'click', function() { if (it.query) sendQ(it.query); });
+      ea.appendChild(rb); art.appendChild(ea);
     }
     return art;
   }
 
-  function renderThread() {
-    if (!askThread || !hasPublishedEntries) return;
-    askThread.innerHTML = '';
-    visitorTurnCount = 0;
-    threadItems.forEach(function(item) {
-      if (item.kind === 'message' && item.role === 'visitor') visitorTurnCount++;
-      askThread.appendChild(renderThreadItemNode(item));
-    });
-    updateSendAvailability();
-    scrollThreadToBottom();
+  function renderTh() {
+    if (!thread || !hasEnt) return;
+    thread.innerHTML = ''; turns = 0;
+    items.forEach(function(it) { if (it.kind === 'message' && it.role === 'visitor') turns++; thread.appendChild(mkMsg(it)); });
+    updSend();
+    thread.scrollTop = thread.scrollHeight;
   }
 
-  function appendDividerIfNeeded(text) {
-    if (visitorTurnCount === 0) return;
-    var last = threadItems[threadItems.length - 1];
+  function addDiv(text) {
+    if (!turns) return;
+    var last = items[items.length - 1];
     if (last && last.kind === 'divider' && last.text === text) return;
-    threadItems.push({ kind: 'divider', text: text });
-    saveThread();
-    renderThread();
+    items.push({ kind: 'divider', text: text }); saveTh(); renderTh();
   }
 
-  // Restore sessionStorage thread (V130) + append as-of divider if date changed mid-thread (V128)
-  if (hasPublishedEntries) {
+  if (hasEnt) {
     try {
-      var savedRaw = sessionStorage.getItem(ASK_STORAGE_KEY);
-      if (savedRaw) {
-        var parsed = JSON.parse(savedRaw);
-        if (parsed && Array.isArray(parsed.items)) {
-          threadItems = parsed.items.filter(function(it) { return it && it.state !== 'pending'; });
-          var currentAsOf = askPanel ? (askPanel.getAttribute('data-asof-display') || 'Today') : 'Today';
-          var prevAsOf = parsed.lastAsOf || 'Today';
-          var hasUserTurns = threadItems.some(function(it) { return it.kind === 'message' && it.role === 'visitor'; });
-          if (hasUserTurns && prevAsOf !== currentAsOf) {
-            threadItems.push({ kind: 'divider', text: 'Now answering as of ' + currentAsOf });
-          }
-          lastContextAsOf = currentAsOf;
-          renderThread();
+      var raw = sessionStorage.getItem(ASK_KEY), p = raw && JSON.parse(raw);
+      if (p && Array.isArray(p.items)) {
+        items = p.items.filter(function(it) { return it && it.state !== 'pending'; });
+        var cur = (askP && sa(askP, 'data-asof-display')) || 'Today';
+        if (items.some(function(it) { return it.kind === 'message' && it.role === 'visitor'; }) && (p.lastAsOf || 'Today') !== cur) {
+          items.push({ kind: 'divider', text: 'Now answering as of ' + cur });
         }
+        lastAsOf = cur; renderTh();
       }
     } catch (_) {}
   }
 
-  narrowChips.forEach(function(chip) {
-    chip.addEventListener('click', function() {
-      var pressed = chip.getAttribute('aria-pressed') === 'true';
-      chip.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+  nChips.forEach((c) => on(c, 'click', () => sa(c, 'aria-pressed', sa(c, 'aria-pressed') === 'true' ? 'false' : 'true')));
+  scopeBtns.forEach((btn) => {
+    on(btn, 'click', () => {
+      var v = sa(btn, 'data-scope-value') || 'everything';
+      sa(askP, 'data-active-scope', v);
+      scopeBtns.forEach((b) => sa(b, 'aria-pressed', b === btn));
+      if (askIn && hasEnt) sa(askIn, 'placeholder', v === 'entry' ? 'Ask about this entry...' : 'Ask about this portfolio...');
+      sa(nWrap, 'hidden', v === 'everything' ? '' : null);
+      if (v !== lastScope) { lastScope = v; addDiv(v === 'entry' ? 'Now about this entry' : 'Now about everything'); }
     });
   });
 
-  askScopeBtns.forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var val = btn.getAttribute('data-scope-value') || 'everything';
-      if (askPanel) askPanel.setAttribute('data-active-scope', val);
-      askScopeBtns.forEach(function(b) {
-        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-      });
-      if (askInput && hasPublishedEntries) {
-        askInput.setAttribute('placeholder', val === 'entry' ? 'Ask about this entry...' : 'Ask about this portfolio...');
-      }
-      if (narrowChipsWrap) {
-        if (val === 'everything') {
-          narrowChipsWrap.setAttribute('hidden', '');
-        } else {
-          narrowChipsWrap.removeAttribute('hidden');
-        }
-      }
-      if (val !== lastContextScope) {
-        lastContextScope = val;
-        appendDividerIfNeeded(val === 'entry' ? 'Now about this entry' : 'Now about everything');
-      }
-    });
-  });
-
-  document.querySelectorAll('[data-pub-open-ask]').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var targetScope = btn.getAttribute('data-pub-open-ask');
-      if (targetScope === 'entry') {
-        var entryScopeBtn = document.getElementById('pub-ask-scope-entry');
-        if (entryScopeBtn) entryScopeBtn.click();
-      }
+  document.querySelectorAll('[data-pub-open-ask]').forEach((btn) => {
+    on(btn, 'click', () => {
+      if (sa(btn, 'data-pub-open-ask') === 'entry') { var eb = $('pub-ask-scope-entry'); if (eb) eb.click(); }
       openPanel('ask', btn);
-      if (askInput && !askInput.disabled) {
-        try { askInput.focus({ preventScroll: true }); } catch (e) {}
-        setTimeout(function() {
-          if (askInput && !askInput.disabled) {
-            try { askInput.focus({ preventScroll: true }); } catch (e) {}
-          }
-        }, 50);
-      }
+      var f = () => { if (askIn && !askIn.disabled) try { askIn.focus({ preventScroll: true }); } catch (_) {} };
+      f(); setTimeout(f, 50);
     });
   });
 
-  function formatRetryWait(seconds) {
-    var s = Number(seconds);
+  function fmtWait(sec) {
+    var s = Number(sec);
     if (!Number.isFinite(s) || s <= 0) return 'a minute';
     if (s < 60) return Math.ceil(s) + ' seconds';
-    var mins = Math.ceil(s / 60);
-    if (mins < 2) return '1 minute';
-    return mins + ' minutes';
+    var m = Math.ceil(s / 60);
+    return m < 2 ? '1 minute' : m + ' minutes';
   }
 
-  async function sendQuestion(q) {
-    if (!hasPublishedEntries || askBusy || visitorTurnCount >= MAX_TURNS) return;
+  async function sendQ(q) {
     var trimmed = String(q || '').trim();
-    if (!trimmed) return;
-    askBusy = true;
-    var activeScope = askPanel ? (askPanel.getAttribute('data-active-scope') || 'everything') : 'everything';
-    var scopeSlug = activeScope === 'entry' && askPanel ? askPanel.getAttribute('data-scope-slug') : null;
-    var asOfRaw = (new URLSearchParams(window.location.search)).get('as_of') || undefined;
-    var asOfDate = asOfRaw && asOfRaw.indexOf('T') !== -1 ? asOfRaw : (asOfRaw ? asOfRaw + 'T23:59:59Z' : undefined);
-    var currentAsOfDisplay = askPanel ? (askPanel.getAttribute('data-asof-display') || 'Today') : 'Today';
-
-    var selectedFacets = {};
-    if (activeScope === 'entry') {
-      narrowChips.forEach(function(chip) {
-        if (chip.getAttribute('aria-pressed') === 'true') {
-          var k = chip.getAttribute('data-facet-key');
-          var v = chip.getAttribute('data-facet-value');
-          if (k && v) {
-            if (!selectedFacets[k]) selectedFacets[k] = [];
-            selectedFacets[k].push(v);
-          }
-        }
-      });
-    }
-
-    threadItems.push({ kind: 'message', role: 'visitor', text: trimmed });
-    var pendingItem = { kind: 'message', role: 'system', state: 'pending', text: 'Checking published entries...' };
-    threadItems.push(pendingItem);
-    renderThread();
+    if (!hasEnt || busy || turns >= MAX_TURNS || !trimmed) return;
+    busy = true;
+    var sc = (askP && sa(askP, 'data-active-scope')) || 'everything';
+    var slug = sc === 'entry' && askP ? sa(askP, 'data-scope-slug') : null;
+    var ao = (new URLSearchParams(location.search)).get('as_of') || undefined;
+    var aoDate = ao && ao.indexOf('T') !== -1 ? ao : (ao ? ao + 'T23:59:59Z' : undefined);
+    var cur = (askP && sa(askP, 'data-asof-display')) || 'Today';
+    var facets = {};
+    if (sc === 'entry') nChips.forEach(function(c) {
+      if (sa(c, 'aria-pressed') === 'true') {
+        var k = sa(c, 'data-facet-key'), v = sa(c, 'data-facet-value');
+        if (k && v) (facets[k] = facets[k] || []).push(v);
+      }
+    });
+    var addSys = function(stName, txt, ex) { items.push(Object.assign({ kind: 'message', role: 'system', state: stName, asOf: cur, text: txt }, ex)); };
+    items.push({ kind: 'message', role: 'visitor', text: trimmed });
+    var pend = { kind: 'message', role: 'system', state: 'pending', text: 'Checking published entries...' };
+    items.push(pend); renderTh();
 
     try {
       var res = await fetch('/api/ask', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          query: trimmed,
-          scope_entry_slug: scopeSlug || undefined,
-          as_of_date: asOfDate,
-          facets: selectedFacets
-        })
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: trimmed, scope_entry_slug: slug || undefined, as_of_date: aoDate, facets: facets })
       });
-      var data = await res.json().catch(function() { return {}; });
-      threadItems = threadItems.filter(function(it) { return it !== pendingItem; });
-
+      var d = await res.json().catch(function() { return {}; });
+      items = items.filter(function(it) { return it !== pend; });
       if (res.status === 429) {
-        var retryHeader = res.headers.get('Retry-After');
-        var waitSec = retryHeader ? Number(retryHeader) : Number(data.retryAfterSeconds || data.retry_after || 60);
-        threadItems.push({
-          kind: 'message',
-          role: 'system',
-          state: 'rate-limited',
-          asOf: currentAsOfDisplay,
-          text: 'Too many questions right now. Try again in ' + formatRetryWait(waitSec) + '.'
-        });
-      } else if (res.status === 503 && (data.code === 'resting' || data.status === 'resting' || data.tier === 'resting' || /resting/i.test(String(data.message || data.error || '')))) {
-        threadItems.push({
-          kind: 'message',
-          role: 'system',
-          state: 'resting',
-          asOf: currentAsOfDisplay,
-          text: 'The assistant is resting right now. Try again shortly.'
-        });
+        var rh = res.headers.get('Retry-After');
+        addSys('rate-limited', 'Too many questions right now. Try again in ' + fmtWait(rh ? Number(rh) : Number(d.retryAfterSeconds || d.retry_after || 60)) + '.');
+      } else if (res.status === 503 && (d.code === 'resting' || d.status === 'resting' || d.tier === 'resting' || /resting/i.test(String(d.message || d.error || '')))) {
+        addSys('resting', 'The assistant is resting right now. Try again shortly.');
       } else if (!res.ok) {
-        threadItems.push({
-          kind: 'message',
-          role: 'system',
-          state: 'error',
-          asOf: currentAsOfDisplay,
-          query: trimmed,
-          text: "Couldn't reach the assistant right now."
-        });
+        addSys('error', "Couldn't reach the assistant right now.", { query: trimmed });
       } else {
-        var citations = Array.isArray(data.citations) ? data.citations : [];
-        var isNoAnswer = data.tier === 'abstention' || data.tier === 'handoff' || data.tier === 'disabled' || data.tier === 'no_evidence' || (citations.length === 0 && !data.answer);
-        threadItems.push({
-          kind: 'message',
-          role: 'system',
-          state: isNoAnswer ? 'no-answer' : 'answered',
-          asOf: currentAsOfDisplay,
-          query: trimmed,
-          text: data.answer || data.message || "That isn't covered in the published entries yet.",
-          disclosure: data.provider_disclosure || data.aiDisclosure || '',
-          citations: citations,
-          bookingUrl: data.bookingUrl || ('/book?q=' + encodeURIComponent(trimmed))
+        var cits = Array.isArray(d.citations) ? d.citations : [];
+        var noAns = d.tier === 'abstention' || d.tier === 'handoff' || d.tier === 'disabled' || d.tier === 'no_evidence' || (!cits.length && !d.answer);
+        addSys(noAns ? 'no-answer' : 'answered', d.answer || d.message || "That isn't covered in the published entries yet.", {
+          query: trimmed, disclosure: d.provider_disclosure || d.aiDisclosure || '', citations: cits,
+          bookingUrl: d.bookingUrl || ('/book?q=' + encodeURIComponent(trimmed))
         });
       }
-      if (visitorTurnCount >= MAX_TURNS) {
-        threadItems.push({ kind: 'divider', text: 'Conversation reached the 10-turn limit. Start a new conversation to continue.' });
-      }
-      lastContextAsOf = currentAsOfDisplay;
-      saveThread();
+      if (turns >= MAX_TURNS) items.push({ kind: 'divider', text: 'Conversation reached the 10-turn limit. Start a new conversation to continue.' });
+      lastAsOf = cur; saveTh();
     } catch (_) {
-      threadItems = threadItems.filter(function(it) { return it !== pendingItem; });
-      threadItems.push({
-        kind: 'message',
-        role: 'system',
-        state: 'error',
-        asOf: currentAsOfDisplay,
-        query: trimmed,
-        text: "Couldn't reach the assistant right now."
-      });
-      saveThread();
-    } finally {
-      askBusy = false;
-      renderThread();
-    }
+      items = items.filter(function(it) { return it !== pend; });
+      addSys('error', "Couldn't reach the assistant right now.", { query: trimmed });
+      saveTh();
+    } finally { busy = false; renderTh(); }
   }
 
-  if (askInput) {
-    askInput.addEventListener('input', updateSendAvailability);
-    askInput.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-        e.preventDefault();
-        if (askSubmit && askSubmit.getAttribute('aria-disabled') !== 'true') {
-          var qVal = askInput.value.trim();
-          askInput.value = '';
-          updateSendAvailability();
-          sendQuestion(qVal);
-        }
-      }
-    });
+  function submitAsk() {
+    if (!askIn || (askSub && sa(askSub, 'aria-disabled') === 'true')) return;
+    var v = askIn.value.trim();
+    if (!v) return;
+    askIn.value = ''; updSend(); sendQ(v);
   }
+  on(askIn, 'input', updSend);
+  on(askIn, 'keydown', function(e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submitAsk(); } });
+  on(askForm, 'submit', function(e) { e.preventDefault(); submitAsk(); });
+  updSend();
 
-  if (askForm && askInput) {
-    askForm.addEventListener('submit', function(e) {
-      e.preventDefault();
-      if (askSubmit && askSubmit.getAttribute('aria-disabled') === 'true') return;
-      var qVal = askInput.value.trim();
-      if (!qVal) return;
-      askInput.value = '';
-      updateSendAvailability();
-      sendQuestion(qVal);
-    });
-  }
-  updateSendAvailability();
-
-  // Esc LIFO (V101) + Overlay Tab focus trap
-  document.addEventListener('keydown', function(e) {
+  on(document, 'keydown', function(e) {
     if (e.key === 'Escape') {
-      if (state.menu) { e.preventDefault(); closeMenu(true); return; }
-      if (openStack.length > 0) {
-        e.preventDefault();
-        var topPanel = openStack[openStack.length - 1];
-        closePanel(topPanel, true);
-        return;
-      }
+      if (st.menu) { e.preventDefault(); closeMenu(true); return; }
+      if (stack.length) { e.preventDefault(); closePanel(stack[stack.length - 1], true); return; }
     }
     if (e.key === 'Tab') {
-      var activeOverlay = state.menu ? navMenu : (isOverlayViewport() ? (state.ask ? askPanel : (state.timeline ? timeRail : null)) : null);
-      if (!activeOverlay) return;
-      var focusables = getFocusable(activeOverlay);
-      if (!focusables.length) return;
-      var first = focusables[0];
-      var last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      var ov = st.menu ? navMenu : (isOv() ? (st.ask ? askP : (st.timeline ? rail : null)) : null);
+      var f = getFoc(ov);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
     }
   });
+  on(window, 'resize', syncUI);
 
-  window.addEventListener('resize', syncUI);
-
-  // Sync URL params (?timeline=1, ?ask=1, ?q=...) without initial transition flash
   try {
-    var params = new URLSearchParams(window.location.search);
-    var qParam = params.get('q');
-    if (qParam && askInput) {
-      askInput.value = qParam;
-    }
-    if (params.get('timeline') === '1') {
-      state.timeline = true;
-      pushStack('timeline');
-    }
-    if (params.get('ask') === '1') {
-      if (isSinglePushViewport() || isOverlayViewport()) {
-        state.timeline = false;
-        removeStack('timeline');
-      }
-      state.ask = true;
-      pushStack('ask');
+    var ps = new URLSearchParams(location.search), qp = ps.get('q');
+    if (qp && askIn) askIn.value = qp;
+    if (ps.get('timeline') === '1') { st.timeline = true; pushStack('timeline'); }
+    if (ps.get('ask') === '1') {
+      if (isSp() || isOv()) { st.timeline = false; rmStack('timeline'); }
+      st.ask = true; pushStack('ask');
     }
     syncUI();
-    if (state.timeline) scrollSelectedStrataIntoView();
+    if (st.timeline) scrollStrata();
   } catch (_) {}
 
-  window.requestAnimationFrame(function() {
-    if (frame) frame.setAttribute('data-frame-ready', 'true');
-  });
+  requestAnimationFrame(function() { sa(frame, 'data-frame-ready', 'true'); });
 })();
 `;

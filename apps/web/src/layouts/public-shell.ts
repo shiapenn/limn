@@ -1,15 +1,24 @@
 import { loadConfig } from "@limn/config";
 import {
+  ACCENT_STEPS,
+  ACCENT_VAR_PREFIX,
   CORE_CSS_FILENAME,
   DEFAULT_ACCENT_CSS_FILENAME,
+  DEFAULT_PUBLIC_THEME_PACK,
+  DENSITY_PROXIMITY_TABLES,
+  generateAccentRamp,
   PUBLIC_FONT_PRELOAD_HTML,
+  RADIUS_SCALE_TABLES,
   renderThemeToggle,
   THEME_TOGGLE_CLIENT_SCRIPT,
+  validateThemePackV2,
+  VETTED_FONT_STACKS,
+  type ThemePackV2,
 } from "@limn/ui-core";
 import { FOOTER_FIT_TEXT_SCRIPT, PUBLIC_CSS_FILENAME } from "@limn/ui-public";
 import { escapeHtml, parseAsOfDate, sanitizeHttpUrl } from "../lib/html.js";
 import { CSRF_CLEAR_SCRIPT } from "../lib/admin-api-client.js";
-import { resolveOwnerDisplayName } from "../lib/owner-name.js";
+import { getCurrentPublicSettings, resolveOwnerDisplayName } from "../lib/owner-name.js";
 import {
   getCurrentPublicFrameContext,
   type AskEntryContext,
@@ -34,6 +43,180 @@ export interface RenderLayoutOptions {
   askEntryContext?: AskEntryContext;
   asOfParam?: string | null;
 }
+
+function isDefaultPublicThemePack(pack?: Partial<ThemePackV2> | null): boolean {
+  if (!pack) return true;
+  const def = DEFAULT_PUBLIC_THEME_PACK;
+  return (
+    (pack.accent?.light || def.accent.light).toUpperCase() === def.accent.light &&
+    (pack.accent?.dark || def.accent.dark).toUpperCase() === def.accent.dark &&
+    (pack.density || def.density) === def.density &&
+    (pack.radiusScale || def.radiusScale) === def.radiusScale &&
+    (pack.fontFamily || def.fontFamily) === def.fontFamily
+  );
+}
+
+function renderPublicAppearanceThemeStyle(
+  settings: Record<string, unknown> | undefined,
+  nonceAttr: string
+): string {
+  const rawPublic = (settings?.appearanceV2 as { public?: unknown } | undefined)?.public;
+  if (!rawPublic || typeof rawPublic !== 'object') return '';
+  const checked = validateThemePackV2(rawPublic);
+  if (!checked.ok || isDefaultPublicThemePack(checked.pack)) return '';
+
+  const p = checked.pack;
+  const ramp = generateAccentRamp(p.accent);
+  const lightDecls: string[] = [
+    ...ACCENT_STEPS.map((s) => `${ACCENT_VAR_PREFIX}${s}: ${ramp[s]};`),
+    `--pub-color-accent-primary: ${p.accent.light};`,
+    `--pub-color-accent-ref-primary: ${p.accent.light};`,
+    `--pub-color-accent-tint: ${ramp[50]};`,
+    `--pub-color-accent-wash: color-mix(in srgb, ${p.accent.light} 8%, transparent);`,
+    `--pub-color-accent-ink: ${ramp[800]};`,
+  ];
+  const darkDecls: string[] = [
+    `--pub-color-accent-primary: ${p.accent.dark};`,
+    `--pub-color-accent-ref-primary: ${p.accent.dark};`,
+    `--pub-color-accent-tint: ${ramp[900]};`,
+    `--pub-color-accent-wash: color-mix(in srgb, ${p.accent.dark} 13%, transparent);`,
+    `--pub-color-accent-ink: ${ramp[200]};`,
+  ];
+
+  if (p.fontFamily !== DEFAULT_PUBLIC_THEME_PACK.fontFamily) {
+    const stack = VETTED_FONT_STACKS[p.fontFamily];
+    lightDecls.push(`--pub-font-family-ui: ${stack};`);
+    lightDecls.push(`--pub-font-family-prose: ${stack};`);
+  }
+  if (p.radiusScale !== DEFAULT_PUBLIC_THEME_PACK.radiusScale) {
+    const radiusVals = Object.values(RADIUS_SCALE_TABLES[p.radiusScale]);
+    if (radiusVals[1]) lightDecls.push(`--pub-radius-card: ${radiusVals[1]};`);
+    if (radiusVals[2]) lightDecls.push(`--pub-radius-panel-card: ${radiusVals[2]};`);
+  }
+  if (p.density !== DEFAULT_PUBLIC_THEME_PACK.density) {
+    const densityVals = Object.values(DENSITY_PROXIMITY_TABLES[p.density]);
+    if (densityVals[0]) lightDecls.push(`--pub-space-stack-xs: ${densityVals[0]};`);
+    if (densityVals[1]) lightDecls.push(`--pub-space-stack-sm: ${densityVals[1]};`);
+    if (densityVals[2]) lightDecls.push(`--pub-space-stack-md: ${densityVals[2]};`);
+    if (densityVals[3]) lightDecls.push(`--pub-space-card-pad: ${densityVals[3]};`);
+  }
+
+  return `  <style id="pub-appearance-theme"${nonceAttr}>@layer user-theme { :root[data-lang="public"] { ${lightDecls.join(' ')} } :root[data-theme="dark"][data-lang="public"] { ${darkDecls.join(' ')} } }</style>\n`;
+}
+
+function compactInlineScript(src: string): string {
+  let out = '';
+  let i = 0;
+  const n = src.length;
+  let last = '';
+  const isWord = (c: string) => /[A-Za-z0-9_$]/.test(c);
+  while (i < n) {
+    const ch = src[i];
+    if (ch === "'" || ch === '"') {
+      const q = ch;
+      out += ch;
+      i++;
+      while (i < n) {
+        const c = src[i];
+        out += c;
+        i++;
+        if (c === '\\' && i < n) {
+          out += src[i];
+          i++;
+        } else if (c === q) break;
+      }
+      last = q;
+      continue;
+    }
+    if (ch === '/' && src[i + 1] === '/') {
+      while (i < n && src[i] !== '\n') i++;
+      continue;
+    }
+    if (ch === '/' && src[i + 1] === '*') {
+      i += 2;
+      while (i < n && !(src[i] === '*' && src[i + 1] === '/')) i++;
+      i += 2;
+      continue;
+    }
+    if (ch === '/' && '=(:,;!&|?[{}~+-*/^%\n'.includes(last || '(')) {
+      out += ch;
+      i++;
+      let inClass = false;
+      while (i < n) {
+        const c = src[i];
+        out += c;
+        i++;
+        if (c === '\\' && i < n) {
+          out += src[i];
+          i++;
+        } else if (c === '[') inClass = true;
+        else if (c === ']') inClass = false;
+        else if (c === '/' && !inClass) break;
+      }
+      last = '/';
+      continue;
+    }
+    if (ch === '=' && src[i + 1] === '=' && src[i + 2] === '=') {
+      out += ' === ';
+      last = ' ';
+      i += 3;
+      continue;
+    }
+    if (ch === ' ' || ch === '\t' || ch === '\r' || ch === '\n') {
+      let hasNl = false;
+      while (i < n && (src[i] === ' ' || src[i] === '\t' || src[i] === '\r' || src[i] === '\n')) {
+        if (src[i] === '\n') hasNl = true;
+        i++;
+      }
+      const next = src[i] || '';
+      if (hasNl && last && next && !'{([,;'.includes(last) && !'})];,.'.includes(next)) {
+        out += '\n';
+      } else if ((isWord(last) && isWord(next)) || (last === '+' && next === '+') || (last === '-' && next === '-')) {
+        out += ' ';
+      }
+      continue;
+    }
+    out += ch;
+    last = ch;
+    i++;
+  }
+  return out;
+}
+
+const COMPACT_ADMIN_LOGOUT_SCRIPT = compactInlineScript(`(function() {
+  var b = document.getElementById('btn-admin-logout');
+  if (b) b.addEventListener('click', async function() {
+    try { if (typeof window.apiClient === 'function') await window.apiClient('/api/auth/logout', { method: 'POST' }); } catch (_) {}
+    try { ${CSRF_CLEAR_SCRIPT} sessionStorage.removeItem('lp_legacy_recovery_used'); } catch (_) {}
+    window.location.href = '/admin/login';
+  });
+})();`);
+
+const COMPACT_PUBLIC_INLINE_SCRIPT = compactInlineScript(`(function() {
+  ${THEME_TOGGLE_CLIENT_SCRIPT}
+  ${PUBLIC_SHELL_INTERACTION_SCRIPT}
+  ${FOOTER_FIT_TEXT_SCRIPT}
+  (function() {
+    var p = new URLSearchParams(location.search).get('appearance');
+    if (p && p !== 'none' && /^[a-z0-9-]+$/.test(p)) {
+      var s = document.createElement('script');
+      s.src = '/assets/js/appearance-runtime.js';
+      document.head.appendChild(s);
+    }
+  })();
+  document.addEventListener('click', function(ev) {
+    var t = ev.target && ev.target.closest && ev.target.closest('.pub-embed-load-btn');
+    var g = t && t.closest('.pub-embed-gate');
+    var src = g && g.getAttribute('data-embed-state') !== 'loaded' && g.getAttribute('data-embed-src');
+    if (!src) return;
+    var f = document.createElement('iframe');
+    f.className = 'pub-embed-frame';
+    [['src', src], ['title', g.getAttribute('data-embed-title') || 'Embedded video'], ['referrerpolicy', 'no-referrer'], ['allow', 'fullscreen'], ['allowfullscreen', '']].forEach(function(a) { f.setAttribute(a[0], a[1]); });
+    g.innerHTML = '';
+    g.setAttribute('data-embed-state', 'loaded');
+    g.appendChild(f);
+  });
+})();`);
 
 export function renderLayout(
   title: string,
@@ -86,6 +269,7 @@ export function renderLayout(
   const isHistorical = Boolean(frameCtx?.strataTimelineData?.asOfInfo?.valid || parseAsOfDate(frameCtx?.asOfParam)?.valid);
   const timeBannerHtml = renderTimeBannerHtml(frameCtx, activePath);
   const nonceAttr = options?.nonce ? ` nonce="${escapeHtml(options.nonce)}"` : '';
+  const publicThemeStyleHtml = renderPublicAppearanceThemeStyle(getCurrentPublicSettings(), nonceAttr);
 
   let safeMainContent = mainContentHtml;
   if (options?.nonce) {
@@ -110,7 +294,7 @@ ${robotsMetaHtml}${headSlotHtml}  <title>${escapeHtml(title)} — ${escapeHtml(c
   <link rel="stylesheet" href="/assets/css/${CORE_CSS_FILENAME}" />
   <link rel="stylesheet" href="/assets/css/${PUBLIC_CSS_FILENAME}" />
   <link rel="stylesheet" href="/assets/css/${DEFAULT_ACCENT_CSS_FILENAME}" />
-${options?.nonce ? `  <style${nonceAttr}>/* public-pack-csp-nonce */</style>\n` : ''}</head>
+${publicThemeStyleHtml}${options?.nonce ? `  <style${nonceAttr}>/* public-pack-csp-nonce */</style>\n` : ''}</head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
   ${stagingBannerHtml}
@@ -161,58 +345,7 @@ ${footerSlotHtml}          <div class="pub-footer-top">
     ${renderCornerTogglesHtml(frameCtx)}
     <div id="pub-panel-scrim" class="pub-panel-scrim" hidden></div>
   </div>
-  <script${nonceAttr}>
-    (function() {
-      const logoutBtn = document.getElementById('btn-admin-logout');
-      if (logoutBtn) {
-        logoutBtn.addEventListener('click', async function() {
-          try {
-            if (typeof window.apiClient === 'function') {
-              await window.apiClient('/api/auth/logout', { method: 'POST' });
-            }
-          } catch (_) {}
-          try {
-            ${CSRF_CLEAR_SCRIPT}
-            sessionStorage.removeItem('lp_legacy_recovery_used');
-          } catch (_) {}
-          window.location.href = '/admin/login';
-        });
-      }
-
-      ${THEME_TOGGLE_CLIENT_SCRIPT}
-      ${PUBLIC_SHELL_INTERACTION_SCRIPT}
-      ${FOOTER_FIT_TEXT_SCRIPT}
-
-      // WP-19.3b: loader only; the runtime is fetched when ?appearance=<pack> is set (zero default cost)
-      (function() {
-        var p = new URLSearchParams(window.location.search).get('appearance');
-        if (!p || p === 'none' || !/^[a-z0-9-]+$/.test(p)) return;
-        var s = document.createElement('script');
-        s.src = '/assets/js/appearance-runtime.js';
-        document.head.appendChild(s);
-      })();
-
-      document.addEventListener('click', function(ev) {
-        const target = ev.target && ev.target.closest ? ev.target.closest('.pub-embed-load-btn') : null;
-        if (!target) return;
-        const gate = target.closest('.pub-embed-gate');
-        if (!gate || gate.getAttribute('data-embed-state') === 'loaded') return;
-        const src = gate.getAttribute('data-embed-src');
-        const label = gate.getAttribute('data-embed-title') || 'Embedded video';
-        if (!src) return;
-        const iframe = document.createElement('iframe');
-        iframe.className = 'pub-embed-frame';
-        iframe.setAttribute('src', src);
-        iframe.setAttribute('title', label);
-        iframe.setAttribute('referrerpolicy', 'no-referrer');
-        iframe.setAttribute('allow', 'fullscreen');
-        iframe.setAttribute('allowfullscreen', '');
-        gate.innerHTML = '';
-        gate.setAttribute('data-embed-state', 'loaded');
-        gate.appendChild(iframe);
-      });
-    })();
-  </script>
+  <script${nonceAttr}>${isAdmin ? `${COMPACT_ADMIN_LOGOUT_SCRIPT}\n` : ''}${COMPACT_PUBLIC_INLINE_SCRIPT}</script>
 ${options?.clientScript ? `  <script type="module" src="${escapeHtml(options.clientScript)}"${nonceAttr}></script>\n` : ''}</body>
 </html>`;
 }

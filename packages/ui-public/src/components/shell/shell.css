@@ -238,8 +238,8 @@
   .pub-footer,
   .site-footer {
     width: 100%;
-    max-width: var(--pub-size-layout-max);
-    margin: var(--pub-space-section) auto var(--pub-space-card-pad);
+    max-width: none;
+    margin: var(--pub-space-section) 0 var(--pub-space-card-pad);
     padding: var(--pub-space-stack-md) var(--pub-space-page-margin-compact);
     border-top: var(--pub-border-hairline) solid var(--pub-color-border-rule);
     font-size: var(--pub-font-size-caption);
