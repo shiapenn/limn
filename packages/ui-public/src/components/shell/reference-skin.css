@@ -681,9 +681,6 @@
     .pub-header .pub-theme-label {
       display: inline;
     }
-    .pub-footer {
-      padding-inline: var(--pub-space-page-margin-compact);
-    }
   }
 
   @media (max-width: 480px) {
@@ -745,10 +742,18 @@
     width: 100%;
     max-width: none;
     margin: var(--pub-space-section) 0px 0px;
-    padding: var(--pub-space-stack-md) var(--pub-edge-r) var(--pub-space-card-pad) var(--pub-edge-l);
+    padding-block: var(--pub-space-stack-md) var(--pub-space-card-pad);
+    padding-inline: var(--pub-space-page-margin-compact);
     border-top: var(--pub-border-hairline) solid var(--pub-color-border-ref-line);
     box-sizing: border-box;
     transition: padding var(--pub-motion-duration-600) var(--pub-motion-easing-settle);
+  }
+
+  @container content (min-width: 580px) {
+    .pub-footer {
+      padding-left: var(--pub-edge-l);
+      padding-right: var(--pub-edge-r);
+    }
   }
 
   /* ---------- 6. Travel Warp Overlay ---------- */

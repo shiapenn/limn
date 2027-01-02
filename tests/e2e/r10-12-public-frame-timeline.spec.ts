@@ -84,19 +84,27 @@ test.describe('R10-12a Public Frame Centering, Full-Width Footer, Interactive Ti
       await page.goto('/', { waitUntil: 'load' });
 
       const metrics = await page.evaluate(() => {
-        const header = document.querySelector('header.pub-header')!.getBoundingClientRect();
-        const footer = document.querySelector('footer.pub-footer')!.getBoundingClientRect();
+        const headerEl = document.querySelector('header.pub-header')!;
+        const footerEl = document.querySelector('footer.pub-footer')!;
+        const header = headerEl.getBoundingClientRect();
+        const footer = footerEl.getBoundingClientRect();
+        const headerStyle = getComputedStyle(headerEl);
+        const footerStyle = getComputedStyle(footerEl);
         const scroller = document.getElementById('pub-scroller')!;
         const scrollbarW = scroller.offsetWidth - scroller.clientWidth;
         return {
           headerLeft: header.left,
           headerRight: header.right,
           headerWidth: header.width,
+          headerPaddingLeft: headerStyle.paddingLeft,
+          headerPaddingRight: headerStyle.paddingRight,
           footerLeft: footer.left,
           footerRight: footer.right,
           footerWidth: footer.width,
           scrollbarW,
-          footerMaxWidth: getComputedStyle(document.querySelector('footer.pub-footer')!).maxWidth,
+          footerMaxWidth: footerStyle.maxWidth,
+          footerPaddingLeft: footerStyle.paddingLeft,
+          footerPaddingRight: footerStyle.paddingRight,
           overflow: document.documentElement.scrollWidth - window.innerWidth,
         };
       });
@@ -107,6 +115,17 @@ test.describe('R10-12a Public Frame Centering, Full-Width Footer, Interactive Ti
         Math.abs((metrics.headerRight - metrics.footerRight) - metrics.scrollbarW),
         `footer right matches header right (accounting for ${metrics.scrollbarW}px scrollbar) at ${width}px`
       ).toBeLessThanOrEqual(1);
+      if (width === 320) {
+        expect(metrics.footerPaddingLeft, 'compact mobile footer paddingLeft at 320px').toBe('16px');
+        expect(metrics.footerPaddingRight, 'compact mobile footer paddingRight at 320px').toBe('16px');
+      } else {
+        expect(metrics.footerPaddingLeft, `desktop footer paddingLeft matches header at ${width}px`).toBe(
+          metrics.headerPaddingLeft
+        );
+        expect(metrics.footerPaddingRight, `desktop footer paddingRight matches header at ${width}px`).toBe(
+          metrics.headerPaddingRight
+        );
+      }
       if (width >= 1440) {
         // Explicitly verify no longer capped at old 1200px --pub-size-layout-max
         expect(metrics.footerWidth).toBeGreaterThan(1400);
